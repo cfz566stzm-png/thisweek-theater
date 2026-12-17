@@ -76,8 +76,8 @@ work/new-movie-site/
 
 ## 5. 관람 카드 덱 (Codédex UI/UX 05–07 문법)
 
-- **05 First Edition(타이포그래피·그룹핑)**: 자간·행간·위계가 분명한 세리프/산스 조합, 카드 정보 그룹(제목/메타/노트) 정리
-- **06 Holographic(효과)**: 드롭 섀도, 이너 섀도, 그라데이션, backdrop-filter 글래스 헤더, 포인터·터치 기울기에 반응하는 홀로그램 포일(`color-dodge`+radial/ repeating-linear gradient), 배경 그레인
+- **05 First Edition(타이포그래피·그룹핑)**: Pretendard Variable 산세리프 단일 계열 + 모노·tabular-nums 숫자, 자간(-0.02em)·행간·위계가 분명한 정리, 카드 정보 그룹(제목/메타/노트)
+- **06 Holographic(효과)**: 드롭 섀도, 이너 섀도, 그라데이션, backdrop-filter 글래스 헤더, 포인터·터치 기울기에 반응하는 홀로그램 포일(`color-dodge`+radial/ repeating-linear gradient)
 - **07 Deck Builder**: `localStorage` 내 덱(최대 60장), 미니 카드 그리드, 불러오기·삭제, URL 파라미터 기반 친구 카드 공유·맞교환, 앞/뒷면 3D 플립
 - 에디션은 행동으로만 결정: 이번 주 개봉=First Edition, 재개봉·기념상영=Holographic Edition, 상영 중=Screening Edition, 개봉 예정=Preview Edition
 - 좌석·시야·확률형·결제·포스터 없음
@@ -95,7 +95,9 @@ python3 build.py            # docs/ 생성 (120 URL)
 # 로컬 확인: python3 -m http.server 8000 --directory docs
 ```
 
-외부 JS·CSS·폰트 요청이 없어 오프라인에서도 동작합니다. 디스플레이 세리프는 Noto Serif KR(OFL)을 사이트에 쓰인 글자만 골라 서브셋한 `assets/ThisWeekSerif-subset.woff`(223KB)로 자체 호스팅합니다. 문구에 새 글자가 생기면 서브셋을 다시 만들어야 하며, 없으면 시스템 세리프로 넘어갑니다. 라이선스 전문은 `assets/ThisWeekSerif-OFL.txt`.
+외부 JS·CSS는 없습니다. 본문 폰트는 jsDelivr CDN의 **Pretendard Variable**(`pretendardvariable-dynamic-subset.min.css`, OFL)을 불러오고, CDN에 닿지 않으면 `-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`로 자동 대체됩니다. 세리프·자체 서브셋 폰트 파일은 모두 제거했습니다.
+
+- **UI 톤(2026-12-18 개편)**: 영시미(`work/deploy-a/`)와 같은 토스/애플 HIG풍 클린 UI — 페이지 `#F2F4F6` · 카드 `#FFFFFF` · 포인트 그린 `#00A862` · 1px 헤어라인 `#E8EBED` · 12~20px 라운드 · 다크 `#101012`/`#1C1C22`/`#22C55E`. 종이톤 배경·노이즈/그레인 장식은 제거했고, 어두운 프리미엄 대비는 홀로그래픽 관람 카드 내부에만 남겼습니다.
 
 ## 7-1. 로컬 검증 (2026-12-18, Playwright Chromium)
 

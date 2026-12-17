@@ -57,7 +57,7 @@
 ## 6. UI/UX 원칙 적용 (지시 4~5개 출처)
 
 1. **Codédex UI/UX 05–07강** (오늘 `codedex.io/ui-ux-design/05-first-edition`, `/06-holographic`, `/07-deck-builder` 본문 직접 확인)
-   - 05 First Edition(타이포·그룹핑): `ThisWeekSerif`(Noto Serif KR 서브셋) 디스플레이 + Pretendard/시스템 산스, 모노 eyebrow, 11–88px 위계, 행간 1.6, 정보 그룹화(meta-grid, field-row).
+   - 05 First Edition(타이포·그룹핑): **2026-12-18 개편** — 세리프(`ThisWeekSerif`) 제거, Pretendard Variable(CDN)+시스템 산스 단일 산세리프, `letter-spacing: -0.02em`·tabular-nums, 영시미와 같은 토스/HIG풍 UI(#F2F4F6 페이지·#FFFFFF 카드·#00A862 그린·1px 헤어라인·12~20px 라운드, 다크 #101012/#1C1C22). 종이톤 배경·그레인 제거, 어두운 대비는 홀로그래픽 카드 내부에만 유지.
    - 06 Holographic(효과): 드롭 섀도(`--shadow-1/2`), 이너 섀도(버튼·면·카드), 그라데이션(카드 3색·히어로·특별전 밴드), 배경 블러(헤더 `backdrop-filter`), 그레인 질감, 포인터·터치 기울기(`pointermove`)에 따라 `--mx/--my`가 움직이는 홀로그램 포일(`color-dodge` + radial/repeating-linear), 앞/뒷면 3D 플립(0.62s cubic-bezier).
    - 07 Deck Builder: cardData 42편·60곳으로 실시간 카드 생성, `localStorage` 내 덱(최대 60장·미니카드 그리드·불러오기·삭제), URL 파라미터 공유·맞교환(받은 카드 배너·내 덱에 담기).
 2. **인스타 릴스(`DhCjaM0hkGL`)**: 1서비스=1페이지(영화·극장·지역·특별전·주차별 독립 HTML). 각 상세 페이지에 ‘공식 예매 페이지로 이동’과 ‘관람 카드 만들기’ CTA를 둠. 내부 링크 사슬(홈→주간→영화/극장→지역/특별전→카드).
@@ -88,7 +88,7 @@
 - 라우트 12개 전부 200. 콘솔 error/warning 0 · pageerror 0 · requestfailed 0.
 - 모바일 가로 오버플로: 홈·주간·영화·극장·지역·특별전·카드·소개 모두 0px.
 - 관람 카드: 영화 변경 시 타이틀·에디션 전환(이터널 선샤인→HOLOGRAPHIC EDITION), 클릭 플립 true, 모바일 탭 플립 true, 틸트 홀로그램 `--mx=80.0%`, 내 덱 담기 후 1장, 공유 URL 재열기 시 받은 카드 배너 표시·불러오기 동작.
-- 스크린샷 `work/new-movie-site/screenshots/`: desktop-home/week/movie/theater/region/special/cards/cards-filled/about 9장, mobile-home/week/movie/theater/region/special/cards/cards-back/about 9장.
+- 스크린샷 `work/new-movie-site/screenshots/`: desktop-home/week/movie/theater/region/special/cards/cards-filled/about 9장, mobile-home/week/movie/theater/region/special/cards/cards-back/about 9장. (2026-12-18 폰트·UI 개편 후 Playwright로 전량 재촬영; Pretendard Variable 로드 확인·라이트/다크 배경 rgb(242,244,246)/rgb(255,255,255)·rgb(16,16,18)/rgb(28,28,34) 확인.)
 
 ## 9. 아이디어 중복 검증 (2026-12-18)
 

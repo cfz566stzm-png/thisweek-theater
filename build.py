@@ -259,8 +259,8 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}"/>
 <link rel="canonical" href="{e(canonical)}"/>
-<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)"/>
-<meta name="theme-color" content="#100f0d" media="(prefers-color-scheme: dark)"/>
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)"/>
 <meta property="og:site_name" content="{e(SITE)}"/>
 <meta property="og:locale" content="ko_KR"/>
 <meta property="og:type" content="{e(og_type)}"/>
@@ -271,6 +271,8 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 <meta name="twitter:title" content="{e(full_title)}"/>
 <meta name="twitter:description" content="{e(desc)}"/>
 <link rel="icon" type="image/svg+xml" href="{root}assets/logo.svg"/>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin/>
 <link rel="stylesheet" href="{root}assets/style.css"/>
 {head_extra}{ld}</head>
 <body{(' class="' + body_class + '"') if body_class else ''}>
@@ -422,7 +424,7 @@ def build_home():
       </div>
     </div>
     <aside class="decision" aria-label="10초 결정 보드">
-      <div class="decision-top"><span class="pill pill-accent">10초 결정 보드</span><span class="tiny mono muted">12.17 KOBIS 기준</span></div>
+      <div class="decision-top"><span class="pill pill-accent">10초 결정 보드</span><span class="tiny muted">12.17 KOBIS 기준</span></div>
       <h2>지금 가장 많이 보는 세 편</h2>
       <p class="hint">탭하면 영화 페이지로 이동합니다.</p>
       {picks_html}
@@ -507,7 +509,7 @@ def build_home():
         <a class="btn btn-ghost" href="{week_url(root)}">이번 주 영화 고르기</a>
       </div>
     </div>
-    <div style="font-family:var(--font-mono);font-size:12px;line-height:1.9;color:var(--muted);border-left:1px solid var(--line);padding-left:20px;">
+    <div style="font-size:13px;line-height:1.95;color:var(--muted);border-left:2px solid var(--line);padding-left:20px;">
       <div>FIRST EDITION — 이번 주 개봉</div>
       <div>HOLOGRAPHIC EDITION — 재개봉·기념상영</div>
       <div>SCREENING EDITION — 상영 중</div>
@@ -852,7 +854,7 @@ def build_movie_page(m):
     <div>
       {syn_html}
       <dl class="meta-grid">{meta_html}</dl>
-      <h3 style="margin-top:26px;font-family:var(--font-serif);font-size:22px;">KOBIS 등록 상영타입</h3>
+      <h3 style="margin-top:28px;font-size:18px;">KOBIS 등록 상영타입</h3>
       <div class="chips" style="margin-top:10px;">{fmt_html}</div>
       <p class="tiny muted" style="margin-top:8px;">영화 상세정보의 상영타입 등록값입니다. 실제 회차·상영관 포맷은 극장 공식 예매 페이지에서 확인하세요.</p>
 
@@ -1074,7 +1076,7 @@ def build_theater_page(t):
         <strong>공식 시간표·예매 페이지로 이동합니다.</strong> 이번주극장은 공식 예매처가 아니며 예매·결제를 대행하지 않습니다. 회차·상영작·잔여 좌석·요금은 아래 공식 페이지에서 확인하세요. 극장 로고·BI·좌석 배치도는 사용하지 않습니다.
       </div>
 
-      <h3 style="margin-top:28px;font-family:var(--font-serif);font-size:22px;">행정안전부 인허가 데이터 대조</h3>
+      <h3 style="margin-top:28px;font-size:18px;">행정안전부 인허가 데이터 대조</h3>
       <p class="small muted" style="margin:6px 0 0;">공공데이터포털 <strong>행정안전부_문화_영화상영관</strong>(데이터셋 15045008, CSV)에서 같은 도로명주소·상호로 대조한 값입니다. 파일은 2026-12-16 12:18까지 수정된 행을 포함합니다.</p>
       <dl class="kv" style="margin-top:10px;">{lic_html}</dl>
       {mismatch}
@@ -1208,8 +1210,8 @@ def build_region_page(reg):
 # ---------------------------------------------------------------------------
 def special_movie_item(m, note, root):
     return f"""<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:8px;min-height:100%">
-  <div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:center">{tag_pill(m["tag"])}<span class="genre mono tiny muted">{e(m["genre"])}</span></div>
-  <h3 style="font-family:var(--font-serif);font-size:21px;line-height:1.2"><a href="{movie_url(root, m)}">{e(m["title"])}</a></h3>
+  <div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:center">{tag_pill(m["tag"])}<span class="genre tiny muted">{e(m["genre"])}</span></div>
+  <h3 style="font-size:18px;line-height:1.4"><a href="{movie_url(root, m)}">{e(m["title"])}</a></h3>
   <div class="meta small muted">{e(m["releaseDate"] or "—")} · {e(m["runtime"] or "—")} · {e(m["rating"] or "—")} · {e(m["director"])}</div>
   <p class="small" style="margin:0;color:var(--ink-2);line-height:1.55">{e(note)}</p>
   <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -1252,7 +1254,7 @@ def build_special_page(s):
   <span class="eyebrow" style="margin-top:20px;">{e(s["kicker"])} · 2026 W51</span>
   <h1 class="display" style="margin-top:16px;font-size:clamp(36px,6vw,68px)">{e(s["title"])}</h1>
   <p class="lede" style="margin-top:16px;max-width:58ch;">{e(s["short"])}</p>
-  <p class="tiny mono muted" style="margin-top:16px;">기준 2026-12-17 KOBIS · 정리 2026-12-18 · 이번주극장 편집부</p>
+  <p class="tiny muted" style="margin-top:16px;">기준 2026-12-17 KOBIS · 정리 2026-12-18 · 이번주극장 편집부</p>
 </section>
 {items_html}
 <section class="section wrap">
@@ -1590,7 +1592,7 @@ def build_cards_page():
       </div>
 
       <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
-        <label class="small" for="shareUrl" style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.1em;color:var(--muted);display:block;margin-bottom:6px;">친구 카드 링크 (URL 공유 · 맞교환)</label>
+        <label class="small" for="shareUrl" style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">친구 카드 링크 (URL 공유 · 맞교환)</label>
         <div class="share-box">
           <input type="text" id="shareUrl" readonly aria-label="공유 링크"/>
           <button class="btn btn-ghost btn-small" type="button" id="btnShare" style="flex:none;">복사</button>
@@ -1674,7 +1676,7 @@ def main():
 
     # assets
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    for fn in ["style.css", "app.js", "logo.svg", "ThisWeekSerif-subset.woff", "ThisWeekSerif-OFL.txt"]:
+    for fn in ["style.css", "app.js", "logo.svg"]:
         shutil.copyfile(os.path.join(ASSETS, fn), os.path.join(OUT, "assets", fn))
 
     urls = []  # (path, priority, changefreq)
