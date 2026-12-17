@@ -183,8 +183,8 @@
     el.backNo.textContent = "NO. " + serial;
 
     if (el.movieFormats) {
-      var fmts = (m.formats && m.formats.length) ? m.formats.join(", ") : "KOBIS 상영타입 정보 없음";
-      el.movieFormats.textContent = "KOBIS 등록 상영타입: " + fmts;
+      var fmts = (m.formats && m.formats.length) ? m.formats.join(", ") : "등록된 상영 포맷 정보 없음";
+      el.movieFormats.textContent = "상영 포맷: " + fmts;
     }
     // sync form values without clobbering typing
     if (el.movieSel && el.movieSel.value !== state.movie) el.movieSel.value = state.movie;
