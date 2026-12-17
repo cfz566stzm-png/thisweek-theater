@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>관람 카드 덱 — 홀로그래픽 관람 카드 · 친구와 맞교환 — 이번주극장</title>
+<meta name="description" content="본 영화를 영화·날짜·극장·포맷·한 줄 기록으로 홀로그래픽 관람 카드에 담고, localStorage 내 덱에 모아 URL 하나로 친구와 맞교환하세요. 확률형·결제·로그인 없음."/>
+<link rel="canonical" href="https://cfz566stzm-png.github.io/thisweek-theater/cards/"/>
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#100f0d" media="(prefers-color-scheme: dark)"/>
+<meta property="og:site_name" content="이번주극장"/>
+<meta property="og:locale" content="ko_KR"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="관람 카드 덱 — 홀로그래픽 관람 카드 · 친구와 맞교환 — 이번주극장"/>
+<meta property="og:description" content="본 영화를 영화·날짜·극장·포맷·한 줄 기록으로 홀로그래픽 관람 카드에 담고, localStorage 내 덱에 모아 URL 하나로 친구와 맞교환하세요. 확률형·결제·로그인 없음."/>
+<meta property="og:url" content="https://cfz566stzm-png.github.io/thisweek-theater/cards/"/>
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="관람 카드 덱 — 홀로그래픽 관람 카드 · 친구와 맞교환 — 이번주극장"/>
+<meta name="twitter:description" content="본 영화를 영화·날짜·극장·포맷·한 줄 기록으로 홀로그래픽 관람 카드에 담고, localStorage 내 덱에 모아 URL 하나로 친구와 맞교환하세요. 확률형·결제·로그인 없음."/>
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg"/>
+<link rel="stylesheet" href="../assets/style.css"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"이번주극장 관람 카드 덱","url":"https://cfz566stzm-png.github.io/thisweek-theater/cards/","inLanguage":"ko","applicationCategory":"EntertainmentApplication","description":"본 영화를 홀로그래픽 관람 카드로 만들고 내 덱(localStorage)에 담아 친구와 URL로 맞교환하는 무료 도구. 확률형·결제·로그인 없음.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="../index.html" aria-label="이번주극장 홈">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.6" y="4.6" width="18.8" height="14.8" rx="3.6" stroke="currentColor" stroke-width="2"/><path d="M6.6 10h10.8M8.8 14h6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span><span class="brand-name">이번주극장</span><span class="brand-sub">THIS WEEK'S THEATER · 2026 W51</span></span>
+    </a>
+    <nav class="nav" aria-label="주 메뉴"><a href="../week/2026-w51/">이번 주 캘린더</a><a href="../movies/">영화</a><a href="../theaters/">극장</a><a href="../cards/" aria-current="page">관람 카드</a><a href="../about/">소개</a></nav>
+    <button class="theme-btn" id="themeToggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.6 8.6 0 1 0 10.9 10.9Z"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+
+<nav class="crumbs wrap" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><span aria-current="page">관람 카드 덱</span></nav>
+<section class="cards-hero wrap">
+  <span class="eyebrow">VIEWING CARD DECK · HOLOGRAPHIC · DECK BUILDER</span>
+  <h1 class="display" style="margin-top:16px;font-size:clamp(40px,7vw,76px)">관람 카드 덱</h1>
+  <p class="lede" style="margin-top:16px;max-width:58ch;">본 영화를 이름·날짜·극장·포맷·한 줄 기록으로 카드에 담으세요. 카드를 기울이면 홀로그램 광택이 움직이고, 탭하면 뒷면 메모가 열립니다. 링크 하나로 친구와 카드를 맞교환합니다.</p>
+  <div class="chips" style="margin-top:18px;">
+    <span class="chip chip-accent">확률형 없음</span>
+    <span class="chip chip-accent">결제·유료팩 없음</span>
+    <span class="chip chip-accent">로그인 없음</span>
+    <span class="chip">기록은 이 브라우저에만</span>
+    <span class="chip">포스터·좌석 정보 없음</span>
+  </div>
+</section>
+
+<section class="wrap" id="cardApp">
+  <div id="receivedBanner" class="received-banner" hidden>
+    <span id="receivedText">친구가 보낸 관람 카드입니다.</span>
+    <button class="btn btn-primary btn-small" type="button" id="btnReceiveSave">이 카드를 내 덱에 담기</button>
+  </div>
+
+  <div class="cards-layout" style="margin-top:16px;">
+    <div class="card-stage">
+      <article class="viewing-card" id="viewingCard" tabindex="0" role="button" aria-label="관람 카드. 마우스나 손가락으로 기울이고, 누르면 뒷면이 보입니다.">
+        <div class="v-face front">
+          <div class="v-holo" id="vHolo" aria-hidden="true"></div>
+          <div class="v-top">
+            <span class="v-edition" id="vEdition">FIRST EDITION</span>
+            <span class="v-no" id="vSerial">NO. —</span>
+          </div>
+          <div class="v-title">
+            <div class="v-kicker" id="vKicker">액션 · 12세이상관람가</div>
+            <h2 id="vTitle">어벤져스: 둠스데이</h2>
+            <div class="v-en" id="vEn">Avengers: Doomsday</div>
+          </div>
+          <div class="v-art" id="vArt" aria-hidden="true">
+            <span class="cap">2D / 4D / ScreenX</span>
+          </div>
+          <div class="v-meta">
+            <div class="cell"><div class="k">관람일</div><div class="val" id="vDate">2026-12-18</div></div>
+            <div class="cell"><div class="k">포맷</div><div class="val" id="vFormat">2D</div></div>
+            <div class="cell" style="grid-column:1 / -1;"><div class="k">극장</div><div class="val" id="vTheater">CGV 천안터미널</div></div>
+          </div>
+          <div class="v-note" id="vNote">“한 줄 기록을 남겨 보세요.”</div>
+          <div class="v-foot"><span>이번주극장 · VIEWING CARD</span><span>탭해서 뒤집기 ↻</span></div>
+        </div>
+        <div class="v-face back">
+          <div class="v-top">
+            <span class="v-edition">FIELD NOTE</span>
+            <span class="v-no" id="bNo">NO. —</span>
+          </div>
+          <div class="v-back-body">
+            <h3 id="bTitle">어벤져스: 둠스데이</h3>
+            <div class="field"><div class="k">한 줄 기록</div><div class="v" id="bNote">—</div></div>
+            <div class="field"><div class="k">관람 정보</div><div class="v" id="bMeta">2026-12-18 · CGV 천안터미널 · 2D</div></div>
+            <div class="tip">이 카드는 기록용이며 실제 티켓이 아닙니다. 좌석 정보·포스터 이미지 없이, 내가 본 사실만 담았습니다. 확률형 요소와 결제는 없습니다.</div>
+          </div>
+          <div class="v-foot"><span>기록은 이 브라우저에만 저장</span><span>다시 탭하면 앞면 ↻</span></div>
+        </div>
+      </article>
+      <div class="card-controls">
+        <button class="btn btn-ghost btn-small" type="button" id="btnFlip">카드 뒤집기</button>
+      </div>
+      <p class="card-hint">마우스·손가락으로 카드를 기울이면 홀로그램 광택이 따라옵니다. 탭하면 앞/뒷면이 뒤집힙니다.</p>
+      <p class="sr-only" id="cardLive" aria-live="polite"></p>
+    </div>
+
+    <aside class="builder" aria-label="관람 카드 만들기">
+      <span class="eyebrow">DECK BUILDER</span>
+      <h3 style="margin-top:12px;">내 관람 카드 만들기</h3>
+      <p class="small muted" style="margin:0;">왼쪽 카드가 실시간으로 바뀝니다. ‘내 덱에 담기’를 누르면 이 브라우저에 저장됩니다.</p>
+
+      <div class="field-row two">
+        <div class="field">
+          <label for="fMovie">영화</label>
+          <select id="fMovie"><optgroup label="이번 주 개봉"><option value="20250808" selected>어벤져스: 둠스데이 (2026) · 액션</option><option value="20262701">듄: 파트 3 (2026) · 액션</option><option value="20265201">마우스 (2026) · 드라마</option><option value="20268911">밤을 기다리는 사람들 (2023) · SF</option><option value="20269386">작전명 나이트폴 (2026) · 액션</option></optgroup><optgroup label="재개봉·기념상영"><option value="20228313">오늘 밤, 세계에서 이 사랑이 사라진다 해도 (2022) · 멜로/로맨스</option><option value="20050314">베를린 천사의 시 (1987) · 드라마</option><option value="20080071">노인을 위한 나라는 없다 (2007) · 스릴러</option><option value="20050082">이터널 선샤인 (2004) · 멜로/로맨스</option><option value="20167904">라라랜드 (2016) · 드라마</option><option value="20156759">탠저린 (2015) · 코미디</option><option value="20136511">행잉록에서의 소풍: 디렉터스 컷 (1975) · 드라마</option><option value="20070670">크리스마스에 기적을 만날 확률 (2003) · 애니메이션</option><option value="20218904">코다 (2021) · 드라마</option><option value="20133585">인사이드 르윈 (2013) · 드라마</option><option value="20030404">러브 액츄얼리 (2003) · 멜로/로맨스</option><option value="20236295">듄: 파트2 (2024) · 액션</option><option value="20269088">듄: 파트 2 특별판 (2024) · 액션</option></optgroup><optgroup label="최근 개봉"><option value="20268441">극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스 (2026) · 애니메이션</option><option value="20247221">폭설 (2024) · 미스터리</option><option value="20264608">헥스: 마녀왕국 (2026) · 애니메이션</option><option value="20268451">유 캔 씨 에브리씽 (2026) · 다큐멘터리</option><option value="20267848">아기상어 크리스마스 스페셜: 산타 선발 대회 (2026) · 애니메이션</option><option value="20268264">임영웅ㅣ아임 히어로 더 스타디움 2 (2026) · 공연</option><option value="20268569">미션산타 (2026) · 애니메이션</option><option value="20265420">스크루지: 크리스마스 캐럴 (2026) · 드라마</option><option value="20267586">뉘른베르크 (2025) · 드라마</option><option value="20268126">청어 (2026) · 액션</option><option value="20244970">슬픈 열대 (2025) · 액션</option><option value="20267121">헝거게임 50번째 추첨의 날 (2025) · 액션</option><option value="20264836">머지않아, 이별입니다 (2026) · 드라마</option><option value="20264957">폴2: 데드포인트 (2026) · 스릴러</option></optgroup><optgroup label="상영 중"><option value="20261807">극장판 치이카와: 인어 섬의 비밀 (2026) · 애니메이션</option><option value="20266189">여전히 찬란하게 (2026) · 드라마</option><option value="20261782">프로젝트 헤일메리 (2026) · SF</option><option value="20242837">왕과 사는 남자 (2025) · 사극</option><option value="20259781">토이 스토리 5 (2026) · 애니메이션</option><option value="20250654">오디세이 (2026) · 액션</option><option value="20265062">룩백 (2026) · 드라마</option></optgroup><optgroup label="개봉 예정"><option value="20264944">앵그리버드 3: 버드 아일랜드를 지켜라! (2026) · 애니메이션</option><option value="20249832">미망교실 (2025) · 미스터리</option><option value="20268588">파더랜드 (2026) · 드라마</option></optgroup></select>
+        </div>
+        <div class="field">
+          <label for="fDate">관람일</label>
+          <input type="date" id="fDate" value="2026-12-18" min="2020-01-01" max="2030-12-31"/>
+        </div>
+      </div>
+      <p class="tiny muted" id="movieFormats" style="margin:6px 0 0;">KOBIS 등록 상영타입: —</p>
+      <div class="field-row two">
+        <div class="field">
+          <label for="fTheater">극장</label>
+          <select id="fTheater"><optgroup label="서울"><option value="001106">CGV 불광 · 은평구</option><option value="001121">롯데시네마 건대입구 · 광진구</option><option value="001034">CGV 여의도 · 영등포구</option><option value="001158">CGV 영등포 · 영등포구</option><option value="001267">메가박스 상암월드컵경기장 · 마포구</option><option value="001088">CGV 용산아이파크몰 · 용산구</option><option value="001154">CGV 왕십리 · 성동구</option><option value="001003">메가박스 코엑스 · 강남구</option><option value="001099">CGV 피카디리1958 · 종로구</option><option value="001224">롯데시네마 월드타워 · 송파구</option><option value="001205">CGV 신촌아트레온 · 서대문구</option><option value="001127">CGV 대학로 · 종로구</option><option value="001112">메가박스 목동 · 양천구</option><option value="001096">롯데시네마 강동 · 강동구</option><option value="001016">CGV 강변 · 광진구</option><option value="001248">씨네큐 신도림 · 구로구</option></optgroup><optgroup label="경기"><option value="002011">CGV 야탑 · 성남시</option><option value="001192">CGV 의정부 · 의정부시</option><option value="002223">메가박스 하남스타필드 · 하남시</option><option value="002126">CGV 일산 · 고양시</option><option value="002150">CGV 소풍 · 부천시</option><option value="002229">메가박스 고양스타필드 · 고양시</option><option value="002185">CGV 동탄 · 화성시</option><option value="002125">CGV 신세계경기 · 용인시</option><option value="002179">CGV 평촌 · 안양시</option><option value="002010">CGV 오리 · 성남시</option></optgroup><optgroup label="충남·천안"><option value="005043">CGV 천안펜타포트 · 천안시</option><option value="005064" selected>CGV 천안터미널 · 천안시</option><option value="005045">롯데시네마 아산터미널 · 아산시</option><option value="005072">롯데시네마 천안청당 · 천안시</option><option value="005021">메가박스 공주 · 공주시</option><option value="005066">CGV 논산 · 논산시</option><option value="005073">CGV 아산 · 아산시</option><option value="005027">CGV 천안 · 천안시</option><option value="005071">롯데시네마 천안불당 · 천안시</option><option value="005023">메가박스 천안 · 천안시</option><option value="005068">롯데시네마 당진 · 당진군</option><option value="005049">CGV 서산 · 서산시</option><option value="005053">인디플러스 천안 · 천안시</option><option value="005054">천안인생극장 · 천안시</option></optgroup><optgroup label="대전"><option value="013036">대전독립영화전용관 씨네인디U · 중구</option><option value="013026">CGV 대전터미널 · 동구</option><option value="013037">메가박스 대전현대아울렛 · 유성구</option><option value="013007">롯데시네마 대전(백화점) · 서구</option><option value="013038">메가박스 대전신세계 아트앤사이언스 · 유성구</option><option value="013033">메가박스 대전중앙로 · 중구</option><option value="013019">대전아트시네마 · 동구</option><option value="013012">CGV 대전 · 중구</option><option value="013032">롯데시네마 대전센트럴 · 서구</option><option value="013027">CGV 대전가오 · 동구</option><option value="013030">CGV 대전탄방 · 서구</option><option value="013029">CGV 유성노은 · 유성구</option></optgroup><optgroup label="부산"><option value="011020">메가박스 부산극장 · 중구</option><option value="011027">CGV 동래 · 동래구</option><option value="011044">CGV 센텀시티 · 해운대구</option><option value="011009">롯데시네마 부산본점 · 부산진구</option><option value="011045">CGV 아시아드 · 연제구</option><option value="011054">롯데시네마 광복 · 중구</option><option value="011007">CGV 서면 · 부산진구</option><option value="011034">CGV 대연 · 남구</option></optgroup></select>
+        </div>
+        <div class="field">
+          <label for="fFormat">포맷</label>
+          <select id="fFormat"><option value="2D" selected>2D</option><option value="IMAX">IMAX</option><option value="4DX">4DX</option><option value="ScreenX">ScreenX</option><option value="Dolby Cinema">Dolby Cinema</option><option value="리클라이너">리클라이너</option><option value="3D">3D</option><option value="기타">기타</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fNote">한 줄 기록 (최대 60자)</label>
+          <input type="text" id="fNote" maxlength="60" placeholder="예: 자막 없이도 좋았던 장면" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label for="fUser">닉네임 또는 핸들 (선택, 최대 20자)</label>
+          <input type="text" id="fUser" maxlength="20" placeholder="실명 대신 닉네임만" autocomplete="off"/>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="button" id="btnSave">내 덱에 담기</button>
+        <a class="btn btn-ghost" href="../week/2026-w51/">이번 주 영화 보기</a>
+      </div>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
+        <label class="small" for="shareUrl" style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.1em;color:var(--muted);display:block;margin-bottom:6px;">친구 카드 링크 (URL 공유 · 맞교환)</label>
+        <div class="share-box">
+          <input type="text" id="shareUrl" readonly aria-label="공유 링크"/>
+          <button class="btn btn-ghost btn-small" type="button" id="btnShare" style="flex:none;">복사</button>
+        </div>
+        <div class="copy-status" id="copyStatus" role="status" aria-live="polite"></div>
+        <p class="tiny muted" style="margin:4px 0 0;">링크를 받은 사람은 같은 카드를 보게 되고, ‘내 덱에 담기’로 자기 카드처럼 받아 둘 수 있습니다. 서버에는 아무것도 저장되지 않습니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="deck-section" aria-labelledby="deckTitle">
+    <div class="section-head" style="margin-bottom:6px;">
+      <div><span class="num">DECK BUILDER · localStorage</span><h2 class="display" id="deckTitle" style="font-size:clamp(26px,4vw,36px);">내 덱 — <span id="deckCount">0</span>장</h2>
+      <p class="small muted" style="margin-top:6px;">카드를 누르면 위로 불러오고, 오른쪽 위 ×로 삭제합니다. 최대 60장까지 저장됩니다.</p></div>
+    </div>
+    <div class="deck-grid" id="deckGrid"></div>
+  </section>
+
+  <section class="section" style="padding-top:34px;">
+    <div class="section-head"><div><span class="num">HOW IT WORKS</span><h2 class="display">카드 문법 — Codédex 05–07</h2>
+      <p>UI/UX 코스의 타이포그래피·효과·트레이딩 카드 문법을 관람 기록에 옮겼습니다. 좌석 정보나 확률형 등급은 없습니다.</p></div></div>
+    <div class="grid grid-4">
+      <div class="card" style="padding:18px"><h3>First Edition</h3><p class="small muted" style="margin:8px 0 0;">이번 주 개봉작은 <strong>FIRST EDITION</strong>. 처음부터 극장에서 본 기록이라는 뜻입니다.</p></div>
+      <div class="card" style="padding:18px"><h3>Holographic</h3><p class="small muted" style="margin:8px 0 0;">재개봉·기념상영은 <strong>HOLOGRAPHIC EDITION</strong>. 포인터·터치 기울기에 반응하는 홀로그램 포일이 사용됩니다.</p></div>
+      <div class="card" style="padding:18px"><h3>Card Flip</h3><p class="small muted" style="margin:8px 0 0;">앞면은 영화·날짜·극장·포맷, 뒷면은 한 줄 기록과 메모. 탭하면 부드러운 3D 플립으로 뒤집힙니다.</p></div>
+      <div class="card" style="padding:18px"><h3>Deck Builder &amp; Share</h3><p class="small muted" style="margin:8px 0 0;">내 덱은 localStorage에 저장됩니다. URL에는 카드 정보만 담겨, 링크 하나로 친구와 카드를 주고받습니다.</p></div>
+    </div>
+  </section>
+
+  <div class="notice-box" style="margin-top:20px;">
+    <strong>기록은 이 기기의 이 브라우저에만 저장됩니다.</strong> 서버 전송·계정·결제가 없고, 시크릿 모드나 브라우저 데이터를 지우면 덱이 비워집니다. 공유 링크에는 입력한 영화·날짜·극장·포맷·한 줄 기록·닉네임만 담기니 개인정보를 적지 마세요. 이 카드는 실제 티켓이 아니며 예매를 대행하지 않습니다.
+  </div>
+</section>
+
+<script type="application/json" id="cardData">{"movies":[{"code":"20250808","title":"어벤져스: 둠스데이","titleEn":"Avengers: Doomsday","genre":"액션","rating":"12세이상관람가","runtime":"149분 36초","tag":"이번 주 개봉","formats":["2D","4D","ScreenX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-12-16"},{"code":"20262701","title":"듄: 파트 3","titleEn":"Dune: Part Three","genre":"액션","rating":"12세이상관람가","runtime":"150분 7초","tag":"이번 주 개봉","formats":["2D","4D","IMAX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-12-16"},{"code":"20268441","title":"극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스","titleEn":"Crayon Shin-chan the Movie: Spooky! My Yokai Vacation","genre":"애니메이션","rating":"전체관람가","runtime":"100분 56초","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-03"},{"code":"20247221","title":"폭설","titleEn":"White Blast","genre":"미스터리","rating":"15세이상관람가","runtime":"88분 31초","tag":"최근 개봉","formats":["2D","4D"],"year":"2024","releaseDate":"2026-11-18"},{"code":"20264608","title":"헥스: 마녀왕국","titleEn":"HEXED","genre":"애니메이션","rating":"전체관람가","runtime":"109분 28초","tag":"최근 개봉","formats":["2D","4D","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-11-25"},{"code":"20268451","title":"유 캔 씨 에브리씽","titleEn":"You Can See Everything","genre":"다큐멘터리","rating":"15세이상관람가","runtime":"174분 39초","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-09"},{"code":"20228313","title":"오늘 밤, 세계에서 이 사랑이 사라진다 해도","titleEn":"Even If This Love Disappears from the World Tonight","genre":"멜로/로맨스","rating":"12세이상관람가","runtime":"121분 21초","tag":"재개봉·기념상영","formats":["2D"],"year":"2022","releaseDate":"2022-11-30"},{"code":"20267848","title":"아기상어 크리스마스 스페셜: 산타 선발 대회","titleEn":"","genre":"애니메이션","rating":"전체관람가","runtime":"50분 9초","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-05"},{"code":"20268264","title":"임영웅ㅣ아임 히어로 더 스타디움 2","titleEn":"LIM YOUNG WOONGㅣIM HERO THE STADIUM 2","genre":"공연","rating":"전체관람가","runtime":"144분 17초","tag":"최근 개봉","formats":["2D","IMAX","ScreenX"],"year":"2026","releaseDate":"2026-11-18"},{"code":"20261807","title":"극장판 치이카와: 인어 섬의 비밀","titleEn":"Chiikawa the Movie: The Secret of the Mermaid Island","genre":"애니메이션","rating":"전체관람가","runtime":"98분 50초","tag":"상영 중","formats":["2D","4D"],"year":"2026","releaseDate":"2026-09-30"},{"code":"20268569","title":"미션산타","titleEn":"Mission Santa: Yoyo To The Resuce","genre":"애니메이션","rating":"전체관람가","runtime":"70분 18초","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-09"},{"code":"20050314","title":"베를린 천사의 시","titleEn":"Wings Of Desire","genre":"드라마","rating":"12세이상관람가","runtime":"129분 27초","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"1987","releaseDate":"1993-05-15"},{"code":"20266189","title":"여전히 찬란하게","titleEn":"STILL SHINING","genre":"드라마","rating":"12세이상관람가","runtime":"117분 52초","tag":"상영 중","formats":["2D"],"year":"2026","releaseDate":"2026-10-21"},{"code":"20265420","title":"스크루지: 크리스마스 캐럴","titleEn":"Ebenezer: A Christmas Carol","genre":"드라마","rating":"12세이상관람가","runtime":"115분 21초","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-11-11"},{"code":"20080071","title":"노인을 위한 나라는 없다","titleEn":"No Country For Old Men","genre":"스릴러","rating":"청소년관람불가","runtime":"122분 4초","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2007","releaseDate":"2008-02-21"},{"code":"20265201","title":"마우스","titleEn":"Mouse","genre":"드라마","rating":"12세이상관람가","runtime":"120분 51초","tag":"이번 주 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-16"},{"code":"20050082","title":"이터널 선샤인","titleEn":"Eternal Sunshine","genre":"멜로/로맨스","rating":"15세관람가","runtime":"107분 0초","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2004","releaseDate":"2005-11-10"},{"code":"20167904","title":"라라랜드","titleEn":"LA LA LAND","genre":"드라마","rating":"12세이상관람가","runtime":"127분 53초","tag":"재개봉·기념상영","formats":["2D","IMAX","DOLBYCINEMA"],"year":"2016","releaseDate":"2016-12-07"},{"code":"20264944","title":"앵그리버드 3: 버드 아일랜드를 지켜라!","titleEn":"The Angry Birds Movie 3","genre":"애니메이션","rating":"전체관람가","runtime":"97분 31초","tag":"개봉 예정","formats":["2D"],"year":"2026","releaseDate":"2026-12-24"},{"code":"20156759","title":"탠저린","titleEn":"Tangerine","genre":"코미디","rating":"청소년관람불가","runtime":"87분 44초","tag":"재개봉·기념상영","formats":["2D"],"year":"2015","releaseDate":"2018-01-25"},{"code":"20267586","title":"뉘른베르크","titleEn":"Nuremburg","genre":"드라마","rating":"15세이상관람가","runtime":"148분 28초","tag":"최근 개봉","formats":["2D"],"year":"2025","releaseDate":"2026-12-02"},{"code":"20261782","title":"프로젝트 헤일메리","titleEn":"PROJECT HAIL MARY","genre":"SF","rating":"12세이상관람가","runtime":"156분 26초","tag":"상영 중","formats":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-03-18"},{"code":"20136511","title":"행잉록에서의 소풍: 디렉터스 컷","titleEn":"Picnic at Hanging Rock(Director’s Cut, 4K Restoration)","genre":"드라마","rating":"12세이상관람가","runtime":"107분 51초","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"1975","releaseDate":"2026-12-09"},{"code":"20070670","title":"크리스마스에 기적을 만날 확률","titleEn":"Tokyo Godfathers","genre":"애니메이션","rating":"12세이상관람가","runtime":"91분 0초","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2003","releaseDate":"2007-12-12"},{"code":"20242837","title":"왕과 사는 남자","titleEn":"The King's Warden","genre":"사극","rating":"12세이상관람가","runtime":"116분 45초","tag":"상영 중","formats":["필름","2D"],"year":"2025","releaseDate":"2026-02-04"},{"code":"20268126","title":"청어","titleEn":"Blue Fish","genre":"액션","rating":"15세이상관람가","runtime":"111분 31초","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-09"},{"code":"20218904","title":"코다","titleEn":"CODA","genre":"드라마","rating":"12세이상관람가","runtime":"111분 30초","tag":"재개봉·기념상영","formats":["2D"],"year":"2021","releaseDate":"2021-08-31"},{"code":"20268911","title":"밤을 기다리는 사람들","titleEn":"NIGHTHAWKS","genre":"SF","rating":"15세이상관람가","runtime":"60분 46초","tag":"이번 주 개봉","formats":["2D"],"year":"2023","releaseDate":"2026-12-16"},{"code":"20259781","title":"토이 스토리 5","titleEn":"Toy Story 5","genre":"애니메이션","rating":"전체관람가","runtime":"101분 44초","tag":"상영 중","formats":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-06-17"},{"code":"20244970","title":"슬픈 열대","titleEn":"Tristes Tropiques","genre":"액션","rating":"청소년관람불가","runtime":"107분 7초","tag":"최근 개봉","formats":["2D","4D"],"year":"2025","releaseDate":"2026-11-25"},{"code":"20133585","title":"인사이드 르윈","titleEn":"Inside Lewyn Davis","genre":"드라마","rating":"15세이상관람가","runtime":"104분 34초","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2013","releaseDate":"2014-01-29"},{"code":"20030404","title":"러브 액츄얼리","titleEn":"Love Actually","genre":"멜로/로맨스","rating":"15세이상관람가","runtime":"130분 4초","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2003","releaseDate":"2003-12-05"},{"code":"20269386","title":"작전명 나이트폴","titleEn":"Knightfall","genre":"액션","rating":"15세이상관람가","runtime":"82분 1초","tag":"이번 주 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-17"},{"code":"20267121","title":"헝거게임 50번째 추첨의 날","titleEn":"The Hunger Games: Sunrise on the Reaping","genre":"액션","rating":"15세이상관람가","runtime":"158분 20초","tag":"최근 개봉","formats":["2D","4D","DOLBYCINEMA"],"year":"2025","releaseDate":"2026-11-18"},{"code":"20250654","title":"오디세이","titleEn":"The Odyssey","genre":"액션","rating":"15세이상관람가","runtime":"172분 23초","tag":"상영 중","formats":["2D","4D","IMAX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-08-05"},{"code":"20265062","title":"룩백","titleEn":"Look Back","genre":"드라마","rating":"전체관람가","runtime":"100분 4초","tag":"상영 중","formats":["2D","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-10-08"},{"code":"20264836","title":"머지않아, 이별입니다","titleEn":"Until We Meet Again","genre":"드라마","rating":"12세이상관람가","runtime":"124분 47초","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-02"},{"code":"20264957","title":"폴2: 데드포인트","titleEn":"Fall 2: Deadpoint","genre":"스릴러","rating":"15세이상관람가","runtime":"98분 5초","tag":"최근 개봉","formats":["2D","4D"],"year":"2026","releaseDate":"2026-11-11"},{"code":"20236295","title":"듄: 파트2","titleEn":"Dune: Part Two","genre":"액션","rating":"12세이상관람가","runtime":"165분 37초","tag":"재개봉·기념상영","formats":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"year":"2024","releaseDate":"2024-02-28"},{"code":"20269088","title":"듄: 파트 2 특별판","titleEn":"Dune: Part Two","genre":"액션","rating":"12세이상관람가","runtime":"175분 24초","tag":"재개봉·기념상영","formats":["2D","IMAX"],"year":"2024","releaseDate":"2026-12-02"},{"code":"20249832","title":"미망교실","titleEn":"Classroom Delusions","genre":"미스터리","rating":"15세이상관람가","runtime":"102분 7초","tag":"개봉 예정","formats":["2D"],"year":"2025","releaseDate":"2026-12-23"},{"code":"20268588","title":"파더랜드","titleEn":"Fatherland","genre":"드라마","rating":"15세이상관람가","runtime":"82분 10초","tag":"개봉 예정","formats":["2D"],"year":"2026","releaseDate":"2026-12-23"}],"theaters":[{"code":"001106","name":"CGV 불광","region":"서울","district":"은평구","chain":"CGV"},{"code":"001121","name":"롯데시네마 건대입구","region":"서울","district":"광진구","chain":"롯데시네마"},{"code":"001034","name":"CGV 여의도","region":"서울","district":"영등포구","chain":"CGV"},{"code":"001158","name":"CGV 영등포","region":"서울","district":"영등포구","chain":"CGV"},{"code":"001267","name":"메가박스 상암월드컵경기장","region":"서울","district":"마포구","chain":"메가박스"},{"code":"001088","name":"CGV 용산아이파크몰","region":"서울","district":"용산구","chain":"CGV"},{"code":"001154","name":"CGV 왕십리","region":"서울","district":"성동구","chain":"CGV"},{"code":"001003","name":"메가박스 코엑스","region":"서울","district":"강남구","chain":"메가박스"},{"code":"001099","name":"CGV 피카디리1958","region":"서울","district":"종로구","chain":"CGV"},{"code":"001224","name":"롯데시네마 월드타워","region":"서울","district":"송파구","chain":"롯데시네마"},{"code":"001205","name":"CGV 신촌아트레온","region":"서울","district":"서대문구","chain":"CGV"},{"code":"001127","name":"CGV 대학로","region":"서울","district":"종로구","chain":"CGV"},{"code":"001112","name":"메가박스 목동","region":"서울","district":"양천구","chain":"메가박스"},{"code":"001096","name":"롯데시네마 강동","region":"서울","district":"강동구","chain":"롯데시네마"},{"code":"001016","name":"CGV 강변","region":"서울","district":"광진구","chain":"CGV"},{"code":"001248","name":"씨네큐 신도림","region":"서울","district":"구로구","chain":"씨네큐"},{"code":"002011","name":"CGV 야탑","region":"경기","district":"성남시","chain":"CGV"},{"code":"001192","name":"CGV 의정부","region":"경기","district":"의정부시","chain":"CGV"},{"code":"002223","name":"메가박스 하남스타필드","region":"경기","district":"하남시","chain":"메가박스"},{"code":"002126","name":"CGV 일산","region":"경기","district":"고양시","chain":"CGV"},{"code":"002150","name":"CGV 소풍","region":"경기","district":"부천시","chain":"CGV"},{"code":"002229","name":"메가박스 고양스타필드","region":"경기","district":"고양시","chain":"메가박스"},{"code":"002185","name":"CGV 동탄","region":"경기","district":"화성시","chain":"CGV"},{"code":"002125","name":"CGV 신세계경기","region":"경기","district":"용인시","chain":"CGV"},{"code":"002179","name":"CGV 평촌","region":"경기","district":"안양시","chain":"CGV"},{"code":"002010","name":"CGV 오리","region":"경기","district":"성남시","chain":"CGV"},{"code":"005043","name":"CGV 천안펜타포트","region":"충남","district":"천안시","chain":"CGV"},{"code":"005064","name":"CGV 천안터미널","region":"충남","district":"천안시","chain":"CGV"},{"code":"005045","name":"롯데시네마 아산터미널","region":"충남","district":"아산시","chain":"롯데시네마"},{"code":"005072","name":"롯데시네마 천안청당","region":"충남","district":"천안시","chain":"롯데시네마"},{"code":"005021","name":"메가박스 공주","region":"충남","district":"공주시","chain":"메가박스"},{"code":"005066","name":"CGV 논산","region":"충남","district":"논산시","chain":"CGV"},{"code":"005073","name":"CGV 아산","region":"충남","district":"아산시","chain":"CGV"},{"code":"005027","name":"CGV 천안","region":"충남","district":"천안시","chain":"CGV"},{"code":"005071","name":"롯데시네마 천안불당","region":"충남","district":"천안시","chain":"롯데시네마"},{"code":"005023","name":"메가박스 천안","region":"충남","district":"천안시","chain":"메가박스"},{"code":"005068","name":"롯데시네마 당진","region":"충남","district":"당진군","chain":"롯데시네마"},{"code":"005049","name":"CGV 서산","region":"충남","district":"서산시","chain":"CGV"},{"code":"005053","name":"인디플러스 천안","region":"충남","district":"천안시","chain":"독립·기타"},{"code":"005054","name":"천안인생극장","region":"충남","district":"천안시","chain":"독립·기타"},{"code":"013036","name":"대전독립영화전용관 씨네인디U","region":"대전","district":"중구","chain":"독립·기타"},{"code":"013026","name":"CGV 대전터미널","region":"대전","district":"동구","chain":"CGV"},{"code":"013037","name":"메가박스 대전현대아울렛","region":"대전","district":"유성구","chain":"메가박스"},{"code":"013007","name":"롯데시네마 대전(백화점)","region":"대전","district":"서구","chain":"롯데시네마"},{"code":"013038","name":"메가박스 대전신세계 아트앤사이언스","region":"대전","district":"유성구","chain":"메가박스"},{"code":"013033","name":"메가박스 대전중앙로","region":"대전","district":"중구","chain":"메가박스"},{"code":"013019","name":"대전아트시네마","region":"대전","district":"동구","chain":"독립·기타"},{"code":"013012","name":"CGV 대전","region":"대전","district":"중구","chain":"CGV"},{"code":"013032","name":"롯데시네마 대전센트럴","region":"대전","district":"서구","chain":"롯데시네마"},{"code":"013027","name":"CGV 대전가오","region":"대전","district":"동구","chain":"CGV"},{"code":"013030","name":"CGV 대전탄방","region":"대전","district":"서구","chain":"CGV"},{"code":"013029","name":"CGV 유성노은","region":"대전","district":"유성구","chain":"CGV"},{"code":"011020","name":"메가박스 부산극장","region":"부산","district":"중구","chain":"메가박스"},{"code":"011027","name":"CGV 동래","region":"부산","district":"동래구","chain":"CGV"},{"code":"011044","name":"CGV 센텀시티","region":"부산","district":"해운대구","chain":"CGV"},{"code":"011009","name":"롯데시네마 부산본점","region":"부산","district":"부산진구","chain":"롯데시네마"},{"code":"011045","name":"CGV 아시아드","region":"부산","district":"연제구","chain":"CGV"},{"code":"011054","name":"롯데시네마 광복","region":"부산","district":"중구","chain":"롯데시네마"},{"code":"011007","name":"CGV 서면","region":"부산","district":"부산진구","chain":"CGV"},{"code":"011034","name":"CGV 대연","region":"부산","district":"남구","chain":"CGV"}]}</script>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">이번주극장</div>
+        <p class="small muted" style="margin:0 0 10px;max-width:38ch;">이번 주, 극장에서 뭐 볼까를 10초에 결정하는 주간 영화 캘린더. 본 영화는 홀로그래픽 관람 카드로 남기고 친구와 링크로 나눠요.</p>
+        <p class="tiny muted" style="margin:0;">공식 예매처가 아닙니다 · 예매·결제를 대행하지 않습니다.<br/>포스터 이미지와 극장 로고·BI는 사용하지 않습니다.</p>
+      </div>
+      <div>
+        <h4>둘러보기</h4>
+        <a href="../index.html">홈 — 10초 결정</a>
+        <a href="../week/2026-w51/">51주차 극장 캘린더</a>
+        <a href="../cards/">관람 카드 덱</a>
+        <a href="../movies/">영화 42편</a>
+        <a href="../theaters/">극장 60곳</a>
+      </div>
+      <div>
+        <h4>지역 · 안내</h4>
+        <a href="../regions/seoul/">서울 영화관</a><a href="../regions/gyeonggi/">경기 영화관</a><a href="../regions/chungnam/">천안·충남 영화관</a><a href="../regions/daejeon/">대전 영화관</a><a href="../regions/busan/">부산 영화관</a>
+        <a href="../about/">소개 · 데이터 출처</a>
+        <a href="https://github.com/cfz566stzm-png/thisweek-theater" rel="noopener">GitHub 저장소</a>
+      </div>
+    </div>
+    <div class="footer-note">
+      <p><strong>데이터 출처 · 기준일</strong> — 영화 정보·박스오피스·개봉스케줄: 영화진흥위원회 KOBIS(영화정보 DB·영화 상세정보·일별/주간 박스오피스·개봉스케줄, 2026-12-17 집계, 2026-12-18 조회) · 극장 현황: KOFIC 영화상영관정보(5개 권역 699행 중 엄선 60곳) · 인허가 대조: 행정안전부_문화_영화상영관(공공데이터포털 15045008, CSV 5,245행·영업/정상 3,481행, 최종수정 2026-12-16).</p>
+      <p>이용허락범위 제한 없음(공공데이터포털). 포스터·스틸·극장 BI 미사용, 타사 좌석도·상영시간표 크롤링 없음. 영화명·극장명은 사실적 언급이며 각 상표는 권리자에게 있습니다.</p>
+      <p>© 2026 이번주극장 · 개인 운영 · 데이터 오류·정정 제보는 <a href="https://github.com/cfz566stzm-png/thisweek-theater/issues" rel="noopener" style="text-decoration:underline">GitHub 이슈</a>로 받습니다.</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
