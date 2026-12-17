@@ -88,9 +88,9 @@
   };
 
   var state = {
-    movie: movies.length ? movies[0].code : "",
+    movie: movieByCode["20250808"] ? "20250808" : (movies.length ? movies[0].code : ""),
     date: "2026-12-18",
-    theater: theaters.length ? theaters[0].code : "",
+    theater: theaterByCode["005064"] ? "005064" : (theaters.length ? theaters[0].code : ""),
     format: "2D",
     note: "",
     user: ""
