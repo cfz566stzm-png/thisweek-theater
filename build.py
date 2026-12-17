@@ -1674,7 +1674,7 @@ def main():
 
     # assets
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    for fn in ["style.css", "app.js", "logo.svg"]:
+    for fn in ["style.css", "app.js", "logo.svg", "ThisWeekSerif-subset.woff", "ThisWeekSerif-OFL.txt"]:
         shutil.copyfile(os.path.join(ASSETS, fn), os.path.join(OUT, "assets", fn))
 
     urls = []  # (path, priority, changefreq)

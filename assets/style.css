@@ -3,6 +3,14 @@
    Codédex 05–07: typography hierarchy, grouping, drop/inner shadow,
    gradient, background blur, holographic foil, deck builder. */
 
+@font-face {
+  font-family: "ThisWeekSerif";
+  src: url("ThisWeekSerif-subset.woff") format("woff");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #f4efe4;
   --paper-2: #fbf8f1;
@@ -30,7 +38,7 @@
   --radius-l: 24px;
   --maxw: 1180px;
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
-  --font-serif: "AppleMyungjo", "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "Batang", "바탕", Georgia, "Times New Roman", serif;
+  --font-serif: "ThisWeekSerif", "AppleMyungjo", "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "Batang", "바탕", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, "JetBrains Mono", Consolas, monospace;
   --header-bg: rgba(244, 239, 228, 0.82);
 }
