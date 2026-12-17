@@ -95,7 +95,36 @@ python3 build.py            # docs/ 생성 (120 URL)
 # 로컬 확인: python3 -m http.server 8000 --directory docs
 ```
 
-외부 JS·CSS·폰트 요청이 없어 오프라인에서도 동작합니다.
+외부 JS·CSS·폰트 요청이 없어 오프라인에서도 동작합니다. 디스플레이 세리프는 Noto Serif KR(OFL)을 사이트에 쓰인 글자만 골라 서브셋한 `assets/ThisWeekSerif-subset.woff`(223KB)로 자체 호스팅합니다. 문구에 새 글자가 생기면 서브셋을 다시 만들어야 하며, 없으면 시스템 세리프로 넘어갑니다. 라이선스 전문은 `assets/ThisWeekSerif-OFL.txt`.
+
+## 7-1. 로컬 검증 (2026-12-18, Playwright Chromium)
+
+- 12개 라우트(`/`, `/week/2026-w51/`, `/movies/`, 영화 1, `/theaters/`, 극장 1, `/regions/chungnam/`, `/specials/yearend-classics/`, `/cards/`, `/about/`, `robots.txt`, `sitemap.xml`) 전부 **200**
+- 콘솔 에러·경고 0, pageerror 0, 실패한 요청 0
+- 모바일 390×844에서 8개 주요 페이지 가로 오버플로 **0px**
+- 관람 카드: 영화 변경 시 HOLOGRAPHIC EDITION 전환, 카드 플립(데스크톱 클릭·모바일 탭), 틸트 홀로그램 `--mx` 추적, 내 덱 저장(장수 1), 공유 URL 재열기 시 받은 카드 배너·불러오기 확인
+- 스크린샷: `screenshots/` — 데스크톱 1280×900 (`desktop-*.png`) 9장 + 모바일 390×844 (`mobile-*.png`) 9장
+
+## 7-2. GitHub 배포 상태 (차단됨 — 2026-12-18)
+
+`gh repo create thisweek-theater --public ...` 는 GitHub App(Pickle) 권한 문제로 거절되었습니다.
+
+- `gh repo create`: `GraphQL: Resource not accessible by integration (createRepository)`
+- `gh api -X POST user/repos`: HTTP 403 `{"message":"Resource not accessible by integration","status":"403"}`
+- `gh api installation/repositories`: HTTP 403 `GitHub request address is not permitted for credential use.`
+- 기존 저장소(`-cgv-chungnam-seat-view`, PRIVATE)는 수정하지 않았고, 브라우저는 GitHub에 로그인되어 있지 않았습니다.
+
+로컬 `main` 브랜치에는 4개 커밋이 완성되어 있습니다. 쓰기 권한이 있는 계정/토큰으로 아래를 실행하면 즉시 배포됩니다.
+
+```bash
+cd work/new-movie-site
+gh repo create thisweek-theater --public --source=. --remote=origin --push \
+  --description "이번 주, 극장에서 뭐 볼까 — 공공데이터 기반 주간 영화 캘린더 + 홀로그래픽 관람 카드 덱"
+gh api -X POST repos/cfz566stzm-png/thisweek-theater/pages \
+  -f "source[branch]=main" -f "source[path]=/docs"
+```
+
+배포 후 라이브 URL: https://cfz566stzm-png.github.io/thisweek-theater/ (현재 404 확인).
 
 ## 8. 한계와 미확인
 
