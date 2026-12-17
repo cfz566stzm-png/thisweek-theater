@@ -1,0 +1,106 @@
+# 이번주극장 — 구축 보고서 (2026-12-18)
+
+## 1. 결론 요약
+
+- 기존 영시미(`yeongsimi.kr`, `-cgv-chungnam-seat-view`)와 완전히 분리된 새 서비스 **「이번주극장」**을 설계·구현했습니다. 작업 폴더는 `work/new-movie-site/`이며 기존 저장소와 `work/deploy-a/`는 수정하지 않았습니다.
+- **정적 HTML 120장**을 `build.py`로 생성하고 `docs/`에 담았습니다(GitHub Pages `/docs` 루트용). 로컬 Playwright(Chromium)로 12개 라우트 200 OK, 콘솔 에러·경고 0, pageerror 0, 실패 요청 0, 모바일 390px 가로 오버플로 0px, 카드 인터랙션 전 항목 통과를 확인했습니다. 스크린샷 18장은 `screenshots/`.
+- **GitHub 배포는 차단되었습니다.** `gh repo create`가 GitHub App(Pickle) 권한 문제로 거절되었습니다(정확한 에러 §7). 로컬 `main` 브랜치에 7개 커밋이 완성되어 있어, 쓰기 권한이 있는 계정/토큰으로 §7의 명령 2줄을 실행하면 바로 배포됩니다. 라이브 URL(`https://cfz566stzm-png.github.io/thisweek-theater/`)은 현재 404입니다.
+
+## 2. 서비스명
+
+- **이번주극장 (THIS WEEK'S THEATER)** — 후보 `이번주극장`, `무비위크`, `스크린로그`, `극장달력`, `무비캘린더`, `주간극장` 등을 web_search로 확인.
+  - `무비위크`: 기존 영화 주간지 `movieweek.co.kr`(2001~2013 발행, 사이트 존속) → 제외
+  - `스크린로그`: 스크린천 맞춤제작 주문센터 `sorder.co.kr`의 상호와 겹침 → 제외
+  - `이번주극장`이라는 동명 영화 서비스는 검색에서 확인되지 않음. 단, **KIPRIS 상표 조사는 하지 않음(미확인)**.
+
+## 3. 실제 데이터 수집
+
+| 항목 | 원천 | 규모·기준 | 결과 |
+|---|---|---|---|
+| 영화 상세 42편 | KOBIS 영화정보 검색 + 영화 상세정보(`searchMovieDtl.do`) | 최종수정 2026-12-17 | 감독·등급·러닝타임·시놉시스·상영타입·배급사 |
+| 일별 박스오피스 | KOBIS 일별 박스오피스 | 2026-12-17(목), 170행 | TOP 40 수록(1위 어벤져스: 둠스데이 375,506명, 2위 듄: 파트 3 73,536명) |
+| 주간 박스오피스 | KOBIS 주간 박스오피스 | 50주차 2026-12-07~13, 342행 | TOP 20 수록(1위 폭설 222,534명) |
+| 개봉 스케줄 | KOBIS 개봉스케줄 | 2026년 12월 | 이번 주 개봉 5편, 다음 주(12.23~24) 3편, 12월 말 12편 |
+| 극장 현황 | KOFIC 영화상영관정보 | 5개 권역 699행(영업 417) 중 60곳 | 서울16·경기10·충남14·대전12·부산8 · 스크린 529 · 좌석 83,448 |
+| 인허가 대조 | 행정안전부_문화_영화상영관 파일데이터 **15045008** CSV | 실제 CSV **5,245행**, 영업/정상 **3,481행**, 최종수정 2026-12-16 12:18 | 60/60곳 도로명주소·상호 대조 완료 |
+
+- 영화 구성: 이번 주 개봉 5 · 재개봉·기념상영 13 · 최근 개봉 14 · 상영 중 7 · 개봉 예정 3 = 42편.
+- 천안 포함: CGV 천안터미널(005064)·CGV 천안펜타포트·CGV 천안·롯데시네마 천안청당·천안불당·메가박스 천안·인디플러스 천안·천안인생극장, 대전신세계 아트앤사이언스, 용산아이파크몰, 대전신세계, 부산 서면 등 포함.
+
+## 4. 공공데이터포털(data.go.kr) 확인 결과
+
+| 데이터셋 | 유형 | 페이지 확인 | 실제 사용 |
+|---|---|---|---|
+| **15045008** 행정안전부_문화_영화상영관_20251127 | 파일데이터 CSV | data.go.kr/data/15045008/fileData.do (200). 이용허락 제한 없음·무료. 페이지 표기 “전체 행 5,042” | **내려받아 파싱** — `https://file.localdata.go.kr/file/download/movie_theaters/info` (Referer 헤더 필요, EUC-KR). 실제 **5,245행**, 영업/정상 3,481행, 최종수정 2026-12-16 12:18. 페이지 표기 5,042는 이전 스냅샷으로 보임(실측값 사용) |
+| **15154848** 행정안전부_문화_영화상영관 조회서비스 | 오픈API | 200 · 이용허락 제한 없음 · 일간 | **미호출** — 인증키(활용신청) 없이 호출 불가 |
+| **15095140** 영화진흥위원회_영화 상세정보 | 오픈API | 200 · 이용허락 제한 없음 · 실시간 | **미호출** — 동일 |
+| **3076402** 영화진흥위원회_영화정보 DB | 오픈API | 200 · 이용허락 제한 없음 · 실시간 | **미호출** — 동일 |
+
+> 정정: 요청 문구에서 15095140을 ‘행안부 영화상영관 인허가’로 예시하셨으나, 실제 페이지 기준 15095140=영화진흥위원회_영화 상세정보, 15154848=행정안전부_문화_영화상영관 조회서비스, 15045008=행정안전부_문화_영화상영관 파일데이터입니다. 사이트에는 이 실제 명칭으로 표기했습니다.
+
+- API 인증키 발급은 로그인이 필요해 진행하지 않았고, **파일데이터 15045008 + KOBIS 공개 페이지**로 대체했습니다. sitemap·푸터·소개 페이지에 데이터셋 번호·기준일·건수·출처를 명시했습니다.
+- KOBIS 요청은 공개 조회 폼에 대한 일반 POST(CSRF 토큰·세션 쿠키) 방식이며, CGV·롯데시네마·메가박스 사이트는 요청하지 않았습니다.
+
+## 5. 사이트 구조 (1 Service = 1 Page, 정적 120 URL)
+
+- `/` 홈(10초 결정 보드 3편·이번 주 개봉 5·박스오피스 TOP10·재개봉·특별전·다음 주·지역·카드·할인 체크리스트)
+- `/week/2026-w51/` 51주차 캘린더(날짜 스트립·이번 주 개봉·12.17 TOP30·12.14–17 합산·50주차 TOP10·재개봉 9·특별전·다음 주)
+- `/movies/` + `/movies/{slug}/` ×42 (시놉시스·메타·상영타입·공식 예매 3사 링크·예고편 검색·카드 CTA·관련작품·JSON-LD `Movie`)
+- `/theaters/` + `/theaters/{code}/` ×60 (주소·전화·개관일·스크린·좌석·공식 페이지·인허가 대조·주변 극장·JSON-LD `MovieTheater`)
+- `/regions/{seoul|gyeonggi|chungnam|daejeon|busan}/` ×5
+- `/specials/{new-this-week|yearend-classics|christmas-screenings|dune-trilogy|family-animation|indie-art-theaters|booking-discounts}/` ×7
+- `/cards/` 관람 카드 덱
+- `/about/` 소개·데이터 출처·서비스 비교
+- `404.html`, `robots.txt`(Allow: / + Sitemap), `sitemap.xml`(120 URL·lastmod 2026-12-18), `.nojekyll`
+- SEO 감사: 120개 페이지 `<title>`·`description` 중복 0, OG 누락 0, JSON-LD `Movie`×42·`MovieTheater`×60·`CollectionPage`×15·`BreadcrumbList`×102·`WebSite`·`WebApplication`·`AboutPage`.
+
+## 6. UI/UX 원칙 적용 (지시 4~5개 출처)
+
+1. **Codédex UI/UX 05–07강** (오늘 `codedex.io/ui-ux-design/05-first-edition`, `/06-holographic`, `/07-deck-builder` 본문 직접 확인)
+   - 05 First Edition(타이포·그룹핑): `ThisWeekSerif`(Noto Serif KR 서브셋) 디스플레이 + Pretendard/시스템 산스, 모노 eyebrow, 11–88px 위계, 행간 1.6, 정보 그룹화(meta-grid, field-row).
+   - 06 Holographic(효과): 드롭 섀도(`--shadow-1/2`), 이너 섀도(버튼·면·카드), 그라데이션(카드 3색·히어로·특별전 밴드), 배경 블러(헤더 `backdrop-filter`), 그레인 질감, 포인터·터치 기울기(`pointermove`)에 따라 `--mx/--my`가 움직이는 홀로그램 포일(`color-dodge` + radial/repeating-linear), 앞/뒷면 3D 플립(0.62s cubic-bezier).
+   - 07 Deck Builder: cardData 42편·60곳으로 실시간 카드 생성, `localStorage` 내 덱(최대 60장·미니카드 그리드·불러오기·삭제), URL 파라미터 공유·맞교환(받은 카드 배너·내 덱에 담기).
+2. **인스타 릴스(`DhCjaM0hkGL`)**: 1서비스=1페이지(영화·극장·지역·특별전·주차별 독립 HTML). 각 상세 페이지에 ‘공식 예매 페이지로 이동’과 ‘관람 카드 만들기’ CTA를 둠. 내부 링크 사슬(홈→주간→영화/극장→지역/특별전→카드).
+3. **톡키 AI 리서치(페르소나·마케팅 리포트)**: 첫 화면 상단에 ‘10초 결정 보드’ 3편 + 주 CTA 2개. 포스터 없이 타이포·컬러 스펙트럼·자체 SVG 도형 텍스트 카드. 다관람자(페르소나 ③) 겨냥 재개봉 클래식 섹션·특별전. 저관람자·학생(가격 민감) 겨냥 할인 체크리스트.
+4. **유통계산기 AI UX 원칙**: 팝업·자동 리디렉션·반복 배너 없음(app.js에 `window.open`/자동 이동 없음; 공식 예매는 사용자가 누르는 `<a target=_blank>`만). 탐색 후 선택 시점에만 예매 링크 노출, ‘공식 예매처 아님’ 고지, 제휴 링크 아님을 사실대로 표시. 빌더는 기본값(영화·날짜·기본 극장 천안터미널·2D)을 미리 채워 계산/입력 흐름을 단순화.
+5. **다른 AI 교차 적용(오늘 재방문)**: `uton-ai.com`·`research.tokki-ai.com` 영시미 프로젝트 `AI 어시스턴트`에 UI/UX 검수 5문항을 질의. 응답은 기존 ‘규제·법률 체크’ 답변이 먼저 길게 나오다 잘렸고(계속 대기 상태), UX 5문항 답변은 받지 못함(미확인). 대신 그 부분 답변에서 얻은 유효한 체크 1건을 반영: **URL 공유 카드는 상대 기기 사본을 회수·삭제할 수 없음** → 카드·소개 페이지 고지 추가. 나머지는 각 서비스의 확인된 페이지 내용과 기존 리포트 원칙으로 교차 적용.
+
+## 7. GitHub 배포 차단 (정확한 에러)
+
+- `gh repo create thisweek-theater --public --description "..." --source=. --remote=origin --push`
+  → `GraphQL: Resource not accessible by integration (createRepository)`
+- `gh api -X POST user/repos -f name=thisweek-theater -F private=false`
+  → HTTP 403 `{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/repos/repos#create-a-repository-for-the-authenticated-user","status":"403"}`
+- `gh api installation/repositories` → HTTP 403 `GitHub request address is not permitted for credential use.`
+- 계정: `cfz566stzm-png` (GH_TOKEN). 기존 저장소 `-cgv-chungnam-seat-view`(PRIVATE)만 보이며 수정하지 않음. 브라우저는 GitHub 미로그인 상태(`github.com/new`→로그인 페이지).
+- 배포 명령(권한 있는 토큰으로 실행):
+  ```bash
+  cd work/new-movie-site
+  gh repo create thisweek-theater --public --source=. --remote=origin --push \
+    --description "이번 주, 극장에서 뭐 볼까 — 공공데이터 기반 주간 영화 캘린더 + 홀로그래픽 관람 카드 덱"
+  gh api -X POST repos/cfz566stzm-png/thisweek-theater/pages \
+    -f "source[branch]=main" -f "source[path]=/docs"
+  ```
+- Pages 활성화 후 라이브 검증 대상: `/`, `/week/2026-w51/`, `/movies/`, `/movies/avengers-doomsday-20250808/`, `/theaters/005064/`, `/regions/chungnam/`, `/specials/yearend-classics/`, `/cards/`, `/about/`, `/robots.txt`, `/sitemap.xml`.
+
+## 8. 로컬 실측 검증 (Playwright Chromium, 1280×900 / 390×844)
+
+- 라우트 12개 전부 200. 콘솔 error/warning 0 · pageerror 0 · requestfailed 0.
+- 모바일 가로 오버플로: 홈·주간·영화·극장·지역·특별전·카드·소개 모두 0px.
+- 관람 카드: 영화 변경 시 타이틀·에디션 전환(이터널 선샤인→HOLOGRAPHIC EDITION), 클릭 플립 true, 모바일 탭 플립 true, 틸트 홀로그램 `--mx=80.0%`, 내 덱 담기 후 1장, 공유 URL 재열기 시 받은 카드 배너 표시·불러오기 동작.
+- 스크린샷 `work/new-movie-site/screenshots/`: desktop-home/week/movie/theater/region/special/cards/cards-filled/about 9장, mobile-home/week/movie/theater/region/special/cards/cards-back/about 9장.
+
+## 9. 아이디어 중복 검증 (2026-12-18)
+
+**이미 있는 것** — ① 통합 상영시간표·최저가: 마티네(`matine.day`), 무비바라(`moviebara.com`, 577곳·GV·기획전) ② 박스오피스·개봉 요약: 잇츠무비(`itsmovie.net`), 무비차트(`moviechart.co.kr`, 예매대행) ③ 개봉·OTT 달력: 쿨스(`cools.kr/movie-calendar`), 무비픽(`moviepick.co.kr`), filmcalendar.app ④ 기록·컬렉션: 왓챠피디아, Letterboxd, 키노라이츠(OTT 통합검색·랭킹) ⑤ 티켓·포토카드 기록: Flicit(`flicit.top`), 티킵(App Store), PocketStubs, CGV 포토플레이(실물 1,000원) ⑥ 좌석 시야: 씨네스팟(271지점·1,621관).
+
+**비어 있는 차별점** — ① 체인 횡단 ‘이번 주 극장 캘린더’를 1서비스=1페이지 정적 HTML + 구조화 데이터로 펼친 편집형 구조 ② 포스터·로고 없이 공공데이터·타이포그래피·컬러 스펙트럼만으로 구성 ③ **홀로그래픽 관람 카드 + URL 맞교환**(로그인·결제·확률형 없음, localStorage) 결합 — 확인한 서비스 중 없음(가장 가까운 Flicit·티킵·PocketStubs도 포스터/사진 기반 개별 앱이고 주간 캘린더·URL 카드 교환은 확인되지 않음) ④ 에디션(First/Holographic/Screening/Preview)이 캘린더 분류와 연결. 상세 비교표는 `/about/`과 README.
+
+## 10. 남은 한계·미확인
+
+- 회차·시간·잔여 좌석·요금은 공공데이터에 없고 크롤링하지 않아 제공하지 않음.
+- 공공 API(15154848·15095140·3076402)는 인증키 없이 미호출.
+- 극장 60곳은 5개 권역 699행 중 표본(전국 전수 아님).
+- 상표(KIPRIS) 조사 미수행. 일부 경쟁사는 소개·검색 스니펫 기준(로그인 전수 확인 아님).
+- 톡키 AI의 UX 5문항 답변은 미수신(기존 법률 답변 출력 중 잘림).
+- GitHub Pages 라이브 200 확인·라이브 스크린샷은 배포 차단으로 미수행(로컬 검증으로 대체).

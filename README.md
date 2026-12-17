@@ -114,7 +114,7 @@ python3 build.py            # docs/ 생성 (120 URL)
 - `gh api installation/repositories`: HTTP 403 `GitHub request address is not permitted for credential use.`
 - 기존 저장소(`-cgv-chungnam-seat-view`, PRIVATE)는 수정하지 않았고, 브라우저는 GitHub에 로그인되어 있지 않았습니다.
 
-로컬 `main` 브랜치에는 4개 커밋이 완성되어 있습니다. 쓰기 권한이 있는 계정/토큰으로 아래를 실행하면 즉시 배포됩니다.
+로컬 `main` 브랜치에 전체 커밋이 완성되어 있습니다. 쓰기 권한이 있는 계정/토큰으로 아래를 실행하면 즉시 배포됩니다.
 
 ```bash
 cd work/new-movie-site
