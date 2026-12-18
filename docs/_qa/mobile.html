@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta name="robots" content="noindex,nofollow"/>
+<title>모바일 폭 QA</title>
+<style>body{margin:0;font:13px/1.5 system-ui,sans-serif;background:#111;color:#eee}
+pre{background:#000;padding:8px;margin:0 0 8px;white-space:pre-wrap}
+.wrap{display:flex;gap:12px;flex-wrap:wrap}
+iframe{border:6px solid #333;border-radius:18px;background:#fff}
+</style></head><body>
+<pre id="out">measuring…</pre><div class="wrap" id="wrap"></div>
+<script>
+const PATHS = ["../index.html", "../movies/index.html", "../movies/avengers-doomsday-20250808/index.html", "../week/2026-w51/index.html", "../movies/crayon-shin-chan-the-movie-spooky-my-yokai-vacation-20268441/index.html", "../theaters/index.html", "../theaters/005064/index.html", "../calendar/index.html", "../cards/index.html", "../regions/chungnam/index.html", "../about/index.html"];
+const BATCH = parseInt(new URLSearchParams(location.search).get("b")||"0",10);
+const W = 390, H = 844, N = 3;
+const slice = PATHS.slice(BATCH*N, BATCH*N+N);
+const out = document.getElementById("out");
+const lines = [], errors = [];
+function measure(){
+  slice.forEach(function(p){
+    const f = document.createElement("iframe");
+    f.width = W; f.height = H; f.src = p;
+    f.id = "f-" + p.replace(/[^a-z0-9]/gi, "_");
+    document.getElementById("wrap").appendChild(f);
+  });
+  setTimeout(function(){
+    let done = 0;
+    slice.forEach(function(p){
+      const f = document.getElementById("f-" + p.replace(/[^a-z0-9]/gi, "_"));
+      try{
+        const d = f.contentDocument, w = f.contentWindow;
+        const de = d.documentElement;
+        const sw = Math.max(de.scrollWidth, d.body ? d.body.scrollWidth : 0);
+        const cw = de.clientWidth;
+        const over = sw > cw + 1;
+        let off = [];
+        if (over) {
+          d.querySelectorAll("body *").forEach(function(el){
+            const r = el.getBoundingClientRect();
+            if (r.right > cw + 1 && r.width > 0 && r.height > 0 && off.length < 4) {
+              off.push(el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : "") + " " + Math.round(r.right));
+            }
+          });
+        }
+        lines.push(p + " | vw=" + cw + " sw=" + sw + " overflow=" + (over ? "YES " + (sw - cw) + "px " + off.join(" ; ") : "no"));
+      }catch(e){ lines.push(p + " | MEASURE_FAIL " + e.message); }
+      done++;
+      if (done === slice.length) {
+        out.textContent = lines.join("\n") + "\nconsoleErrors=" + errors.length + "\n" + errors.join(" / ");
+        window.QA_MOBILE = {lines: lines, errors: errors, batch: BATCH};
+        document.title = "MW" + batch;
+      }
+    });
+  }, 5000);
+}
+measure();
+</script></body></html>

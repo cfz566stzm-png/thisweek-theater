@@ -1,0 +1,205 @@
+/* 이번주극장 — 예고편 플레이어 · 앱 설치 · 모바일 예매 (progressive enhancement) */
+(function () {
+  "use strict";
+
+  var NOCOOKIE = "https://www.youtube-nocookie.com/embed/";
+
+  function embed(id) {
+    return (
+      NOCOOKIE +
+      encodeURIComponent(id) +
+      "?rel=0&modestbranding=1&playsinline=1&hl=ko&autoplay=1"
+    );
+  }
+
+  function iframe(id, title) {
+    var f = document.createElement("iframe");
+    f.src = embed(id);
+    f.title = title || "공식 예고편";
+    f.loading = "lazy";
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.setAttribute("frameborder", "0");
+    return f;
+  }
+
+  /* ---------- 1. 상세 페이지 안에서 바로 재생 (클릭 시에만 YouTube 로드) ---------- */
+  function mountInline() {
+    var player = document.querySelector("[data-trailer-player]");
+    if (!player) return;
+    var poster = player.querySelector(".trailer-poster");
+    var frame = player.querySelector("[data-trailer-frame]");
+    var id = player.getAttribute("data-trailer");
+    if (!poster || !frame || !id) return;
+    var title = player.getAttribute("data-trailer-movie") || "예고편";
+    poster.addEventListener("click", function () {
+      var f = iframe(id, title + " 공식 예고편");
+      frame.innerHTML = "";
+      frame.appendChild(f);
+      frame.hidden = false;
+      poster.hidden = true;
+      player.classList.add("is-playing");
+    });
+  }
+
+  /* ---------- 2. 카드에서 누르면 모달 재생 ---------- */
+  var modal = document.getElementById("trailerModal");
+  var modalFrame = document.getElementById("trailerModalFrame");
+  var modalMeta = document.getElementById("trailerModalMeta");
+  var modalFoot = document.getElementById("trailerModalFoot");
+  var lastFocus = null;
+
+  function openModal(btn) {
+    if (!modal || !modalFrame) return;
+    var id = btn.getAttribute("data-trailer");
+    if (!id) return;
+    lastFocus = btn;
+    var movie = btn.getAttribute("data-trailer-movie") || "";
+    var video = btn.getAttribute("data-trailer-video") || "";
+    var channel = btn.getAttribute("data-trailer-channel") || "";
+    var channelUrl = btn.getAttribute("data-trailer-channel-url") || "";
+    if (modalMeta) modalMeta.textContent = channel ? channel + " · " + video : video;
+    if (modalFoot) {
+      modalFoot.innerHTML = "";
+      var who = document.createElement("span");
+      who.textContent = "YouTube 공식 채널 영상 · 개인정보 보호 강화 모드(youtube-nocookie.com)로 재생합니다.";
+      modalFoot.appendChild(who);
+      if (channelUrl) {
+        modalFoot.appendChild(document.createTextNode(" "));
+        var a = document.createElement("a");
+        a.href = channelUrl;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = channel + " 채널 ↗";
+        modalFoot.appendChild(a);
+      }
+    }
+    modalFrame.innerHTML = "";
+    modalFrame.appendChild(iframe(id, (movie || "영화") + " 공식 예고편"));
+    modal.hidden = false;
+    document.body.classList.add("cal-lock");
+    var closeBtn = modal.querySelector("[data-trailer-close]");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeModal() {
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (modalFrame) modalFrame.innerHTML = "";
+    document.body.classList.remove("cal-lock");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest && ev.target.closest(".trailer-btn");
+    if (btn) {
+      ev.preventDefault();
+      openModal(btn);
+      return;
+    }
+    if (ev.target.closest && ev.target.closest("[data-trailer-close]")) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") closeModal();
+  });
+
+  /* ---------- 3. 모바일: 공식 모바일 예매 주소로 연결 ---------- */
+  var isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (window.matchMedia && window.matchMedia("(max-width: 820px)").matches);
+  if (isMobile) {
+    document.querySelectorAll("a[data-mobile-href]").forEach(function (a) {
+      var m = a.getAttribute("data-mobile-href");
+      if (m) {
+        a.setAttribute("href", m);
+        a.classList.add("is-mobile-link");
+      }
+    });
+  }
+
+  /* ---------- 4. 홈 화면에 추가(설치) 안내 ---------- */
+  var DISMISS = "ibk_install_dismiss_v1";
+  var bar = document.getElementById("installBar");
+  var barText = document.getElementById("installBarText");
+  var barGo = document.getElementById("installBarGo");
+  var barClose = document.getElementById("installBarClose");
+  var deferredPrompt = null;
+
+  function dismissed() {
+    try {
+      var t = parseInt(localStorage.getItem(DISMISS) || "0", 10);
+      return t && Date.now() - t < 1000 * 60 * 60 * 24 * 30;
+    } catch (e) {
+      return false;
+    }
+  }
+  function dismiss() {
+    try {
+      localStorage.setItem(DISMISS, String(Date.now()));
+    } catch (e) {}
+    if (bar) bar.hidden = true;
+  }
+  function standalone() {
+    return (
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+  }
+  function showBar(text, withButton) {
+    if (!bar || dismissed() || standalone()) return;
+    if (barText) barText.textContent = text;
+    if (barGo) barGo.hidden = !withButton;
+    bar.hidden = false;
+  }
+
+  window.addEventListener("beforeinstallprompt", function (ev) {
+    ev.preventDefault();
+    deferredPrompt = ev;
+    showBar("앱처럼 전체 화면으로 열고, 홈 화면에서 바로 시작해요.", true);
+  });
+
+  if (barClose) barClose.addEventListener("click", dismiss);
+  if (barGo) {
+    barGo.addEventListener("click", function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        dismiss();
+      });
+    });
+  }
+
+  window.addEventListener("appinstalled", dismiss);
+
+  // 아이폰 사파리: 자동 설치 프롬프트가 없어 안내 문구로 알려 준다.
+  var ua = navigator.userAgent;
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isSafari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|Whale|NAVER|DaumApps/.test(ua);
+  if (isIOS && !standalone() && !dismissed()) {
+    showBar(
+      isSafari
+        ? "사파리 하단 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 열려요."
+        : "브라우저 메뉴의 ‘홈 화면에 추가’로 앱처럼 열 수 있어요.",
+      false
+    );
+  }
+
+  /* ---------- 5. 오프라인 캐시(서비스 워커) ---------- */
+  try {
+    var manifestLink = document.querySelector('link[rel="manifest"]');
+    if ("serviceWorker" in navigator && location.protocol === "https:" && manifestLink) {
+      var href = manifestLink.getAttribute("href") || "manifest.webmanifest";
+      var swUrl = href.replace(/manifest\.webmanifest.*$/, "sw.js");
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register(swUrl).catch(function () {});
+      });
+    }
+  } catch (e) {}
+
+  mountInline();
+})();

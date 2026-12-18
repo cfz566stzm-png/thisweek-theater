@@ -980,3 +980,115 @@ body.cal-lock { overflow: hidden; }
   .cal-day-actions .btn { flex: 1 1 100%; }
   .cal-text-btn { margin-left: 0; }
 }
+
+/* ==========================================================================
+   예고편 (트레일러 플레이어 · 모달) + 홈 화면 추가 안내
+   ========================================================================== */
+.movie-item .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.movie-item .card-actions .cal-add-btn { flex: 1 1 auto; justify-content: center; }
+.trailer-btn {
+  align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2);
+  font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: -0.02em;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.trailer-btn:hover { border-color: var(--accent); color: var(--accent-2); background: var(--accent-soft); }
+.trailer-btn:active { transform: scale(0.98); }
+.trailer-btn span { font-size: 11px; color: var(--accent-2); }
+
+/* 상세 페이지 인라인 플레이어 */
+.trailer-hero { margin-top: 26px; }
+.trailer-player {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: 18px; border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(0, 168, 98, 0.30), transparent 58%),
+    radial-gradient(90% 80% at 92% 100%, rgba(49, 130, 246, 0.22), transparent 60%),
+    linear-gradient(150deg, #0d1b16, #101822 58%, #0a0f14);
+  box-shadow: var(--shadow-1);
+}
+:root[data-theme="dark"] .trailer-player { border-color: var(--line-strong); }
+.trailer-poster {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  margin: 0; padding: 20px; border: 0; background: transparent; cursor: pointer;
+  color: #f2f4f6; text-align: center;
+  transition: transform 0.18s ease;
+}
+.trailer-poster:active { transform: scale(0.995); }
+.tp-badge {
+  position: absolute; top: 14px; left: 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #06251a; background: #4ade80; border-radius: 999px; padding: 5px 11px;
+}
+.tp-play {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 74px; height: 74px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94); color: #06251a;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.tp-play svg { width: 30px; height: 30px; margin-left: 3px; }
+.trailer-poster:hover .tp-play { transform: scale(1.06); background: #fff; }
+.tp-foot { display: flex; flex-direction: column; gap: 4px; max-width: 88%; }
+.tp-foot b { font-size: 13px; font-weight: 700; color: #d1fae5; letter-spacing: -0.01em; }
+.tp-foot span {
+  font-size: 14px; font-weight: 600; color: #e8ebed; letter-spacing: -0.02em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.trailer-player .trailer-frame { position: absolute; inset: 0; }
+.trailer-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.trailer-credit { font-size: 12.5px; line-height: 1.6; color: var(--muted); margin: 10px 0 0; }
+.trailer-credit a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
+.trailer-empty {
+  border: 1px dashed var(--line-strong); border-radius: 18px; padding: 22px; background: var(--surface);
+}
+
+/* 모달 */
+.trailer-modal { position: fixed; inset: 0; z-index: 230; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.trailer-modal-bg { position: absolute; inset: 0; background: rgba(8, 12, 18, 0.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.trailer-sheet {
+  position: relative; width: min(100%, 880px); max-height: min(92vh, 720px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+  box-shadow: var(--shadow-2); padding: 18px; overscroll-behavior: contain;
+}
+.trailer-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.trailer-sheet-head h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; margin: 0; }
+.trailer-sheet .trailer-frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+  background: #0a0f14; border: 1px solid var(--line);
+}
+
+/* 홈 화면에 추가 안내 */
+.install-bar {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 200;
+  display: flex; align-items: center; gap: 12px;
+  width: min(calc(100% - 24px), 520px); padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px;
+  box-shadow: var(--shadow-2);
+}
+.ib-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.ib-text b { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
+.ib-text span { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.ib-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.ib-btn {
+  min-height: 36px; padding: 0 14px; border-radius: 10px; border: 0;
+  background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.ib-close {
+  width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--muted); font-size: 13px; cursor: pointer;
+}
+@media (max-width: 760px) {
+  .trailer-modal { align-items: flex-end; padding: 0; }
+  .trailer-sheet { width: 100%; max-height: 94vh; border-radius: 22px 22px 0 0; padding: 16px 14px calc(18px + env(safe-area-inset-bottom)); }
+  .trailer-hero { margin-top: 20px; }
+  .tp-play { width: 62px; height: 62px; }
+  .tp-play svg { width: 26px; height: 26px; }
+  .tp-foot span { font-size: 13px; }
+  .install-bar { bottom: calc(12px + env(safe-area-inset-bottom)); }
+}

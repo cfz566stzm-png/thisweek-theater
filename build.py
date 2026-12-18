@@ -46,6 +46,79 @@ with open(os.path.join(DATA, "boxoffice.json"), encoding="utf-8") as f:
     BO = json.load(f)
 with open(os.path.join(DATA, "specials.json"), encoding="utf-8") as f:
     SPECIALS = json.load(f)
+with open(os.path.join(DATA, "trailers.json"), encoding="utf-8") as f:
+    TRAILERS = json.load(f)
+
+MANIFEST_NAME = "이번주극장"
+
+SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
+const CACHE = "ibk-shell-v1";
+const CORE = [
+  "./index.html",
+  "./assets/style.css",
+  "./assets/app.js",
+  "./assets/site.js",
+  "./assets/calendar.js",
+  "./assets/logo.svg",
+  "./assets/icons/icon-192.png",
+  "./assets/icons/icon-512.png",
+  "./manifest.webmanifest",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      Promise.all(CORE.map((url) => cache.add(url).catch(() => null)))
+    ).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  // 페이지 문서: 네트워크 우선(새 콘텐츠 즉시 반영), 실패 시 캐시·홈으로
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
+    );
+    return;
+  }
+  // 정적 자산: 캐시 우선
+  event.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
+  );
+});
+"""
+
+# 공식 모바일 웹 진입 주소 (2026-12-18 실제 접속 확인)
+# CGV: m.cgv.co.kr → https://cgv.co.kr/ 로 리다이렉트되는 모바일 우선 사이트
+# 롯데시네마·메가박스: m.* 도메인 없이 www 반응형 사이트를 그대로 사용(별도 주소 없음)
+MOBILE_BOOKING = {"CGV": "https://cgv.co.kr/"}
 
 KICKER_KO = {
     "NEW THIS WEEK": "이번 주 개봉",
@@ -253,6 +326,60 @@ def format_youtube(query):
 
 
 # ---------------------------------------------------------------------------
+# Official trailers (권리자·공식 채널이 업로드하고 임베드를 허용한 영상만)
+# ---------------------------------------------------------------------------
+def trailer_of(m_or_code):
+    code = m_or_code["code"] if isinstance(m_or_code, dict) else m_or_code
+    return TRAILERS.get(code)
+
+
+def youtube_watch(vid):
+    return "https://www.youtube.com/watch?v=" + vid
+
+
+def trailer_play_button(m, extra_class=""):
+    """Small ▶ 예고편 button used under movie cards."""
+    t = trailer_of(m)
+    if not t:
+        return ""
+    cls = ("trailer-btn " + extra_class).strip()
+    return (
+        f'<button class="{cls}" type="button" data-trailer="{e(t["videoId"])}"'
+        f' data-trailer-movie="{e(m["title"])}" data-trailer-video="{e(t["title"])}"'
+        f' data-trailer-channel="{e(t["channel"])}" data-trailer-channel-url="{e(t["channelUrl"])}"'
+        f' aria-label="{e(m["title"])} 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button>'
+    )
+
+
+def trailer_player_html(m, root):
+    """Click-to-load player for the movie detail page (no third-party request until pressed)."""
+    t = trailer_of(m)
+    search = format_youtube(f"{m['title']} 공식 예고편")
+    if not t:
+        return f"""
+  <div class="trailer-empty">
+    <div class="te-in">
+      <span class="te-kicker">공식 예고편</span>
+      <h3>{e(m['title'])} 예고편</h3>
+      <p class="small muted" style="margin:8px 0 0;">공식 배급사 채널에서 임베드가 허용된 예고편을 확인하지 못했습니다. 아래에서 YouTube 공식 검색으로 바로 이동할 수 있어요.</p>
+      <div class="btn-row" style="margin-top:14px;">
+        <a class="btn btn-ghost btn-small" href="{e(search)}" target="_blank" rel="noopener">YouTube에서 ‘{e(m['title'])} 공식 예고편’ 검색 ↗</a>
+      </div>
+    </div>
+  </div>"""
+    return f"""
+  <div class="trailer-player" data-trailer-player data-trailer="{e(t['videoId'])}" data-trailer-movie="{e(m['title'])}" data-trailer-video="{e(t['title'])}" data-trailer-channel="{e(t['channel'])}" data-trailer-channel-url="{e(t['channelUrl'])}">
+    <button class="trailer-poster" type="button" aria-label="{e(m['title'])} 공식 예고편 재생">
+      <span class="tp-badge">공식 예고편</span>
+      <span class="tp-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2c0 .8.9 1.3 1.6.9l10.2-6.6c.6-.4.6-1.4 0-1.8L9.6 4.5c-.7-.4-1.6.1-1.6.9Z"/></svg></span>
+      <span class="tp-foot"><b>{e(t['channel'])}</b><span>{e(t['title'])}</span></span>
+    </button>
+    <div class="trailer-frame" data-trailer-frame hidden></div>
+  </div>
+  <p class="trailer-credit">영상: YouTube · <a href="{e(t['channelUrl'])}" target="_blank" rel="noopener">{e(t['channel'])}</a> 공식 채널 · <a href="{e(youtube_watch(t['videoId']))}" target="_blank" rel="noopener">YouTube에서 보기 ↗</a><br/>재생을 누르면 YouTube(개인정보 보호 강화 모드, youtube-nocookie.com) 플레이어가 로드됩니다. 포스터·스틸 이미지는 저장하지 않습니다.</p>"""
+
+
+# ---------------------------------------------------------------------------
 # Shared layout
 # ---------------------------------------------------------------------------
 NAV = [
@@ -357,6 +484,15 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 <meta name="twitter:title" content="{e(full_title)}"/>
 <meta name="twitter:description" content="{e(desc)}"/>
 <link rel="icon" type="image/svg+xml" href="{root}assets/logo.svg"/>
+<link rel="icon" type="image/png" sizes="32x32" href="{root}assets/icons/favicon-32.png"/>
+<link rel="apple-touch-icon" href="{root}assets/icons/apple-touch-icon.png"/>
+<link rel="manifest" href="{root}manifest.webmanifest"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="{e(MANIFEST_NAME)}"/>
+<meta name="application-name" content="{e(MANIFEST_NAME)}"/>
+<meta name="format-detection" content="telephone=no"/>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin/>
 <link rel="stylesheet" href="{root}assets/style.css"/>
@@ -369,7 +505,10 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 </main>
 {footer_html(root)}
 {cal_html}
-<script src="{root}assets/app.js" defer></script>{cal_script}
+{trailer_modal_html()}
+{install_bar_html()}
+<script src="{root}assets/app.js" defer></script>
+<script src="{root}assets/site.js" defer></script>{cal_script}
 </body>
 </html>"""
 
@@ -390,6 +529,35 @@ def crumbs(root, items):
 # ---------------------------------------------------------------------------
 # Reusable cards
 # ---------------------------------------------------------------------------
+def trailer_modal_html():
+    return """
+<div class="trailer-modal" id="trailerModal" hidden>
+  <div class="trailer-modal-bg" data-trailer-close></div>
+  <div class="trailer-sheet" role="dialog" aria-modal="true" aria-labelledby="trailerModalTitle">
+    <div class="trailer-sheet-head">
+      <div style="min-width:0;">
+        <h2 id="trailerModalTitle">공식 예고편</h2>
+        <p class="tiny muted" id="trailerModalMeta" style="margin:4px 0 0;"></p>
+      </div>
+      <button class="cal-icon-btn" type="button" data-trailer-close aria-label="닫기">✕</button>
+    </div>
+    <div class="trailer-frame" id="trailerModalFrame"></div>
+    <p class="tiny muted" id="trailerModalFoot" style="margin:10px 0 0;"></p>
+  </div>
+</div>"""
+
+
+def install_bar_html():
+    return """
+<div class="install-bar" id="installBar" hidden>
+  <div class="ib-text"><b>이번주극장을 홈 화면에</b><span id="installBarText">앱처럼 전체 화면으로 열어요.</span></div>
+  <div class="ib-actions">
+    <button class="ib-btn" type="button" id="installBarGo" hidden>설치</button>
+    <button class="ib-close" type="button" id="installBarClose" aria-label="설치 안내 닫기">✕</button>
+  </div>
+</div>"""
+
+
 def movie_card(m, root, show_syn=False, with_cal=True):
     aud = ""
     if m.get("dailyRank"):
@@ -409,8 +577,9 @@ def movie_card(m, root, show_syn=False, with_cal=True):
 </a>"""
     if not with_cal:
         return card
+    tbtn = trailer_play_button(m)
     return f"""<div class="movie-item">{card}
-  <button class="cal-add-btn" type="button" data-cal-movie="{e(m["code"])}" aria-label="{e(m["title"])} 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button>
+  <div class="card-actions">{tbtn}<button class="cal-add-btn" type="button" data-cal-movie="{e(m["code"])}" aria-label="{e(m["title"])} 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
 </div>"""
 
 
@@ -1242,6 +1411,9 @@ def build_movie_page(m):
     <button class="btn btn-primary" type="button" data-cal-movie="{e(code)}">＋ 캘린더에 담기</button>
     <a class="btn btn-ghost" href="{cards_url(root, '?movie=' + code)}">관람 카드 만들기</a>
   </div>
+  <div class="trailer-hero">
+  {trailer_player_html(m, root)}
+  </div>
   <div class="detail-cols" style="margin-top:30px;">
     <div class="col-card">
       {syn_html}
@@ -1267,11 +1439,12 @@ def build_movie_page(m):
       <h3>공식 예매 페이지로 이동</h3>
       <p class="small muted" style="margin:0;">회차와 잔여 좌석은 각 극장 공식 페이지에서 가장 정확합니다.</p>
       <div class="booking-links">
-        <a class="booking-link" href="https://www.cgv.co.kr/ticket/" target="_blank" rel="noopener">CGV 공식 예매 <small>cgv.co.kr ↗</small></a>
+        <a class="booking-link" href="https://www.cgv.co.kr/ticket/" data-mobile-href="https://cgv.co.kr/" target="_blank" rel="noopener">CGV 공식 예매 <small>cgv.co.kr ↗</small></a>
         <a class="booking-link" href="https://www.lottecinema.co.kr/NLCHS/Ticketing" target="_blank" rel="noopener">롯데시네마 공식 예매 <small>lottecinema.co.kr ↗</small></a>
         <a class="booking-link" href="https://www.megabox.co.kr/booking" target="_blank" rel="noopener">메가박스 공식 예매 <small>megabox.co.kr ↗</small></a>
       </div>
       <p class="tiny muted" style="margin:10px 0 0;">새 창으로 열립니다. 이번주극장은 각 극장과 제휴 관계가 아닙니다.</p>
+      <p class="tiny muted" style="margin:6px 0 0;">휴대폰에서는 각 극장 앱이 설치돼 있고 해당 주소에 앱 링크가 걸려 있을 때만 앱으로 열립니다. 그 외에는 공식 웹으로 안전하게 열립니다.</p>
     </div>
     <div class="side-panel">
       <h3>이 영화로 관람 카드</h3>
@@ -1282,9 +1455,10 @@ def build_movie_page(m):
       </div>
     </div>
     <div class="side-panel">
-      <h3>공식 예고편 찾기</h3>
-      <p class="small muted" style="margin:0;">YouTube에서 공식 예고편을 바로 찾아볼 수 있어요.</p>
+      <h3>공식 채널에서 더 보기</h3>
+      <p class="small muted" style="margin:0;">예고편·메이킹은 배급사 공식 채널에 더 있습니다.</p>
       <div class="panel-actions">
+        {f'<a class="btn btn-ghost btn-wide" href="{e(trailer_of(m)["channelUrl"])}" target="_blank" rel="noopener">{e(trailer_of(m)["channel"])} 공식 채널 ↗</a>' if trailer_of(m) else ''}
         <a class="btn btn-ghost btn-wide" href="{e(format_youtube(yt_query))}" target="_blank" rel="noopener">YouTube에서 ‘{e(m['title'])} 공식 예고편’ 검색 ↗</a>
         <a class="btn btn-ghost btn-wide" href="https://www.kobis.or.kr/kobis/business/mast/mvie/searchMovieList.do" target="_blank" rel="noopener">영화진흥위원회에서 ‘{e(m['title'])}’ 검색 ↗</a>
       </div>
@@ -1463,6 +1637,9 @@ def build_theater_page(t):
 
     booking_url = t["bookingUrl"]
     booking_label = t["bookingLabel"]
+    # 모바일에서만 쓸 공식 모바일 진입 주소 — 확인된 것만 적용(없으면 같은 주소가 열림)
+    mobile_booking = MOBILE_BOOKING.get((t.get("chain") or "").split()[0], "")
+    mobile_attr = f' data-mobile-href="{e(mobile_booking)}"' if mobile_booking else ""
 
     body = f"""
 {crumbs(root, [("홈", root + "index.html"), (reg["label"], region_url(root, reg["slug"])), (t["name"], None)])}
@@ -1502,7 +1679,7 @@ def build_theater_page(t):
       <h3>공식 예매·시간표 페이지</h3>
       <p class="small muted" style="margin:0;">회차와 잔여 좌석은 각 극장 공식 페이지에서 가장 정확합니다.</p>
       <div class="booking-links">
-        <a class="booking-link" href="{e(booking_url)}" target="_blank" rel="noopener">{e(booking_label)} <small>공식 ↗</small></a>
+        <a class="booking-link" href="{e(booking_url)}"{mobile_attr} target="_blank" rel="noopener">{e(booking_label)} <small>공식 ↗</small></a>
         {f'<a class="booking-link" href="{e(home)}" target="_blank" rel="noopener">극장 홈페이지 <small>공식 ↗</small></a>' if home else ''}
         <a class="booking-link" href="https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do" target="_blank" rel="noopener">KOBIS 상영스케줄 조회 <small>kobis.or.kr ↗</small></a>
       </div>
@@ -2022,8 +2199,44 @@ def main():
 
     # assets
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    for fn in ["style.css", "app.js", "calendar.js", "logo.svg"]:
+    for fn in ["style.css", "app.js", "calendar.js", "site.js", "logo.svg"]:
         shutil.copyfile(os.path.join(ASSETS, fn), os.path.join(OUT, "assets", fn))
+    os.makedirs(os.path.join(OUT, "assets", "icons"), exist_ok=True)
+    for fn in os.listdir(os.path.join(ASSETS, "icons")):
+        shutil.copyfile(os.path.join(ASSETS, "icons", fn), os.path.join(OUT, "assets", "icons", fn))
+
+    # PWA: manifest + service worker (사이트 루트 기준 상대 경로)
+    manifest = {
+        "id": BASE,
+        "name": f"{SITE} — 주간 영화 캘린더",
+        "short_name": SITE,
+        "description": "이번 주 개봉작·재개봉과 전국 60곳 극장, 공식 예고편을 한 화면에. 예매는 각 극장 공식 페이지에서.",
+        "lang": "ko",
+        "dir": "ltr",
+        "start_url": "./index.html?src=pwa",
+        "scope": "./",
+        "display": "standalone",
+        "display_override": ["standalone", "minimal-ui"],
+        "orientation": "any",
+        "background_color": "#f2f4f6",
+        "theme_color": "#00a862",
+        "categories": ["entertainment", "lifestyle"],
+        "icons": [
+            {"src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+        "shortcuts": [
+            {"name": "이번 주 캘린더", "short_name": "주간", "url": f"./week/{WEEK_SLUG}/"},
+            {"name": "내 영화 캘린더", "short_name": "내 캘린더", "url": "./calendar/"},
+            {"name": "영화 42편", "short_name": "영화", "url": "./movies/"},
+        ],
+    }
+    with open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+    with open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8") as f:
+        f.write(SW_JS)
 
     urls = []  # (path, priority, changefreq)
 
