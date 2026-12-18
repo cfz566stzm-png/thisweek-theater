@@ -212,4 +212,5 @@
 
 - 데스크톱 1280×900 / 아이폰 390×844 각 12개 라우트: 콘솔 에러 0, pageerror 0, 가로 오버플로 0px.
 - 상세 인라인 재생(iframe src·포스터 숨김), 카드 모달(열기·메타 표기·body 스크롤 잠금·Esc 후 iframe 제거), 모바일 예매 href 전환(CGV→cgv.co.kr), iOS 설치 안내 문구·닫기 저장, 서비스 워커 `active` + 오프라인 재로드 성공(본문 4,774자 렌더), 매니페스트 파싱·아이콘 3종 확인.
+- 라이브(2026-12-18 10:5x KST, `adc7e20`→`b967aa4`): 영화 상세 **42/42 페이지 200 + `data-trailer` ID 42/42 일치**, 홈 12·영화목록 42·주간 17·지역 6·특별전 3개 카드 버튼, `manifest.webmanifest`·`sw.js` 200, 라이브 Chrome에서 서비스워커 `active`+`controller=true`(scope `/thisweek-theater/`) 확인. 검증용 `_qa/`는 배포 전 삭제(라이브 404).
 - 스크린샷: `screenshots/desktop-movie-detail.png`, `desktop-trailer-modal.png`, `desktop-movie-trailer-inline.png`, `mobile-movie-detail.png`, `mobile-movie-trailer.png`, `mobile-home-installbar.png`, `mobile-card-actions.png`, `desktop-card-actions.png`.
