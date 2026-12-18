@@ -2383,3 +2383,38 @@ input, select, textarea,
 /* 특별전 안내 카드의 작품 제목 링크도 44px 터치 */
 .card h3 a { display: inline-flex; align-items: center; min-height: 44px; }
 .card h3 a { min-width: 44px; }
+
+/* ==========================================================================
+   2026-12-18k · 홈 = 히어로 + 12.17 박스오피스 TOP 3 + 파트 진입 카드 3개
+   (주간 상영표 · 내 캘린더 · 관람 카드는 각자의 전용 페이지로 이동)
+   ========================================================================== */
+.home-parts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px; padding-block: clamp(14px, 2vw, 22px) clamp(30px, 4vw, 52px);
+}
+.part-card {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 172px;
+  padding: 20px 20px 16px; border-radius: var(--radius-l, 20px);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1);
+  transition: transform .16s var(--ease-out), box-shadow .2s var(--ease-out), border-color .2s ease;
+}
+.part-card:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow-2); }
+.part-card:active { transform: scale(.985); }
+.part-k { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--accent-2); }
+.part-card h2 { font-size: clamp(22px, 2.4vw, 27px); margin: 0; }
+.part-card p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.part-go {
+  margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 14.5px; font-weight: 700; color: var(--accent-2); letter-spacing: -.02em;
+}
+.part-go i { font-style: normal; transition: transform .16s var(--ease-out); }
+.part-card:hover .part-go i { transform: translateX(2px); }
+@media (max-width: 820px) {
+  .home-parts { grid-template-columns: 1fr; gap: 10px; }
+  .part-card { min-height: 0; padding: 16px 16px 12px; gap: 6px; }
+  .part-card p { font-size: 13.5px; }
+  .part-go { min-height: 44px; padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .part-card, .part-go i { transition: none !important; }
+}

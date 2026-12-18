@@ -501,7 +501,7 @@
     var list = allEntries().filter(function (e) { return e.status === "plan" && e.date >= TODAY; }).sort(byDateTime).slice(0, 6);
     if (!list.length) {
       box.innerHTML = '<div class="cal-empty">담아 둔 볼 영화가 없습니다. ' +
-        '<a class="link-arrow" href="' + ROOT + 'movies/">영화 42편 →</a></div>';
+        '<button class="link-arrow" type="button" data-cal-open>＋ 영화 담기 →</button></div>';
       return;
     }
     box.innerHTML = '<div class="cal-up-list">' + list.map(function (e) {

@@ -2,7 +2,7 @@
   "id": "https://cfz566stzm-png.github.io/thisweek-theater/",
   "name": "이번주극장 — 주간 영화 캘린더",
   "short_name": "이번주극장",
-  "description": "이번 주 개봉작·재개봉과 전국 60곳 극장, 공식 예고편을 한 화면에. 예매는 각 극장 공식 페이지에서.",
+  "description": "이번 주 개봉작·재개봉·박스오피스와 내 캘린더, 관람 카드 덱. 예매는 각 극장 공식 페이지에서.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html?src=pwa",
@@ -51,9 +51,9 @@
       "url": "./calendar/"
     },
     {
-      "name": "영화 42편",
-      "short_name": "영화",
-      "url": "./movies/"
+      "name": "관람 카드",
+      "short_name": "관람 카드",
+      "url": "./cards/"
     }
   ]
 }
