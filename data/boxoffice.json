@@ -1029,19 +1029,89 @@
  "weekPartialPeriod": "2026-12-14 ~ 2026-12-17",
  "weekPartialTop": [
   {
+   "title": "어벤져스: 둠스데이",
+   "audience": 1052900,
+   "releaseDate": "2026-12-16"
+  },
+  {
+   "title": "듄: 파트 3",
+   "audience": 180299,
+   "releaseDate": "2026-12-16"
+  },
+  {
+   "title": "폭설",
+   "audience": 52593,
+   "releaseDate": "2026-11-18"
+  },
+  {
+   "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스",
+   "audience": 30582,
+   "releaseDate": "2026-12-03"
+  },
+  {
+   "title": "헥스: 마녀왕국",
+   "audience": 17976,
+   "releaseDate": "2026-11-25"
+  },
+  {
+   "title": "유 캔 씨 에브리씽",
+   "audience": 15647,
+   "releaseDate": "2026-12-09"
+  },
+  {
+   "title": "오늘 밤, 세계에서 이 사랑이 사라진다 해도",
+   "audience": 14410,
+   "releaseDate": "2022-11-30"
+  },
+  {
+   "title": "극장판 치이카와: 인어 섬의 비밀",
+   "audience": 11187,
+   "releaseDate": "2026-09-30"
+  },
+  {
+   "title": "아기상어 크리스마스 스페셜: 산타 선발 대회",
+   "audience": 5677,
+   "releaseDate": "2026-12-05"
+  },
+  {
+   "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
+   "audience": 4831,
+   "releaseDate": "2026-11-18"
+  },
+  {
+   "title": "듄: 파트 2 특별판",
+   "audience": 4497,
+   "releaseDate": "2026-12-02"
+  },
+  {
+   "title": "헝거게임 50번째 추첨의 날",
+   "audience": 4268,
+   "releaseDate": "2026-11-18"
+  },
+  {
+   "title": "슬픈 열대",
+   "audience": 3915,
+   "releaseDate": "2026-11-25"
+  },
+  {
+   "title": "듄: 파트2",
+   "audience": 3150,
+   "releaseDate": "2024-02-28"
+  },
+  {
    "title": "미션산타",
    "audience": 2612,
    "releaseDate": "2026-12-09"
   },
   {
-   "title": "프로젝트 헤일메리",
-   "audience": 2347,
-   "releaseDate": "2026-03-18"
-  },
-  {
    "title": "내일의 민재",
    "audience": 2347,
    "releaseDate": "2026-12-02"
+  },
+  {
+   "title": "프로젝트 헤일메리",
+   "audience": 2347,
+   "releaseDate": "2026-03-18"
   },
   {
    "title": "오디세이",
@@ -1052,11 +1122,6 @@
    "title": "이터널 선샤인",
    "audience": 2002,
    "releaseDate": "2005-11-10"
-  },
-  {
-   "title": "슬픈 열대",
-   "audience": 1997,
-   "releaseDate": "2026-11-25"
   },
   {
    "title": "인간 초거대 알고리즘: 더 무비",
@@ -1079,11 +1144,6 @@
    "releaseDate": "2026-12-02"
   },
   {
-   "title": "듄: 파트2",
-   "audience": 1719,
-   "releaseDate": "2024-02-28"
-  },
-  {
    "title": "라라랜드",
    "audience": 1711,
    "releaseDate": "2016-12-07"
@@ -1097,11 +1157,6 @@
    "title": "러브 와이파이 궁",
    "audience": 1561,
    "releaseDate": "2026-12-02"
-  },
-  {
-   "title": "듄: 파트 3",
-   "audience": 1516,
-   "releaseDate": "2026-12-16"
   },
   {
    "title": "극장판 마법소녀 마도카☆마기카〈발푸르기스의 회천〉",
@@ -1122,66 +1177,12 @@
    "title": "블루 자이언트",
    "audience": 1257,
    "releaseDate": "2023-10-18"
-  },
-  {
-   "title": "임영웅ㅣ아임 히어로 더 스타디움 2",
-   "audience": 1211,
-   "releaseDate": "2026-11-18"
-  },
-  {
-   "title": "여전히 찬란하게",
-   "audience": 1186,
-   "releaseDate": "2026-10-21"
-  },
-  {
-   "title": "클리프 부스의 더 뻔뻔한 모험",
-   "audience": 1148,
-   "releaseDate": "2026-12-09"
-  },
-  {
-   "title": "행잉록에서의 소풍: 디렉터스 컷",
-   "audience": 1104,
-   "releaseDate": "2026-12-09"
-  },
-  {
-   "title": "뉘른베르크",
-   "audience": 1077,
-   "releaseDate": "2026-12-02"
-  },
-  {
-   "title": "뽀로로 극장판 하늘도시 대모험",
-   "audience": 1044,
-   "releaseDate": "2027-01-01"
-  },
-  {
-   "title": "러브레터",
-   "audience": 993,
-   "releaseDate": "1999-11-20"
-  },
-  {
-   "title": "스크루지: 크리스마스 캐럴",
-   "audience": 972,
-   "releaseDate": "2026-11-11"
-  },
-  {
-   "title": "진격의 거인: 자유의 날개",
-   "audience": 937,
-   "releaseDate": "2015-12-10"
-  },
-  {
-   "title": "폴2: 데드포인트",
-   "audience": 931,
-   "releaseDate": "2026-11-11"
-  },
-  {
-   "title": "아기상어 크리스마스 스페셜: 산타 선발 대회",
-   "audience": 926,
-   "releaseDate": "2026-12-05"
   }
  ],
  "counts": {
   "dailyRows": 170,
   "weeklyRows": 342
  },
- "source": "영화진흥위원회 KOBIS 일별·주간 박스오피스 (kobis.or.kr, 2026-12-18 조회)"
+ "source": "영화진흥위원회 KOBIS 일별·주간 박스오피스 (kobis.or.kr, 2026-12-18 조회)",
+ "weekPartialNote": "12.14–12.17 일별 박스오피스 순위 1~10위·11위 이하 표를 모두 합산"
 }

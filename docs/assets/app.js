@@ -121,6 +121,7 @@
     receivedText: document.getElementById("receivedText"),
     receivedSave: document.getElementById("btnReceiveSave"),
     movieFormats: document.getElementById("movieFormats"),
+    movieFull: document.getElementById("fMovieFull"),
     live: document.getElementById("cardLive"),
     drawBtn: document.getElementById("btnDraw"),
     drawResult: document.getElementById("drawResult"),
@@ -674,6 +675,12 @@
       var fmtsTxt = (m.formats && m.formats.length) ? m.formats.join(", ") : "등록된 상영 포맷 정보 없음";
       el.movieFormats.textContent = (state.filter === "ALL" ? "" : "[" + state.filter + " 필터] ") + "상영 포맷: " + fmtsTxt;
     }
+    /* 2026-12-18j — 좁은 선택칸에서 잘려도 선택한 영화의 전체 정보를 아래 줄에 온전히 보여 준다 */
+    if (el.movieFull) {
+      el.movieFull.textContent = [
+        m.title + (m.year ? " (" + m.year + ")" : ""), m.genre, m.runtime, (m.ratingText || rm.short), (m.formats || []).join(" · ")
+      ].filter(Boolean).join(" · ");
+    }
     syncDrawUi();
     // sync form values without clobbering typing
     if (el.movieSel && el.movieSel.value !== state.movie) el.movieSel.value = state.movie;
@@ -779,7 +786,7 @@
       ms.forEach(function (m) {
         var o = document.createElement("option");
         o.value = m.code;
-        o.textContent = m.title + " (" + m.year + ") · " + m.genre;
+        o.textContent = m.title + " (" + m.year + ")";
         og.appendChild(o);
         added += 1;
       });
@@ -846,7 +853,8 @@
       var mo = document.createElement("span"); mo.className = "pc-motif"; mo.textContent = art.motif || ""; b.appendChild(mo);
       var fmts = (m.formats && m.formats.length) ? m.formats : ["2D"];
       var mt = document.createElement("span"); mt.className = "pc-meta";
-      mt.textContent = fmts.slice(0, 3).join(" · ") + (fmts.length > 3 ? " 외 " + (fmts.length - 3) : "");
+      /* 2026-12-18j — ‘외 1’ 같은 축약 없이 모든 포맷을 그대로 보여 준다 */
+      mt.textContent = fmts.join(" · ");
       mt.title = fmts.join(" · ");
       b.appendChild(mt);
       b.addEventListener("click", function () { selectMovie(m.code); });

@@ -865,6 +865,7 @@
       movie: document.getElementById("calMovie"),
       movieCustomWrap: document.getElementById("calMovieCustomWrap"),
       movieCustom: document.getElementById("calMovieCustom"),
+      movieFull: document.getElementById("calMovieFull"),
       date: document.getElementById("calDate"),
       time: document.getElementById("calTime"),
       timeHint: document.getElementById("calTimeHint"),
@@ -896,7 +897,24 @@
       btns[i].classList.toggle("is-on", on);
       btns[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
-    if (els.timeHint) els.timeHint.textContent = modalStatus === "seen" ? "시간 미정 가능" : "비워 두면 19:30으로 저장됩니다.";
+    if (els.timeHint) els.timeHint.textContent = "비워 두면 ‘시간 미정’으로 저장됩니다.";
+  }
+
+  /* 선택한 영화의 전체 정보 — <select>가 좁아 잘려도 아래 줄에서 온전히 보인다 */
+  function updateMovieFull() {
+    if (!els.movieFull) return;
+    if (!els.movie || els.movie.value === "__custom") {
+      els.movieFull.textContent = "직접 입력한 영화 제목으로 저장합니다.";
+      return;
+    }
+    var mv = movieByCode[els.movie.value];
+    if (!mv) { els.movieFull.textContent = ""; return; }
+    var bits = [mv.title + (mv.year ? " (" + mv.year + ")" : "")];
+    if (mv.genre) bits.push(mv.genre);
+    if (mv.runtimeText) bits.push(mv.runtimeText);
+    if (mv.ratingText) bits.push(mv.ratingText);
+    if (mv.formats && mv.formats.length) bits.push(mv.formats.join(" · "));
+    els.movieFull.textContent = bits.join(" · ");
   }
 
   function toggleMovieCustom() {
@@ -988,6 +1006,7 @@
         if (els.movieCustom) els.movieCustom.value = "";
       }
       toggleMovieCustom();
+      updateMovieFull();
     }
 
     var region = entry ? entry.region : "";
@@ -1073,9 +1092,9 @@
     if (e.status === "seen" && !e.time) {
       e.time = "";
     }
-    if (e.status === "plan" && !e.time) {
-      e.time = "19:30";
-      if (els.time) els.time.value = "19:30";
+    /* 2026-12-18j — 시간을 비우면 19:30을 강제로 넣지 않고 ‘시간 미정’(빈 값)으로 저장한다 */
+    if (!e.time) {
+      e.time = "";
     }
     clearErr();
 
@@ -1196,6 +1215,7 @@
   if (els.movie) {
     els.movie.addEventListener("change", function () {
       toggleMovieCustom();
+      updateMovieFull();
       var code = els.movie.value;
       if (code !== "__custom") setFormatOptions(code, "");
       if (code === "__custom" && els.movieCustom) els.movieCustom.focus();

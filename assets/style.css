@@ -2193,3 +2193,193 @@ h2.display { font-size: clamp(24px, 3vw, 33px); }
 @media (min-width: 701px) {
   .tl-main.is-m { grid-template-columns: 58px minmax(0, 1fr); }
 }
+
+/* ==========================================================================
+   2026-12-18j · 재검수 8건 + 모바일 최적화
+   선택 날짜 대비 · 터치 44px · 입력 16px · 보조 문구/초록 버튼 4.5:1 · 노치 여백
+   ========================================================================== */
+
+/* --- 색 대비(WCAG AA 4.5:1 이상) — 보조 문구·주말 색·초록 버튼 --- */
+:root {
+  --muted: #3d4856;
+  --faint: #566170;
+  --rose: #c81e2c;
+  --blue: #1b5fd0;
+  --accent-solid: #007d48;        /* 흰 글자와 5.2:1 */
+  --rose-solid: #c81e2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --muted: #c3cbd5;
+    --faint: #a3adba;
+    --rose: #ff6b78;
+    --blue: #64a8ff;
+    --accent-solid: #0b7d47;
+  }
+}
+:root[data-theme="dark"] {
+  --muted: #c3cbd5;
+  --faint: #a3adba;
+  --rose: #ff6b78;
+  --blue: #64a8ff;
+  --accent-solid: #0b7d47;
+}
+
+/* 초록 바탕 + 흰 글자는 라이트·다크 모두 4.5:1 이상인 진한 초록(#007D48 계열) */
+.btn-primary { background: var(--accent-solid); color: #fff; }
+.btn-primary:hover { filter: brightness(0.94); }
+:root[data-theme="dark"] .btn-primary:hover { filter: brightness(1.08); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn-primary:hover { filter: brightness(1.08); }
+}
+.brand-mark { background: linear-gradient(150deg, #007d48 0%, #047857 100%); color: #fff; }
+.cal-mini-btn.is-strong, .cal-mini-btn.is-strong:hover { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; }
+.tl-now span { background: var(--rose-solid); color: #fff; }
+.v-rating[data-rating="all"] { background: #15803d; border-color: #22c55e; color: #fff; }
+.v-rating[data-rating="12"] { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+.v-rating[data-rating="18"] { background: #b91c1c; border-color: #f87171; color: #fff; }
+
+/* --- 1) 내 캘린더: 선택한 날짜(진한 초록 + 흰 숫자, 5.2:1) · 오늘은 점선 테두리로 구분 --- */
+.cal-cell.is-selected,
+.cal-cell.is-selected:hover { background: var(--accent-solid); border-color: var(--accent-solid); border-style: solid; }
+.cal-cell.is-selected .cal-num,
+.cal-cell.is-selected .cal-num::after,
+.cal-cell.is-selected .cal-ev-t,
+.cal-cell.is-selected .cal-more { color: #fff; }
+.cal-cell.is-selected .cal-dot { background: #fff; }
+.cal-cell.is-selected.is-sun .cal-num,
+.cal-cell.is-selected.is-sat .cal-num { color: #fff; }
+.cal-cell.is-today { border: 2px dashed var(--accent-2); }
+.cal-cell.is-today.is-selected { border: 2px dashed #fff; }
+.cm-cell.is-selected { background: var(--accent-solid); color: #fff; }
+.cm-cell.is-selected .cm-dot { background: #fff; }
+.cm-cell.is-today:not(.is-selected) { box-shadow: inset 0 0 0 2px var(--accent-2); color: var(--accent-2); }
+
+/* --- 3·4) 터치 영역 44px — 헤더·탭·버튼·칩·닫기·보조 링크 --- */
+.brand { min-height: 44px; }
+.icon-btn, .theme-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.nav a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 820px) {
+  .header-in { padding-block: 4px 0; }
+  .nav a { padding: 0 5px; font-size: 14px; min-height: 44px; }
+  .brand { min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .nav a { padding: 0 3px; font-size: 14px; letter-spacing: -0.045em; }
+}
+
+.nav a, .icon-btn, .theme-btn, .btn, .btn-small, .btn-draw, .chip, .fchip, .cal-mini-btn, .cal-today-btn,
+.cal-view-tab, .cal-filter, .cal-icon-btn, .cal-text-btn, .cal-mini-nav, .so-close, .so-clear, .ms-clear,
+.sr-act, .sr-more, .syn-more, .back-btn, .trailer-btn, .cal-add-btn, .booking-link, .so-suggest button, .so-suggest a,
+.hub-only, .ib-btn, .ib-close, .seg-btn, .tl-dayhead, .tl-move-btns button, .tl-move-x, .deck-mini .rm,
+.cal-toast .toast-close, .footer-grid a, .site-footer a, .footer-note a, .crumbs a, .crumbs span[aria-current="page"],
+.trailer-credit a, .syn-src a, .tel-link, .link-arrow { min-height: 44px; }
+.chip { height: auto; }
+.icon-btn, .theme-btn, .cal-icon-btn, .cal-mini-nav, .so-close, .so-clear, .ms-clear, .ib-close,
+.deck-mini .rm, .cal-toast .toast-close, .tl-move-x { min-width: 44px; }
+.nav a, .crumbs a, .crumbs span[aria-current="page"], .footer-grid a, .site-footer a { min-width: 44px; }
+.link-arrow, .trailer-credit a, .syn-src a, .tel-link, .cal-text-btn, .crumbs a, .crumbs span[aria-current="page"] { display: inline-flex; align-items: center; }
+.footer-grid a, .site-footer a { display: flex; align-items: center; }
+.footer-note a { display: inline-flex; align-items: center; }
+.so-suggest button, .so-suggest a { min-height: 44px; padding: 0 14px; font-size: 13.5px; }
+.so-close { height: 44px; min-height: 44px; }
+.so-clear { height: 44px; min-height: 44px; }
+.ms-clear { width: 44px; height: 44px; }
+.cal-filter { min-height: 44px; }
+.cal-view-tab { min-height: 44px; }
+.cal-mini-nav { width: 44px; height: 44px; }
+.btn-small { min-height: 44px; }
+.btn-draw { min-height: 44px; }
+.seg-btn { min-height: 44px; }
+.hub-only { min-height: 44px; }
+.hub-sec-head .hub-only { min-height: 44px; }
+.deck-mini .rm { width: 44px; height: 44px; }
+.cal-toast .toast-close { width: 44px; height: 44px; }
+.sr-more { min-height: 44px; }
+.syn-more { min-height: 44px; }
+.sr-act { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.tl-move-btns button, .tl-move-x { min-height: 44px; min-width: 44px; }
+.ib-close { width: 44px; height: 44px; }
+.ib-btn { min-height: 44px; }
+.cal-toast .toast-close { min-height: 44px; }
+
+/* --- 4) 입력칸 16px (iOS Safari 포커스 자동 확대 방지) --- */
+input, select, textarea,
+.field input, .field select, .field textarea,
+.ms-input, .so-input, .share-box input { font-size: 16px; }
+.field select { background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; }
+.field-note { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.field-note:empty { display: none; }
+
+/* --- 5) 캘린더 담기 모달: 마지막 줄이 고정 버튼에 가리지 않게 아래 여유 --- */
+.cal-form { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.cal-form-actions { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .cal-form-actions { margin-bottom: 0; }
+}
+
+/* --- 6) 정보 잘림 해소: 모든 포맷을 줄바꿈해서 온전히 --- */
+.movie-card .card-fmts { gap: 5px; }
+.movie-card .card-fmt { white-space: normal; overflow-wrap: anywhere; }
+.pick-card { height: auto; min-height: 128px; }
+.pick-card .pc-meta { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; overflow-wrap: anywhere; }
+.hm-meta, .hm-foot { white-space: normal; overflow: visible; text-overflow: clip; }
+.pick .d, .pick .d.d2 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* --- 9) 모바일 최적화: 노치 안전 여백 · 홈 ‘전체 펼치기’ --- */
+.site-header { padding-top: env(safe-area-inset-top); }
+.hub-more-row { display: flex; justify-content: center; margin-top: 12px; }
+.hub-more-row[hidden], .hub-more[hidden] { display: none !important; }
+.hub-more { min-width: 220px; }
+.hub-more b { font-weight: 800; margin: 0 2px; }
+
+/* --- 달력 칸도 손가락으로 누르기 좋게: 모바일 7칸 폭 44px 이상 --- */
+@media (max-width: 700px) {
+  .cal-board { padding: 12px 6px; }
+  .cal-grid, .cal-weekdays { gap: 4px; }
+  .cal-weekdays span { font-size: 12px; }
+  .cal-cell { padding: 5px 4px; }
+}
+/* 데스크톱 미니 달력 날짜 칸 44px — 사이드바를 그만큼 넓힌다 */
+@media (min-width: 1181px) {
+  .cal-layout { grid-template-columns: 356px minmax(0, 1fr) 292px; }
+  .cm-cell { height: 44px; }
+}
+
+/* --- 다크 모드: 등급 글자·칩 보조 색 대비 4.5:1 이상 --- */
+.pill { color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .grade-guide li[data-grade="R"] .gg { color: #94a3b8; }
+  :root:not([data-theme="light"]) .grade-guide li[data-grade="SR"] .gg { color: #c4b5fd; }
+  :root:not([data-theme="light"]) .grade-guide li[data-grade="SSR"] .gg { color: #fbbf24; }
+  :root:not([data-theme="light"]) .draw-result[data-grade="C"] { color: #94a3b8; }
+  :root:not([data-theme="light"]) .draw-result[data-grade="R"] { color: #60a5fa; }
+  :root:not([data-theme="light"]) .draw-result[data-grade="SR"] { color: #c4b5fd; }
+  :root:not([data-theme="light"]) .draw-result[data-grade="SSR"] { color: #fbbf24; }
+}
+:root[data-theme="dark"] .grade-guide li[data-grade="R"] .gg { color: #94a3b8; }
+:root[data-theme="dark"] .grade-guide li[data-grade="SR"] .gg { color: #c4b5fd; }
+:root[data-theme="dark"] .grade-guide li[data-grade="SSR"] .gg { color: #fbbf24; }
+:root[data-theme="dark"] .draw-result[data-grade="C"] { color: #94a3b8; }
+:root[data-theme="dark"] .draw-result[data-grade="R"] { color: #60a5fa; }
+:root[data-theme="dark"] .draw-result[data-grade="SR"] { color: #c4b5fd; }
+:root[data-theme="dark"] .draw-result[data-grade="SSR"] { color: #fbbf24; }
+.cal-view-tab { min-width: 44px; }
+
+/* --- 가로 넘침 방지: 긴 <option> 글자가 폼·그리드 폭을 밀어내지 않게 --- */
+.cards-layout > *, .card-stage, .builder, .field, .field-row, .cal-form, .cal-sheet { min-width: 0; }
+.builder { max-width: 100%; }
+.field-row.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 480px) { .field-row.two { grid-template-columns: minmax(0, 1fr); } }
+.field select, .field input, .field textarea { min-width: 0; max-width: 100%; width: 100%; }
+.cards-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+@media (max-width: 980px) { .cards-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- pill 색 복원(방금 .pill 기본색이 pill-accent·pill-green·pill-dark를 덮지 않게) --- */
+.pill { color: var(--muted); }
+.pill-accent { color: var(--green); background: var(--accent-soft); }
+.pill-green { color: var(--green); background: var(--green-soft); }
+.pill-dark { background: var(--ink); color: var(--paper); }
+/* 특별전 안내 카드의 작품 제목 링크도 44px 터치 */
+.card h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+.card h3 a { min-width: 44px; }

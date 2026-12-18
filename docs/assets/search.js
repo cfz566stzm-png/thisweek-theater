@@ -151,7 +151,8 @@
       '<div class="so-sg-group"><span class="sg-k">추천 검색어</span>' + words + "</div>";
   }
   function startHtml() {
-    return '<div class="so-empty-start"><h3>많이 보는 영화</h3>' + suggestChips(false) + '</div>';
+    /* 묶음 이름(많이 보는 영화 · 추천 검색어)은 suggestChips가 한 번만 그린다 */
+    return '<div class="so-empty-start">' + suggestChips(false) + '</div>';
   }
 
   /* ---------- 검색창 한 개를 붙이는 함수 ---------- */
@@ -286,6 +287,12 @@
   var countEl = document.getElementById("hubMovieCount");
   var noteEl = document.getElementById("hubMovieNote");
   var emptyEl = document.getElementById("hubMovieEmpty");
+  var movieMoreBtn = document.getElementById("hubMovieMore");
+  var theaterMoreBtn = document.getElementById("hubTheaterMore");
+  /* 2026-12-18j — 홈 통합 뷰는 처음에 12개만 보여 주고 ‘전체 펼치기’로 펼친다. 검색·필터 중에는 전부 보여 준다 */
+  var HUB_MOVIE_LIMIT = 12;
+  var HUB_THEATER_LIMIT = 12;
+  var hubExpanded = { movies: false, theaters: false };
   var state = { q: "", tag: "ALL", format: "ALL" };
   var boxes = [];
 
@@ -333,6 +340,8 @@
     if (!grid) return;
     var items = grid.querySelectorAll("[data-hub-item]");
     var q = state.q.trim();
+    var filtering = !!(q || state.tag !== "ALL" || state.format !== "ALL");
+    var limit = (!filtering && !hubExpanded.movies) ? HUB_MOVIE_LIMIT : Infinity;
     var found = {};
     search(q).forEach(function (m) { found[m.c] = true; });
     var shown = 0;
@@ -344,9 +353,9 @@
       if (state.tag !== "ALL" && it.getAttribute("data-tag") !== state.tag) ok = false;
       if (ok && state.format !== "ALL" && fmt.indexOf(state.format) < 0) ok = false;
       if (ok && q) ok = !!found[code];
-      it.hidden = !ok;
+      if (ok) shown += 1;
+      it.hidden = !ok || shown > limit;
       if (ok) {
-        shown += 1;
         if (!it.dataset.shown) {
           it.dataset.shown = "1";
           it.classList.add("is-in");
@@ -358,15 +367,30 @@
     }
     if (countEl) { countEl.textContent = String(shown); countEl.classList.toggle("is-zero", shown === 0); }
     updateChipCounts();
+    if (movieMoreBtn) {
+      movieMoreBtn.hidden = filtering || shown <= HUB_MOVIE_LIMIT;
+      movieMoreBtn.setAttribute("aria-expanded", hubExpanded.movies ? "true" : "false");
+      movieMoreBtn.innerHTML = hubExpanded.movies ? "접기" : "전체 펼치기 <b>" + shown + "</b>편";
+    }
     if (noteEl) {
       var bits = [];
       if (q) bits.push("‘" + q + "’ 검색");
       if (state.tag !== "ALL") bits.push(state.tag);
       if (state.format !== "ALL") bits.push(state.format);
-      noteEl.textContent = bits.length ? bits.join(" · ") : "";
+      if (!bits.length) bits.push(hubExpanded.movies || shown <= HUB_MOVIE_LIMIT ? shown + "편 전체" : "먼저 " + HUB_MOVIE_LIMIT + "편 표시");
+      noteEl.textContent = bits.join(" · ");
     }
     if (emptyEl) emptyEl.hidden = shown !== 0;
   }
+
+  if (movieMoreBtn) movieMoreBtn.addEventListener("click", function () {
+    hubExpanded.movies = !hubExpanded.movies;
+    hubFilter();
+    if (!hubExpanded.movies) {
+      var sec = document.getElementById("movies");
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
 
   function emitQuery(value, fromBox, force) {
     state.q = value || "";
@@ -448,30 +472,56 @@
   var thGrid = document.getElementById("hubTheaterGrid");
   if (thGrid) {
     var chipBox = document.getElementById("hubRegionChips");
-    if (chipBox) chipBox.addEventListener("click", function (ev) {
-      var chip = ev.target.closest("[data-hub-region]");
-      if (!chip) return;
-      var val = chip.getAttribute("data-hub-region");
-      Array.prototype.forEach.call(chipBox.querySelectorAll("[data-hub-region]"), function (c) {
-        var on = c === chip;
-        c.classList.toggle("is-on", on);
-        c.setAttribute("aria-pressed", on ? "true" : "false");
-      });
+    var thRegion = "ALL";
+    var theaterFilter = function () {
+      var val = thRegion;
+      var filtering = val !== "ALL";
+      var limit = (!filtering && !hubExpanded.theaters) ? HUB_THEATER_LIMIT : Infinity;
       var shown = 0;
       Array.prototype.forEach.call(thGrid.querySelectorAll("[data-hub-theater]"), function (t) {
         var ok = val === "ALL" || t.getAttribute("data-region") === val;
-        t.hidden = !ok;
         if (ok) shown += 1;
+        t.hidden = !ok || shown > limit;
       });
       var cnt = document.getElementById("hubTheaterCount");
       var note = document.getElementById("hubTheaterNote");
       if (cnt) cnt.textContent = String(shown);
       if (note) {
-        var label = chip.textContent.replace(/\s*\d+\s*$/, "").replace(/\s+/g, " ").trim();
-        note.textContent = val === "ALL" ? "서울·경기·충남·대전·부산 전체" : label + " 지역만 보는 중";
+        if (val === "ALL") note.textContent = hubExpanded.theaters || shown <= HUB_THEATER_LIMIT ? "서울·경기·충남·대전·부산 전체" : "먼저 " + HUB_THEATER_LIMIT + "곳 표시";
+        else {
+          var chip = chipBox.querySelector('[data-hub-region="' + val + '"]');
+          var label = chip ? chip.textContent.replace(/\s*\d+\s*$/, "").replace(/\s+/g, " ").trim() : val;
+          note.textContent = label + " 지역만 보는 중";
+        }
+      }
+      if (theaterMoreBtn) {
+        theaterMoreBtn.hidden = filtering || shown <= HUB_THEATER_LIMIT;
+        theaterMoreBtn.setAttribute("aria-expanded", hubExpanded.theaters ? "true" : "false");
+        theaterMoreBtn.innerHTML = hubExpanded.theaters ? "접기" : "전체 펼치기 <b>" + shown + "</b>곳";
+      }
+    };
+    if (theaterMoreBtn) theaterMoreBtn.addEventListener("click", function () {
+      hubExpanded.theaters = !hubExpanded.theaters;
+      theaterFilter();
+      if (!hubExpanded.theaters) {
+        var sec = document.getElementById("theaters");
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
+    if (chipBox) chipBox.addEventListener("click", function (ev) {
+      var chip = ev.target.closest("[data-hub-region]");
+      if (!chip) return;
+      thRegion = chip.getAttribute("data-hub-region");
+      Array.prototype.forEach.call(chipBox.querySelectorAll("[data-hub-region]"), function (c) {
+        var on = c === chip;
+        c.classList.toggle("is-on", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      theaterFilter();
+    });
+    theaterFilter();
   }
+  if (grid) hubFilter();
 
   /* ---------- 시트(overlay) — 모든 페이지의 헤더 돋보기 ---------- */
   var overlay = document.getElementById("searchOverlay");

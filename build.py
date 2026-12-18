@@ -20,7 +20,7 @@ TODAY = "2026-12-18"
 WEEK_SLUG = "2026-w51"
 WEEK_RANGE = "2026.12.14 – 12.20"
 LAST_MOD = "2026-12-18"
-ASSET_V = "20261218i"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
+ASSET_V = "20261218j"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
 REPO_URL = "https://github.com/cfz566stzm-png/thisweek-theater"
 
 REGIONS = [
@@ -86,7 +86,7 @@ with open(os.path.join(DATA, "card_motifs.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v11";
+const CACHE = "ibk-shell-v12";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -187,6 +187,15 @@ DAILY_BY_TITLE = {}
 for r in BO["dailyTop40"]:
     DAILY_BY_TITLE[_norm_title(r["title"])] = r
 
+# 2026-12-18j — 개봉 예정작은 박스오피스 순위를 매기지 않는다(시사 상영으로 일별 순위에 끼어도
+# 다른 화면의 ‘개봉 예정’ 표기와 어긋나지 않게). 개봉일이 가장 빠른 순서로 정렬한다.
+for _m in MOVIES.values():
+    if _m.get("tag") == "개봉 예정":
+        _m["dailyRank"] = None
+        _m["dailyAudience"] = None
+        _m["dailyCumAudience"] = None
+
+
 def home_picks(n=3):
     """홈 ‘지금 가장 많이 보는 세 편’ — 12.17 KOBIS 일별 박스오피스 실제 순위에서 그대로 만든다.
     (손으로 적은 값이 데이터와 어긋나 ‘3위’가 틀리던 문제를 없앤다.)"""
@@ -202,7 +211,8 @@ def home_picks(n=3):
         if m:
             fmts = m.get("formats") or []
             if fmts:
-                meta.append(" · ".join(fmts[:3]) + (" 외" if len(fmts) > 3 else ""))
+                # 2026-12-18j — ‘외 N’로 숨기지 않고 모든 포맷을 그대로 보여 준다
+                meta.append(" · ".join(fmts))
         out.append({
             "code": code,
             "title": r["title"],
@@ -212,14 +222,14 @@ def home_picks(n=3):
         })
     return out
 
-# Ordered movie list: by daily rank, then upcoming/release date
+# Ordered movie list — 화면(홈·영화·주간·관람 카드·검색) 모두 이 한 가지 기준만 쓴다.
+# · 일별 박스오피스 순위가 있는 영화 → 순위순
+# · 나머지(재개봉·상영 중·개봉 예정 포함) → 개봉일이 빠른 순, 같은 날은 제목 가나다순
+#   (개봉 예정작은 dailyRank를 비워 두어 자연스럽게 개봉일순으로만 정렬된다)
 def movie_sort_key(m):
-    return (
-        0 if m["dailyRank"] else 1,
-        m["dailyRank"] or 999,
-        m["releaseDate"] or "9999-99-99",
-        m["title"],
-    )
+    if m.get("dailyRank"):
+        return (0, m["dailyRank"], m["releaseDate"] or "9999-99-99", m["title"])
+    return (1, 999, m["releaseDate"] or "9999-99-99", m["title"])
 
 MOVIES_ORDERED = sorted(MOVIES.values(), key=movie_sort_key)
 
@@ -241,7 +251,7 @@ def format_filter_html(chips_id):
         )
     return f'<div class="format-chips" id="{chips_id}" role="group" aria-label="상영 포맷 필터">{"".join(chips)}</div>'
 THIS_WEEK_RELEASES = [MOVIES[c] for c in ["20250808", "20262701", "20265201", "20268911", "20269386"]]
-UPCOMING = [MOVIES[c] for c in ["20249832", "20268588", "20264944"]]
+UPCOMING = [m for m in MOVIES_ORDERED if m["tag"] == "개봉 예정"]
 CLASSICS = [MOVIES[c] for c in ["20050082", "20050314", "20167904", "20080071", "20030404", "20070670", "20133585", "20218904", "20156759"]]
 LATER_DEC_RELEASES = [
     ("12.23 (수)", "지우러 가는 길", "드라마 · 한국"),
@@ -331,14 +341,24 @@ RATING_KO = {
     "15세이상관람가": "15세 관람가",
     "18세이상관람가": "18세 관람가",
     "청소년관람불가": "청소년 관람 불가",
+    "전체 관람가": "전체 관람가",
+    "12세 관람가": "12세 관람가",
+    "15세 관람가": "15세 관람가",
+    "18세 관람가": "18세 관람가",
+    "청소년 관람 불가": "청소년 관람 불가",
 }
 
 
 def rating_display(r):
-    s = (r or "").strip()
+    s = re.sub(r"\s+", " ", (r or "").strip())
     if not s:
         return "등급 정보 없음"
-    return RATING_KO.get(s, s)
+    if s in RATING_KO:
+        return RATING_KO[s]
+    # 2026-12-18j — ‘15세관람가’·‘전체관람가’처럼 붙어 있는 변형도 모두 띄어 쓴다
+    s = s.replace("전체관람가", "전체 관람가").replace("청소년관람불가", "청소년 관람 불가")
+    s = re.sub(r"(\d+세)\s*(?:이상)?\s*관람가", r"\1 관람가", s)
+    return s
 
 
 def runtime_display(rt):
@@ -348,20 +368,144 @@ def runtime_display(rt):
     return (rt or "—").strip() or "—"
 
 
+# 2026-12-18j — KOBIS 줄거리 원문에서 줄바꿈이 사라지며 확실히 붙어 버린 곳(수작업 확인).
+KO_FIXES = [
+    ("역대급 흥행 시리즈의 귀환천재 과학자", "역대급 흥행 시리즈의 귀환! 천재 과학자"),
+    ("아빠 신영식은엉덩이 구슬을", "아빠 신영식은 엉덩이 구슬을"),
+    ("학교에서도남들과", "학교에서도 남들과"),
+    ("풀리면서자신도", "풀리면서 자신도"),
+    ("깨우게 되고지금껏", "깨우게 되고 지금껏"),
+    ("받아들이고위기에", "받아들이고 위기에"),
+    ("선사하는디즈니", "선사하는 디즈니"),
+    ("번져가고그 틈을", "번져가고 그 틈을"),
+    ("바꿔라캐피톨을", "바꿔라 캐피톨을"),
+    ("보컬과객석을", "보컬과 객석을"),
+    ("미소라는조문을", "미소라는 조문을"),
+    ("미소라는한눈에", "미소라는 한눈에"),
+    ("눈치챘지만두고", "눈치챘지만 두고"),
+    ("레이지에게차마", "레이지에게 차마"),
+    ("레이지는고인의", "레이지는 고인의"),
+    ("레이지는떠나는", "레이지는 떠나는"),
+    ("지어주는가장", "지어주는 가장"),
+    ("고도 제한 해제숨쉬기조차", "고도 제한 해제. 숨쉬기조차"),
+    ("3,300m수십 년간", "3,300m. 수십 년간"),
+    ("금지된가장 위험한", "금지된 가장 위험한"),
+    ("실수가죽음으로", "실수가 죽음으로"),
+    ("못한 채짓밟히는", "못한 채 짓밟히는"),
+    ("남자가처음으로", "남자가 처음으로"),
+    ("뉘른베르크에서세계 최초", "뉘른베르크에서 세계 최초"),
+    ("(라미 말렉)는생존한", "(라미 말렉)는 생존한"),
+    ("심리전으로켈리의", "심리전으로 켈리의"),
+    ("새로운 신화인류 최고의", "새로운 신화! 인류 최고의"),
+    ("떠다니는인간 마리온을", "떠다니는 인간 마리온을"),
+    ("미유키는하루하루", "미유키는 하루하루"),
+    ("크리스마스에도언제나처럼", "크리스마스에도 언제나처럼"),
+    ("생각해아기 천사에게", "생각해 아기 천사에게"),
+    ("3인방에게마법 같은", "3인방에게 마법 같은"),
+    ("사랑이하나둘", "사랑이 하나둘"),
+    ("'루비'는짝사랑하는", "'루비'는 짝사랑하는"),
+    ("얻지만자신 없이는", "얻지만 자신 없이는"),
+    ("‘르윈’은마지막", "‘르윈’은 마지막"),
+    ("것이요정이 아닌", "것이 요정이 아닌"),
+    ("만다실망도 잠시", "만다. 실망도 잠시"),
+    ("순간비상 알람과", "순간 비상 알람과"),
+    ("않으면모든 선물을", "않으면 모든 선물을"),
+    ("함께사라진 산타", "함께 사라진 산타"),
+    ("나타나지금처럼", "나타나 지금처럼"),
+    ("찾아오며그는", "찾아오며 그는"),
+    ("뒤흔들고어린 왕", "뒤흔들고 어린 왕"),
+    ("엄흥도는먹고", "엄흥도는 먹고"),
+    ("촌장은삶의", "촌장은 삶의"),
+    ("깨어난중학교 과학교사", "깨어난 중학교 과학교사"),
+    ("‘그레이스’는희미한", "‘그레이스’는 희미한"),
+    ("태양으로부터지구와", "태양으로부터 지구와"),
+    ("희망으로이곳에", "희망으로 이곳에"),
+    ("한복판에서같은", "한복판에서 같은"),
+    ("건마지막 미션을", "건 마지막 미션을"),
+    ("학생들이거대 화산암인", "학생들이 거대 화산암인"),
+    ("멈추자묘한 해방감에", "멈추자 묘한 해방감에"),
+    ("듯암벽을", "듯 암벽을"),
+    ("들려오고두 사람은", "들려오고 두 사람은"),
+    ("‘후지노’와그를", "‘후지노’와 그를"),
+    ("나이트는이미", "나이트는 이미"),
+    ("없이추격자들이", "없이 추격자들이"),
+    ("뛰어든다육아 퇴근?!", "뛰어든다. 육아 퇴근?!"),
+    ("뒤흔든다섬 전체가", "뒤흔든다. 섬 전체가"),
+    ("패밀리는과연", "패밀리는 과연"),
+    ("남겨진 것은산산이", "남겨진 것은 산산이"),
+    ("기억과끝내", "기억과 끝내"),
+    ("쌓일수록사건의", "쌓일수록 사건의"),
+    ("몰랐던난제인간의", "몰랐던 난제. 인간의"),
+    ("괴테상노벨문학상을", "괴테상, 노벨문학상을"),
+    ("시작한다서쪽", "시작한다. 서쪽"),
+    ("바이마르까지그의", "바이마르까지 그의"),
+    ("아기상어친구의 선물을", "아기상어. 친구의 선물을"),
+    ("도둑아기상어친구와 매일", "도둑아기상어. 친구와 매일"),
+    ("윌리엄저마다의", "윌리엄. 저마다의"),
+    ("도전하고굴뚝", "도전하고 굴뚝"),
+    ("설렘은산타만", "설렘은 산타만"),
+    ("‘빌리’는어느", "‘빌리’는 어느"),
+    ("‘순옥’은어릴", "‘순옥’은 어릴"),
+    ("반복하는두 소년", "반복하는 두 소년"),
+    ("앞두고바닷속", "앞두고 바닷속"),
+]
+
+_JOSA_AFTER_QUOTE = re.compile(
+    r"^(?:은|는|이|가|을|를|에|에서|에게|로|으로|와|과|도|만|의|야|아|께|부터|까지|처럼|보다|마저|조차|한테|라는|이란|이나|이며|이고|이자|이야|이다|이었다|였다|인)"
+)
+
+_CLOSING_PUNCT = ".!?,;:…\u2026\u201d\u2019\u300d\u300f\u300b\u3009\u203a\uff09\uff0e)"
+
+
 def tidy_ko(s):
     """공공데이터 줄글 정리: 붙어 버린 문장·단어 경계에 공백을 넣고, 쉼표 앞 공백을 없앤다."""
     if not s:
         return s
+    for _a, _b in KO_FIXES:
+        if _a in s:
+            s = s.replace(_a, _b)
+    # 곧은 큰따옴표(")는 여는 자리·닫는 자리를 번갈아 굽은 따옴표로 바꿔 구분한다
+    if '"' in s:
+        _buf, _open = [], True
+        for _ch in s:
+            if _ch == '"':
+                _buf.append('“' if _open else '”')
+                _open = not _open
+            else:
+                _buf.append(_ch)
+        s = "".join(_buf)
     # 쉼표·마침표 앞에 붙은 공백 제거 (예: ‘안소니 루소 , 조 루소’ → ‘안소니 루소, 조 루소’)
     s = re.sub(r"\s+([,，.])", r"\1", s)
     # 마침표·쉼표 뒤에 바로 붙은 글자
     s = re.sub(r"(?<=[.!?])(?=[^\s\d.!?\u2026\u201d\u2019\u300d\u300f\u300b\u3009\u203a)\uff09\uff0e])(?=[^\s])", " ", s)
     s = re.sub(r"(?<=,)(?=[^\s\d])", " ", s)
+    # 문장부호 바로 뒤 숫자 (예: ‘된다.11월’ → ‘된다. 11월’) — 소수점 3.5는 건드리지 않는다
+    s = re.sub(r"(?<![\d])([.!?])(?=\d)", r"\1 ", s)
+    # 말줄임표 뒤에 공백 없이 붙은 글자 (닫는 문장부호 앞에는 넣지 않는다: ‘마녀라고…?’)
+    s = re.sub(r"(?<=\u2026)(?=[^\s" + re.escape(_CLOSING_PUNCT) + r"])", " ", s)
     # 닫는 따옴표 뒤에 바로 이어지는 숫자·영문 (한글 조사는 붙여 쓴다: ‘빅터’에서)
     s = re.sub(r"(?<=[\u201d\u2019\u300d\u300f])(?=[0-9A-Za-z])", " ", s)
+    # 닫는 따옴표 뒤 한글: 조사가 아니면 새 문장으로 보고 띄어 쓴다 (예: ‘빅터’에서 / ‘수박 공짜’ 초코비)
+    def _space_after_quote(m):
+        rest = s[m.end():]
+        return "" if _JOSA_AFTER_QUOTE.match(rest) else " "
+    s = re.sub(r"(?<=[\u201d\u2019\u300d\u300f])(?=[가-힣])", _space_after_quote, s)
+    # 닫는 따옴표 → 여는 따옴표
+    s = re.sub(r"(?<=[\u201d\u2019\u300d\u300f])(?=[‘“\[])", " ", s)
     # ‘VS’ 같은 영문 약어 앞뒤 공백
     s = re.sub(r"(?<=[\u201d\u2019\u300d\u300f])(?=(?:VS|vs)\b)", " ", s)
     s = re.sub(r"\b(VS|vs)(?=[가-힣])", r"\1 ", s)
+    # 대괄호·꺾쇠로 이어 붙은 곳 (예: [인져리 타임]도시 / 고전 [오디세이아]가 / 이야기<왕과 사는 남자>)
+    def _space_after_bracket(m):
+        rest = s[m.end():]
+        return "" if _JOSA_AFTER_QUOTE.match(rest) else " "
+    s = re.sub(r"(?<=[\]\uff3d])(?=[가-힣A-Za-z0-9])", _space_after_bracket, s)
+    s = re.sub(r"(?<=[가-힣])(?=<)", " ", s)
+    s = re.sub(r"(?<=>)(?=[가-힣<])", " ", s)
+    # 한글 바로 뒤에 공백 없이 붙은 여는 따옴표
+    s = re.sub(r"(?<=[가-힣])(?=[‘“])", " ", s)
+    # 별표로 붙은 안내 문구
+    s = re.sub(r"\*(?=[0-9A-Za-z가-힣])", "* ", s)
     # 줄바꿈이 사라지며 붙여진 접속 부사·문장 첫머리
     glue = r"(마침내|그러나|그러자|그런데|그리고|어느 날|한편|결국|전 세계)"
     for _ in range(3):
@@ -369,6 +513,8 @@ def tidy_ko(s):
         if s2 == s:
             break
         s = s2
+    # ‘새’상(세상) 같은 말장난은 붙여 둔다
+    s = s.replace("‘새’ 상 구하기", "‘새’상 구하기")
     s = re.sub(r"[ \t]{2,}", " ", s)
     return s.strip()
 
@@ -665,7 +811,10 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 <meta name="apple-mobile-web-app-title" content="{e(MANIFEST_NAME)}"/>
 <meta name="application-name" content="{e(MANIFEST_NAME)}"/>
 <meta name="format-detection" content="telephone=no"/>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net"/>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin/>
+<link rel="preload" as="font" type="font/woff" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin/>
 <link rel="stylesheet" href="{root}assets/style.css?v={ASSET_V}"/>
 {head_extra}{ld}<script type="application/json" id="searchData">{search_data_json()}</script></head>
@@ -747,9 +896,8 @@ def movie_card(m, root, show_syn=False, with_cal=True):
     fmts = m.get("formats") or []
     fmt_line = ""
     if fmts:
-        head = " · ".join(fmts[:2])
-        more = f'<span class="fmt-more">+{len(fmts) - 2}</span>' if len(fmts) > 2 else ""
-        fmt_line = f'<div class="card-fmts"><span class="card-fmt">{e(head)}</span>{more}</div>'
+        # 2026-12-18j — ‘+2’ 같은 축약 없이 모든 상영 포맷을 그대로 (줄바꿈해서 온전히 보인다)
+        fmt_line = '<div class="card-fmts">' + "".join(f'<span class="card-fmt">{e(f)}</span>' for f in fmts) + '</div>'
     card = f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr} title="{e(m["title"])}">
   <div class="top">{tag_pill(m["tag"])}<span class="genre">{e(m["genre"] or "영화")}</span></div>
   <h3>{e(m["title"])}<span class="title-year">{e(m["year"])}</span></h3>
@@ -786,7 +934,10 @@ def rank_list(rows, root, limit=10, show_share=False):
         code = TITLE_TO_CODE.get(n)
         share = f' · 매출 점유율 {e(r["share"])}' if show_share and r.get("share") else ""
         sub = f'<span class="su-d">{e(r["releaseDate"] or "개봉일 미기재")}</span>'
-        if r.get("change") and r["change"] not in ("동일",):
+        # 개봉 예정작은 박스오피스 순위를 매기지 않는다 — 시사 상영으로 일별 목록에 올라와도 ‘개봉 예정’으로 표시
+        if code and MOVIES[code].get("tag") == "개봉 예정":
+            sub = f'<span class="su-d">{e((r["releaseDate"] or "").replace("-", "."))}</span><span class="rk-nolink">개봉 예정</span>'
+        elif r.get("change") and r["change"] not in ("동일",):
             up = "상승" in r["change"]
             sub += f'<span class="rk-delta{" is-up" if up else " is-down"}">{e(r["change"])}</span>'
         if not code:
@@ -880,7 +1031,9 @@ def calendar_data_html(root):
         "regions": [{"slug": r["slug"], "label": r["label"], "full": r["full"]} for r in REGIONS],
         "movies": [
             {"code": m["code"], "title": m["title"], "year": m["year"], "genre": m["genre"],
-             "rating": m["rating"], "runtimeMin": runtime_minutes(m), "formats": m.get("formats") or [],
+             "rating": m["rating"], "ratingText": rating_display(m["rating"]),
+             "runtimeMin": runtime_minutes(m), "runtimeText": runtime_display(m["runtime"]),
+             "formats": m.get("formats") or [],
              "tag": m["tag"], "slug": m["slug"]}
             for m in MOVIES_ORDERED
         ],
@@ -914,6 +1067,7 @@ def calendar_modal_html(root):
       <div class="field">
         <label for="calMovie">영화</label>
         <select id="calMovie">{cal_movie_options()}</select>
+        <p class="field-note" id="calMovieFull"></p>
       </div>
       <div class="field cal-custom" id="calMovieCustomWrap" hidden>
         <label for="calMovieCustom">영화 제목 직접 입력</label>
@@ -1087,7 +1241,7 @@ def hub_movie_tile(m, root):
     <span class="hm-top"><span class="hm-motif">{e(art["motif"])}</span>{rank}</span>
     <b class="hm-title">{e(m["title"])}</b>
     <span class="hm-meta">{e(m["genre"] or "영화")} · {e(runtime_display(m["runtime"]))} · {e(rating_display(m["rating"]))}</span>
-    <span class="hm-foot">{e((m["releaseDate"] or "개봉일 미정").replace("-", "."))} · {e(" · ".join((m.get("formats") or ["2D"])[:2]))}{(" 외" if len(m.get("formats") or []) > 2 else "")}</span>
+    <span class="hm-foot">{e((m["releaseDate"] or "개봉일 미정").replace("-", "."))} · {e(" · ".join(m.get("formats") or ["2D"]))}</span>
   </span>
 </a>"""
 
@@ -1228,6 +1382,7 @@ def build_hub():
       <div class="hub-count"><b id="hubMovieCount">{len(MOVIES)}</b>편 <span class="tiny muted" id="hubMovieNote">42편 전체</span></div>
     </div>
     <div class="hm-grid rv" id="hubMovieGrid">{movie_tiles}</div>
+    <div class="hub-more-row"><button class="btn btn-ghost btn-small hub-more" type="button" id="hubMovieMore" aria-expanded="false" aria-controls="hubMovieGrid" hidden>전체 펼치기 <b>{len(MOVIES)}</b>편</button></div>
     <div class="hub-empty" id="hubMovieEmpty" hidden>
       <b>조건에 맞는 영화가 없습니다.</b>
       <button class="btn btn-ghost btn-small" type="button" data-hub-reset>검색·필터 초기화</button>
@@ -1246,6 +1401,7 @@ def build_hub():
       <div class="hub-count"><b id="hubTheaterCount">{len(THEATERS)}</b>곳 <span class="tiny muted" id="hubTheaterNote">서울·경기·충남·대전·부산 전체</span></div>
     </div>
     <div class="ht-grid rv" id="hubTheaterGrid">{theater_tiles}</div>
+    <div class="hub-more-row"><button class="btn btn-ghost btn-small hub-more" type="button" id="hubTheaterMore" aria-expanded="false" aria-controls="hubTheaterGrid" hidden>전체 펼치기 <b>{len(THEATERS)}</b>곳</button></div>
   </div>
 </section>
 
@@ -1419,7 +1575,7 @@ def build_week():
   <div class="summary-row">
     <div class="side-panel">
       <h3>이번 주(12.14–12.17) 누적 관객</h3>
-      <p class="tiny muted" style="margin:4px 0 2px;">12.14–12.17 일별 집계 합산</p>
+      <p class="tiny muted" style="margin:4px 0 2px;">12.14–12.17 일별 박스오피스 합산(1~10위 포함 전 순위)</p>
       <ol class="rank-list" style="margin-top:6px">{partial_rows}</ol>
     </div>
     <div class="side-panel">
@@ -2255,7 +2411,7 @@ def cards_app_html(root):
         if not ms:
             continue
         opts = "".join(
-            f'<option value="{e(m["code"])}"{" selected" if m["code"]=="20250808" else ""}>{e(m["title"])} ({e(m["year"])}) · {e(m["genre"])}</option>'
+            f'<option value="{e(m["code"])}"{" selected" if m["code"]=="20250808" else ""}>{e(m["title"])} ({e(m["year"])})</option>'
             for m in ms
         )
         movie_opts += f'<optgroup label="{e(tag)}">{opts}</optgroup>'
@@ -2282,7 +2438,8 @@ def cards_app_html(root):
         art = art_of(m["code"])
         return {
             "code": m["code"], "title": m["title"], "titleEn": m["titleEn"], "genre": m["genre"],
-            "rating": m["rating"], "runtime": runtime_display(m["runtime"]), "tag": m["tag"],
+            "rating": m["rating"], "ratingText": rating_display(m["rating"]),
+            "runtime": runtime_display(m["runtime"]), "tag": m["tag"],
             "formats": m.get("formats") or [], "year": m["year"], "releaseDate": m["releaseDate"],
             "director": director, "synopsis": tidy_ko(m.get("synopsis") or ""),
             "dailyRank": m.get("dailyRank"), "dailyAudience": m.get("dailyAudience"),
@@ -2400,26 +2557,29 @@ def cards_app_html(root):
     <aside class="builder" aria-label="관람 카드 만들기">
       <h3>관람 카드 만들기</h3>
 
-      <div class="field-row two">
+      <div class="field-row">
         <div class="field">
           <label for="fMovie">영화 <span class="label-count" id="movieCount">42편</span></label>
           <select id="fMovie">{movie_opts}</select>
+          <p class="field-note" id="fMovieFull"></p>
         </div>
+      </div>
+      <div class="field-row two">
         <div class="field">
           <label for="fDate">관람일</label>
           <input type="date" id="fDate" value="2026-12-18" min="2020-01-01" max="2030-12-31"/>
         </div>
+        <div class="field">
+          <label for="fFormat">관람 포맷</label>
+          <select id="fFormat">{format_opts}</select>
+        </div>
       </div>
       <p class="tiny muted" id="movieFormats" style="margin:6px 0 0;">상영 포맷: —</p>
-      <div class="field-row two">
+      <div class="field-row">
         <div class="field">
           <label for="fTheater">극장</label>
           <select id="fTheater"><option value="">극장을 선택하세요</option>{theater_opts}</select>
           <p class="cal-hint" id="theaterHint"></p>
-        </div>
-        <div class="field">
-          <label for="fFormat">관람 포맷</label>
-          <select id="fFormat">{format_opts}</select>
         </div>
       </div>
       <div class="field-row">
