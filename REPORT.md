@@ -130,7 +130,13 @@
 - 가로 오버플로: 데스크톱 1280·모바일 390 모두 0px(홈·달력·주간·영화·모달). 달력 관련 최소 폰트 13px.
 - 스크린샷 `screenshots/`: `desktop-calendar.png`, `desktop-calendar-dark.png`, `desktop-calendar-modal.png`, `desktop-calendar-full.png`, `desktop-week-calendar.png`, `desktop-movie-calendar.png`, `mobile-calendar.png`, `mobile-calendar-day.png`, `mobile-calendar-modal.png`, `mobile-home-calendar.png`, `mobile-home-calendar-modal.png`, `mobile-week-calendar.png`.
 
-### 11.3 남은 확인
+### 11.3 라이브 반영 확인 (2026-12-18 09:19~09:23 KST)
+
+- `git push origin main` 완료(`1af46bf` → 문구 교정 `e54e0a6`). GitHub Pages 재빌드 후 `https://cfz566stzm-png.github.io/thisweek-theater/calendar/` **200**.
+- 라이브 파일과 로컬 `docs/` 산출물의 SHA-256이 일치: `calendar/index.html`, `assets/calendar.js`, `assets/style.css`, `index.html`, `week/2026-w51/index.html`, 영화 상세, `sitemap.xml` — 로컬 Playwright 검증 결과가 라이브에도 그대로 적용됨을 확인.
+- 라이브 Chrome에서 실제 조작: `＋ 영화 담기` → 충남·천안 선택 시 극장 목록 연동 → CGV 천안터미널 선택 → 저장 → 완료 패널 → `.ics` 다운로드(`downloads/thisweek-theater-2026-12-20.ics`, 640 bytes, `DTSTART:20261219T223000Z`=12-20 07:30 KST·149분·LOCATION·DESCRIPTION 확인) → 삭제 후 통계 0으로 복귀.
+
+### 11.4 남은 확인
 
 - 실제 아이폰 사파리에서 `.ics` 다운로드 후 캘린더 추가 동작은 기기에서 확인 필요(데스크톱 Chromium 다운로드·파일 내용 검증까지 완료). 아이폰에서는 파일을 내려받아 누르면 기본 캘린더에 등록되고, Google 캘린더 버튼은 앱/웹 일정 추가 화면을 바로 연다.
 - 일정 저장은 기기별이므로 다른 기기·브라우저와 자동 동기화되지 않음(로그인 없는 정적 사이트 원칙 유지).
