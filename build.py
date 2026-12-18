@@ -20,7 +20,7 @@ TODAY = "2026-12-18"
 WEEK_SLUG = "2026-w51"
 WEEK_RANGE = "2026.12.14 – 12.20"
 LAST_MOD = "2026-12-18"
-ASSET_V = "20261218d"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
+ASSET_V = "20261218e"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
 REPO_URL = "https://github.com/cfz566stzm-png/thisweek-theater"
 
 REGIONS = [
@@ -59,7 +59,7 @@ with open(os.path.join(DATA, "card_motifs.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v6";
+const CACHE = "ibk-shell-v7";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -572,7 +572,7 @@ def footer_html(root):
     <div class="footer-note">
       <p><strong>데이터 출처</strong> — 영화 정보·박스오피스·개봉 일정: 영화진흥위원회 KOBIS · 극장 정보: KOFIC 영화상영관정보·행정안전부 공공데이터 (2026-12-18 기준).</p>
       <p>이번주극장은 특정 극장사와 무관한 독립 서비스입니다. 상영시간표·회차·좌석·예매는 각 극장 공식 페이지를 이용해 주세요. 영화명·극장명은 각 권리자의 상표입니다.</p>
-      <p>© 2026 {SITE} · 의견·정정 제보는 <a href="{REPO_URL}/issues" rel="noopener" style="text-decoration:underline">GitHub 이슈</a>로 받습니다.</p>
+      <p>© 2026 {SITE} · <a href="{REPO_URL}/issues" rel="noopener" style="text-decoration:underline">의견·정정 제보 보내기</a></p>
     </div>
   </div>
 </footer>"""
@@ -778,11 +778,6 @@ def special_card(s, root):
 # ---------------------------------------------------------------------------
 CAL_FORMATS = ["2D", "IMAX", "4DX", "ScreenX", "Dolby Cinema", "리클라이너", "3D", "기타"]
 
-# Scriptable 위젯 원본 코드 — 누구나 쓰는 공용 자동 파싱 위젯 (assets/widget-scriptable.js)
-with open(os.path.join(ASSETS, "widget-scriptable.js"), encoding="utf-8") as _wf:
-    WIDGET_JS_TEMPLATE = _wf.read().replace("</script", "<\\/script")
-
-
 def runtime_minutes(m_or_code):
     m = m_or_code if isinstance(m_or_code, dict) else MOVIES.get(m_or_code, {})
     mt = re.search(r"(\d+)\s*분", (m.get("runtime") or ""))
@@ -923,58 +918,22 @@ def calendar_widget_modal_html(root):
       <h2 id="calWidgetTitle">위젯 · 다이나믹 아일랜드</h2>
       <button class="cal-icon-btn" type="button" data-cal-wclose aria-label="닫기">✕</button>
     </div>
-    <p class="cal-w-intro tiny muted">아이폰 홈 화면·잠금화면·다이나믹 아일랜드에서 «이번주극장» 영화의 남은 시간을 보는 방법이에요. 웹사이트는 그대로 두고 무료 앱만 더하면 돼요. 파싱은 서버 전송·로그인 없이 아이폰 안에서만 처리돼요.</p>
+    <p class="cal-w-intro tiny muted">아이폰 캘린더에 상영 시간을 넣으면 홈 화면·잠금화면 위젯과 다이나믹 아일랜드에서 «이번주극장» 영화의 남은 시간을 볼 수 있어요.</p>
     <p class="cal-w-email-badge" id="cwEmailBadge" hidden></p>
 
-    <section class="cal-w-method" aria-labelledby="calWMethodApp">
-      <span class="cal-w-kicker">방법 1 · 추천</span>
-      <h3 id="calWMethodApp">이번주극장 Live iOS 앱 + 단축어 자동화</h3>
-      <p class="cal-w-sub">다이나믹 아일랜드 · 홈 화면 · 잠금화면 위젯</p>
-      <p class="cal-w-desc">누구나 무료로 쓰는 범용 iOS 앱이에요. 아이폰 «단축어» 자동화에서 메시지 수신 → 이번주극장 Live의 «예매 문자로 영화 Live Activity 시작»(StartBookingFromTextIntent)을 즉시 실행으로 연결하면, CGV · 롯데시네마 · 메가박스 예매 문자가 올 때마다 앱 화면 없이 자동으로 등록되고 다이나믹 아일랜드가 바로 떠요.</p>
-      <ol class="cal-w-steps">
-        <li><b>앱 설치</b><span>GitHub 저장소의 <code>work/movie-live-island-ios</code> 를 GitHub Actions로 빌드한 미서명 .ipa 를 Sideloadly · AltStore로 본인 Apple ID 서명 후 설치하세요. (README에 1분 빌드·설치 순서)</span></li>
-        <li><b>단축어 자동화</b><span>단축어 앱 → 자동화 → + → «메시지 수신» (보낸 사람에 CGV · 롯데시네마 · 메가박스) → «즉시 실행» → 작업 추가 → «이번주극장 Live» 앱의 StartBookingFromTextIntent → 예매 내역 텍스트에 «메시지 내용» 변수 연결.</span></li>
-        <li><b>iOS 16.2~16.x 대체</b><span>인텐트 대신 «URL 열기» 작업에 <code>thisweeklive://auto?text=[URL 인코딩한 메시지 내용]</code> 을 넣어도 똑같이 자동으로 떠요.</span></li>
-        <li><b>위젯 추가</b><span>홈 화면·잠금화면을 길게 눌러 위젯 추가 → «이번주극장 Live» → 소형 · 중형 · 잠금화면 사각 · 한 줄 · 원형 선택.</span></li>
-      </ol>
-    </section>
-
     <section class="cal-w-method" aria-labelledby="calWMethodA">
-      <span class="cal-w-kicker">방법 2</span>
-      <h3 id="calWMethodA">다이나믹 아일랜드 (캘린더 .ics)</h3>
-      <p class="cal-w-sub">캘린더 .ics + DuePal · NextCal</p>
-      <p class="cal-w-desc">상영 시작과 종료(러닝타임 반영)가 들어간 캘린더 파일을 아이폰 기본 캘린더에 넣으면, DuePal이나 NextCal이 그 일정을 읽어 다이나믹 아일랜드에 실시간 카운트다운을 띄워 줘요. (iOS 제한으로 최대 8시간까지 표시돼요.)</p>
+      <span class="cal-w-kicker">방법 1</span>
+      <h3 id="calWMethodA">아이폰 기본 캘린더에 넣고 다이나믹 아일랜드 · 위젯 켜기</h3>
       <ol class="cal-w-steps">
-        <li><b>캘린더에 추가</b><span>아래 버튼으로 .ics 파일을 내려받아 열고, 아이폰 기본 캘린더에 추가하세요.</span></li>
-        <li><b>앱 설치</b><span>App Store에서 무료 앱 DuePal 또는 NextCal을 설치하고 캘린더 접근을 허용하세요.</span></li>
-        <li><b>다이나믹 아일랜드 켜기</b><span>앱에서 «이번주극장» 일정을 고르고 라이브 액티비티를 켜면 시작 전부터 종료까지 남은 시간이 다이나믹 아일랜드에 떠요.</span></li>
+        <li><b>캘린더 앱에 추가 (.ics)</b><span>아래 버튼을 누르면 상영 시간이 담긴 캘린더 파일이 내려받아지고, 열면 아이폰 기본 캘린더에 추가할 수 있어요.</span></li>
+        <li><b>DuePal 또는 NextCal 받기</b><span>App Store에서 무료 앱 DuePal 또는 NextCal을 받고 캘린더 접근을 허용하세요.</span></li>
+        <li><b>캘린더 켜기</b><span>앱에서 «이번주극장» 일정을 고르고 라이브 액티비티를 켜면 시작 전부터 종료까지 남은 시간이 다이나믹 아일랜드와 위젯에 떠요.</span></li>
       </ol>
       <p class="cal-w-note" id="cwIcsNote"></p>
-      <button class="btn btn-primary" type="button" id="cwIcsBtn">캘린더 앱에 추가 (.ics) 내려받기</button>
+      <button class="btn btn-primary" type="button" id="cwIcsBtn">캘린더 앱에 추가 (.ics)</button>
     </section>
 
-    <section class="cal-w-method" aria-labelledby="calWMethodB">
-      <span class="cal-w-kicker">방법 3</span>
-      <h3 id="calWMethodB">초록색 홈 화면 · 잠금화면 위젯</h3>
-      <p class="cal-w-sub">무료 앱 Scriptable · «이번주극장» 디자인 그대로</p>
-      <p class="cal-w-desc">아래 공용 코드를 복사해 Scriptable에 붙여넣으면 «이번주극장» 초록 카드 위젯이 만들어져요. 개인 일정이 코드에 박혀 있지 않아 누구나 그대로 쓸 수 있고, 예매가 없을 때는 «예매 내역 대기 중 — 예매 문자가 오면 자동으로 떠요» 로 표시돼요. 클립보드 등록 · 직접 입력 · 테스트용 샘플 1건 체험 · 단축어 자동 등록 · FEED_URL 자동 동기화를 모두 지원해요.</p>
-      <ol class="cal-w-steps">
-        <li><b>Scriptable 설치</b><span>App Store에서 무료 앱 Scriptable을 설치하세요.</span></li>
-        <li><b>코드 붙여넣기</b><span>Scriptable에서 + 를 눌러 새 스크립트를 만들고, 아래 코드를 모두 붙여넣고 저장하세요.</span></li>
-        <li><b>위젯 추가</b><span>홈 화면·잠금화면을 길게 눌러 위젯 추가 → Scriptable → 소형 · 중형 · 잠금화면 사각 · 한 줄 · 원형 중 골라 이 스크립트를 지정하세요.</span></li>
-        <li><b>자동 등록 (선택)</b><span>단축어 자동화에서 «메시지 수신 → 즉시 실행 → Scriptable 스크립트 실행 (입력: 메시지 내용)» 으로 연결하면 알림 없이 조용히 등록돼요.</span></li>
-      </ol>
-      <p class="cal-w-source" id="cwSourceNote"></p>
-      <div class="cal-w-codewrap">
-        <pre class="cal-w-code" id="cwCode" tabindex="0" aria-label="Scriptable 위젯 코드"></pre>
-      </div>
-      <div class="cal-w-actions">
-        <button class="btn btn-primary" type="button" id="cwCopy">코드 복사</button>
-        <button class="btn btn-ghost" type="button" id="cwDownload">.js 파일 다운로드</button>
-      </div>
-      <p class="tiny muted" style="margin:10px 0 0;">공용 코드라서 일정이 바뀌어도 코드를 다시 복사할 필요 없어요. 예매 문자를 등록하면 위젯이 저장된 예매를 자동으로 골라 보여 줘요.</p>
-    </section>
-    <script type="text/plain" id="calWidgetTpl">{WIDGET_JS_TEMPLATE}</script>
+    <p class="cal-w-notice">예매 메일을 자동으로 읽어 위젯에 띄우는 기능은 현재 준비 중이에요. 지금은 위 버튼으로 상영 시간을 캘린더에 넣으면 다이나믹 아일랜드와 위젯에 남은 시간이 바로 떠요.</p>
   </div>
 </div>
 """
@@ -1278,7 +1237,7 @@ def build_hub():
         <ul class="note-list">
           <li>공식 채널이 퍼가기를 허용한 예고편만 youtube-nocookie로 재생합니다.</li>
           <li>휴대폰은 홈 화면에 추가하면 앱처럼 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</li>
-          <li>의견·정정은 GitHub 이슈로 받습니다.</li>
+          <li>의견·정정은 <a href="{REPO_URL}/issues" rel="noopener">의견·제보 보내기</a>로 받습니다.</li>
         </ul>
       </div>
     </div>
@@ -2275,7 +2234,7 @@ def build_about():
 <section class="section wrap" id="app">
   <div class="side-panel about-contact">
     <h3>휴대폰에서는 앱처럼</h3>
-    <p class="small muted" style="margin:0 0 8px;">이번주극장은 별도 앱 설치 없이 웹 앱(PWA)으로 동작합니다. 아이폰은 사파리 공유 → <strong>홈 화면에 추가</strong>, 안드로이드는 브라우저 메뉴의 <strong>앱 설치</strong>를 누르면 주소창 없이 전체 화면으로 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</p>
+    <p class="small muted" style="margin:0 0 8px;">이번주극장은 별도 앱 설치 없이 웹 앱으로 동작합니다. 아이폰은 사파리 공유 → <strong>홈 화면에 추가</strong>, 안드로이드는 브라우저 메뉴의 <strong>앱 설치</strong>를 누르면 주소창 없이 전체 화면으로 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</p>
     <p class="small muted" style="margin:0;">예매 버튼은 각 극장 <strong>공식 모바일 페이지</strong>로 연결합니다. 극장 앱이 설치돼 있고 그 주소에 앱 링크가 걸려 있으면 OS가 앱으로 열어 주고, 아니면 공식 웹이 그대로 열립니다(먹통이 되는 자동 실행은 쓰지 않습니다).</p>
   </div>
 </section>
@@ -2283,7 +2242,7 @@ def build_about():
 <section class="section wrap" id="contact">
   <div class="side-panel about-contact">
     <h3>의견·정정 제보</h3>
-    <p class="small muted" style="margin:0;">영화나 극장 정보가 실제와 다르면 <a class="link-arrow" href="{REPO_URL}/issues" rel="noopener">GitHub 이슈</a>로 알려 주세요. 확인 후 반영하겠습니다.</p>
+    <p class="small muted" style="margin:0;">영화나 극장 정보가 실제와 다르면 <a class="link-arrow" href="{REPO_URL}/issues" rel="noopener">의견·제보 보내기</a>로 알려 주세요. 확인 후 반영하겠습니다.</p>
   </div>
 </section>
 """
@@ -2615,7 +2574,7 @@ def main():
 
     # assets
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    for fn in ["style.css", "app.js", "calendar.js", "site.js", "search.js", "motion.js", "onboarding.js", "widget-scriptable.js", "logo.svg"]:
+    for fn in ["style.css", "app.js", "calendar.js", "site.js", "search.js", "motion.js", "onboarding.js", "logo.svg"]:
         shutil.copyfile(os.path.join(ASSETS, fn), os.path.join(OUT, "assets", fn))
     os.makedirs(os.path.join(OUT, "assets", "icons"), exist_ok=True)
     for fn in os.listdir(os.path.join(ASSETS, "icons")):

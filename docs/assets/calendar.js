@@ -938,8 +938,6 @@
   /* 위젯 · 다이나믹 아일랜드 모달                                       */
   /* ------------------------------------------------------------------ */
   var wModal = document.getElementById("calWidgetModal");
-  var WIDGET_SAMPLE = [{ title: "어벤져스: 둠스데이", start: "2026-12-19T11:35:00+09:00", runtimeMin: 149, theater: "CGV 천안터미널", format: "ScreenX" }];
-  var widgetCode = "";
   var wLastFocus = null;
 
   function sampleEntry() {
@@ -964,29 +962,6 @@
       return e.status === "plan" && e.time && parseDate(e.date) && e.date >= TODAY;
     }).sort(byDateTime);
   }
-  function widgetSchedules() {
-    var list = planEntriesWithTime().map(function (e) {
-      var tm = /^(\d{1,2}):(\d{2})$/.exec(e.time) || [0, "19", "30"];
-      return {
-        title: titleOf(e),
-        start: e.date + "T" + pad2(+tm[1]) + ":" + tm[2] + ":00+09:00",
-        runtimeMin: runtimeOf(e),
-        theater: e.theaterName || "",
-        format: e.format || ""
-      };
-    });
-    if (!list.length) {
-      list = WIDGET_SAMPLE.map(function (s) {
-        return { title: s.title, start: s.start, runtimeMin: s.runtimeMin, theater: s.theater, format: s.format };
-      });
-    }
-    return list;
-  }
-  function buildWidgetCode() {
-    // 공용 자동 파싱 위젯 코드 — 개인 일정을 주입하지 않고 템플릿 그대로 사용한다.
-    var tplEl = document.getElementById("calWidgetTpl");
-    return tplEl ? tplEl.textContent : "";
-  }
   function renderEmailBadge() {
     var badge = document.getElementById("cwEmailBadge");
     if (!badge) return;
@@ -994,7 +969,7 @@
     try { email = localStorage.getItem("ibk_user_email") || ""; } catch (e) { email = ""; }
     email = email.trim();
     if (email) {
-      badge.textContent = "입력한 메일(" + email + ") 기준 연동 안내: 현재 브라우저에서는 아이폰 단축어 자동화 · Scriptable 위젯 · iOS 앱으로 바로 동작하며, 메일함 직접 자동 감시는 추후 서버 연동 시 활성화됩니다";
+      badge.textContent = "입력한 메일(" + email + ") 기준: 메일 자동 연동 기능은 준비 중이에요. 지금은 아래 버튼으로 아이폰 캘린더에 바로 추가할 수 있어요.";
       badge.hidden = false;
     } else {
       badge.hidden = true;
@@ -1004,21 +979,12 @@
   function renderWidgetModal() {
     if (!wModal) return;
     var fromCal = planEntriesWithTime();
-    widgetCode = buildWidgetCode();
-    var codeEl = document.getElementById("cwCode");
-    if (codeEl) codeEl.textContent = widgetCode;
-    var note = document.getElementById("cwSourceNote");
-    if (note) {
-      note.textContent = "누구나 그대로 쓰는 공용 자동 파싱 위젯 코드예요. 개인 일정이 코드에 들어가지 않아요. 예매 문자를 등록하거나 단축어 자동화에서 메시지 내용을 넘기면 알림 없이 조용히 등록돼요.";
-    }
     var icsNote = document.getElementById("cwIcsNote");
     if (icsNote) {
-      if (fromCal.length) icsNote.textContent = "내 캘린더의 볼 영화 " + fromCal.length + "개(러닝타임 반영)가 .ics 파일에 들어갑니다.";
-      else icsNote.textContent = "담긴 일정이 없으면 기본 예시(어벤져스: 둠스데이 · 149분)로 .ics 파일을 만들어요.";
+      if (fromCal.length) icsNote.textContent = "내 캘린더의 볼 영화 " + fromCal.length + "개(러닝타임 반영)가 캘린더 파일에 들어갑니다.";
+      else icsNote.textContent = "담긴 일정이 없으면 예시 일정(어벤져스: 둠스데이 · 149분)으로 캘린더 파일을 만들어요.";
     }
     renderEmailBadge();
-    var copyBtn = document.getElementById("cwCopy");
-    if (copyBtn) copyBtn.removeAttribute("data-copied");
   }
   function maybeAutoOpenWidget() {
     if (!wModal) return;
@@ -1050,38 +1016,6 @@
     wModal.hidden = true;
     document.body.classList.remove("cal-lock");
     if (wLastFocus && wLastFocus.focus) wLastFocus.focus();
-  }
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.top = "-1000px";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0, text.length);
-    var ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    document.body.removeChild(ta);
-    return ok;
-  }
-  function copyText(text, cb) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(fallbackCopy(text)); });
-    } else {
-      cb(fallbackCopy(text));
-    }
-  }
-  function selectNodeText(node) {
-    if (!node || !window.getSelection || !document.createRange) return;
-    try {
-      var r = document.createRange();
-      r.selectNodeContents(node);
-      var sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(r);
-    } catch (e) {}
   }
 
   /* ------------------------------------------------------------------ */
@@ -1271,29 +1205,6 @@
       }
     });
   }
-
-  var cwCopy = document.getElementById("cwCopy");
-  if (cwCopy) cwCopy.addEventListener("click", function () {
-    var code = widgetCode || buildWidgetCode();
-    copyText(code, function (ok) {
-      if (ok) {
-        toast("위젯 코드를 복사했습니다. Scriptable에 붙여넣어 보세요.");
-        cwCopy.textContent = "복사됨 ✓";
-        cwCopy.setAttribute("data-copied", "1");
-        setTimeout(function () { cwCopy.textContent = "코드 복사"; }, 1800);
-      } else {
-        toast("복사가 안 됐어요. 코드 상자를 눌러 전체 선택한 뒤 복사해 주세요.");
-        selectNodeText(document.getElementById("cwCode"));
-      }
-    });
-  });
-
-  var cwDownload = document.getElementById("cwDownload");
-  if (cwDownload) cwDownload.addEventListener("click", function () {
-    var code = widgetCode || buildWidgetCode();
-    saveFile("이번주극장_위젯.js", code, "text/javascript;charset=utf-8");
-    toast("Scriptable 위젯 파일(이번주극장_위젯.js)을 내려받았습니다.");
-  });
 
   var cwIcsBtn = document.getElementById("cwIcsBtn");
   if (cwIcsBtn) cwIcsBtn.addEventListener("click", function () {
