@@ -983,34 +983,53 @@
     return list;
   }
   function buildWidgetCode() {
+    // 공용 자동 파싱 위젯 코드 — 개인 일정을 주입하지 않고 템플릿 그대로 사용한다.
     var tplEl = document.getElementById("calWidgetTpl");
-    var tpl = tplEl ? tplEl.textContent : "";
-    var json = JSON.stringify(widgetSchedules(), null, 2).replace(/</g, "\\u003c");
-    return tpl.replace("__SCHEDULES__", function () { return json; });
+    return tplEl ? tplEl.textContent : "";
+  }
+  function renderEmailBadge() {
+    var badge = document.getElementById("cwEmailBadge");
+    if (!badge) return;
+    var email = "";
+    try { email = localStorage.getItem("ibk_user_email") || ""; } catch (e) { email = ""; }
+    email = email.trim();
+    if (email) {
+      badge.textContent = "입력한 메일(" + email + ") 기준 연동 안내: 현재 브라우저에서는 아이폰 단축어 자동화 · Scriptable 위젯 · iOS 앱으로 바로 동작하며, 메일함 직접 자동 감시는 추후 서버 연동 시 활성화됩니다";
+      badge.hidden = false;
+    } else {
+      badge.hidden = true;
+      badge.textContent = "";
+    }
   }
   function renderWidgetModal() {
     if (!wModal) return;
     var fromCal = planEntriesWithTime();
-    var sched = widgetSchedules();
     widgetCode = buildWidgetCode();
     var codeEl = document.getElementById("cwCode");
     if (codeEl) codeEl.textContent = widgetCode;
     var note = document.getElementById("cwSourceNote");
     if (note) {
-      if (fromCal.length) {
-        note.textContent = "내 캘린더 일정 " + sched.length + "개를 코드에 자동으로 담았어요 · " +
-          sched.map(function (x) { return x.title; }).join(", ");
-      } else {
-        note.textContent = "아직 담긴 일정이 없어 기본 예시(어벤져스: 둠스데이 · 12.19 11:35 · CGV 천안터미널 · ScreenX)로 만들었어요.";
-      }
+      note.textContent = "누구나 그대로 쓰는 공용 자동 파싱 위젯 코드예요. 개인 일정이 코드에 들어가지 않아요. 예매 문자를 등록하거나 단축어 자동화에서 메시지 내용을 넘기면 알림 없이 조용히 등록돼요.";
     }
     var icsNote = document.getElementById("cwIcsNote");
     if (icsNote) {
       if (fromCal.length) icsNote.textContent = "내 캘린더의 볼 영화 " + fromCal.length + "개(러닝타임 반영)가 .ics 파일에 들어갑니다.";
       else icsNote.textContent = "담긴 일정이 없으면 기본 예시(어벤져스: 둠스데이 · 149분)로 .ics 파일을 만들어요.";
     }
+    renderEmailBadge();
     var copyBtn = document.getElementById("cwCopy");
     if (copyBtn) copyBtn.removeAttribute("data-copied");
+  }
+  function maybeAutoOpenWidget() {
+    if (!wModal) return;
+    var flag = "";
+    try { flag = sessionStorage.getItem("ibk_open_widget") || ""; } catch (e) { flag = ""; }
+    var query = "";
+    try { query = new URLSearchParams(location.search).get("open") || ""; } catch (e) { query = ""; }
+    if (flag || query === "widget") {
+      try { sessionStorage.removeItem("ibk_open_widget"); } catch (e) {}
+      setTimeout(function () { openWidgetModal(); }, 60);
+    }
   }
   function openWidgetModal() {
     if (!wModal) return;
@@ -1018,8 +1037,13 @@
     renderWidgetModal();
     wModal.hidden = false;
     document.body.classList.add("cal-lock");
-    var c = document.getElementById("cwCopy");
-    if (c) setTimeout(function () { c.focus(); }, 30);
+    var sheet = wModal.querySelector(".cal-sheet");
+    if (sheet) sheet.scrollTop = 0;
+    var titleEl = document.getElementById("calWidgetTitle");
+    if (titleEl) {
+      titleEl.setAttribute("tabindex", "-1");
+      setTimeout(function () { titleEl.focus({ preventScroll: true }); }, 30);
+    }
   }
   function closeWidgetModal() {
     if (!wModal || wModal.hidden) return;
@@ -1295,4 +1319,5 @@
 
   renderAll();
   lastCountMin = Math.floor(Date.now() / 60000);
+  maybeAutoOpenWidget();
 })();

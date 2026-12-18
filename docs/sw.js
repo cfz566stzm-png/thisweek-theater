@@ -1,5 +1,5 @@
 /* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v5";
+const CACHE = "ibk-shell-v6";
 const CORE = [
   "./index.html",
   "./assets/style.css",

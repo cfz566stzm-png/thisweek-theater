@@ -1736,3 +1736,64 @@ body.cal-lock { overflow: hidden; }
 .crumbs a { color: var(--muted); }
 .crumbs a:hover { color: var(--ink); }
 .crumbs span[aria-current="page"] { color: var(--ink-2); font-weight: 600; }
+
+/* ------------------------------------------------------------------ */
+/* 이번주극장 — 첫 방문 질문 시트 (onboardingModal) · 이메일 자동 연동 안내 */
+/* ------------------------------------------------------------------ */
+body.ob-lock { overflow: hidden; }
+.ob-modal { position: fixed; inset: 0; z-index: 260; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.ob-bg { position: absolute; inset: 0; background: rgba(10, 14, 20, 0.52); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.ob-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 26px 24px 22px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  animation: ob-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ob-rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-sheet { animation: none; } }
+.ob-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 36px; height: 36px; border-radius: 999px;
+  border: 0; background: var(--paper-3); color: var(--ink-2);
+  font-size: 15px; font-weight: 700; cursor: pointer; line-height: 1;
+}
+.ob-close:hover { background: var(--line-strong); }
+.ob-kicker { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; color: var(--accent-2); margin-bottom: 8px; }
+.ob-title { font-size: 23px; font-weight: 800; line-height: 1.36; letter-spacing: -0.035em; margin: 0 26px 10px 0; color: var(--ink); word-break: keep-all; }
+.ob-sub { font-size: 14.5px; line-height: 1.6; color: var(--muted); margin: 0 0 18px; letter-spacing: -0.015em; word-break: keep-all; }
+.ob-form { display: flex; flex-direction: column; gap: 8px; }
+.ob-label { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.ob-input {
+  width: 100%; height: 52px; padding: 0 16px;
+  font-size: 16px; font-weight: 600; color: var(--ink);
+  background: var(--paper-2); border: 1.5px solid var(--line-strong); border-radius: 14px;
+  outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ob-input::placeholder { color: var(--faint); font-weight: 500; }
+.ob-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 168, 98, 0.16); }
+.ob-input[aria-invalid="true"] { border-color: var(--rose); }
+.ob-error { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--rose); line-height: 1.45; }
+.ob-primary { width: 100%; height: 52px; border-radius: 14px; font-size: 16px; font-weight: 800; margin-top: 6px; justify-content: center; }
+.ob-skip {
+  display: block; width: 100%; margin: 10px 0 0; padding: 12px 8px;
+  background: transparent; border: 0; color: var(--muted);
+  font-size: 14.5px; font-weight: 700; cursor: pointer; border-radius: 12px;
+}
+.ob-skip:hover { background: var(--paper-2); color: var(--ink-2); }
+.ob-privacy { margin: 6px 0 0; text-align: center; font-size: 11.5px; color: var(--faint); line-height: 1.5; }
+.cal-w-email-badge {
+  margin: 0 0 14px; padding: 12px 14px;
+  background: var(--accent-soft); border: 1px solid rgba(0, 168, 98, 0.28); border-radius: 14px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.55; color: var(--ink-2); letter-spacing: -0.01em; word-break: keep-all;
+}
+@media (max-width: 600px) {
+  .ob-modal { align-items: flex-end; padding: 0; }
+  .ob-sheet { max-width: none; width: 100%; border-radius: 24px 24px 0 0; padding: 24px 18px calc(20px + env(safe-area-inset-bottom)); animation: ob-rise 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ob-title { font-size: 21px; }
+}

@@ -20,7 +20,7 @@ TODAY = "2026-12-18"
 WEEK_SLUG = "2026-w51"
 WEEK_RANGE = "2026.12.14 – 12.20"
 LAST_MOD = "2026-12-18"
-ASSET_V = "20261218c"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
+ASSET_V = "20261218d"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
 REPO_URL = "https://github.com/cfz566stzm-png/thisweek-theater"
 
 REGIONS = [
@@ -59,7 +59,7 @@ with open(os.path.join(DATA, "card_motifs.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v5";
+const CACHE = "ibk-shell-v6";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -459,6 +459,30 @@ def search_overlay_html(root):
 
 
 # ---------------------------------------------------------------------------
+# First-visit onboarding modal (email → widget · dynamic island setup)
+# ---------------------------------------------------------------------------
+def onboarding_modal_html(root):
+    return f"""
+<div class="ob-modal" id="onboardingModal" hidden data-home="{root}index.html">
+  <div class="ob-bg" data-ob-close></div>
+  <div class="ob-sheet" role="dialog" aria-modal="true" aria-labelledby="obTitle" aria-describedby="obSub">
+    <button class="ob-close" type="button" data-ob-close aria-label="닫기">✕</button>
+    <span class="ob-kicker">이번주극장 · 아이폰 위젯</span>
+    <h2 class="ob-title" id="obTitle">예매한 영화 남은 시간, 메일로 자동 연동할까요?</h2>
+    <p class="ob-sub" id="obSub">CGV · 롯데시네마 · 메가박스 예매 완료 메일이 오는 이메일을 적으면 위젯 · 다이나믹 아일랜드 자동 연동 설정으로 바로 이어져요.</p>
+    <form class="ob-form" id="obForm" novalidate>
+      <label class="ob-label" for="obEmail">예매 확인 메일을 받는 이메일</label>
+      <input class="ob-input" id="obEmail" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="example@gmail.com" aria-describedby="obError"/>
+      <p class="ob-error" id="obError" role="alert" hidden></p>
+      <button class="btn btn-primary ob-primary" type="submit" id="obStart">메일로 자동 연동 시작</button>
+    </form>
+    <button class="ob-skip" type="button" id="obSkip">그냥 둘러볼게요</button>
+    <p class="ob-privacy">이메일은 이 브라우저에만 저장돼요. 서버로 보내지 않아요.</p>
+  </div>
+</div>"""
+
+
+# ---------------------------------------------------------------------------
 # Shared layout
 # ---------------------------------------------------------------------------
 NAV = [
@@ -605,13 +629,15 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 </main>
 {footer_html(root)}
 {cal_html}
+{onboarding_modal_html(root)}
 {trailer_modal_html()}
 {search_overlay_html(root)}
 {install_bar_html()}
 <script src="{root}assets/app.js?v={ASSET_V}" defer></script>
 <script src="{root}assets/site.js?v={ASSET_V}" defer></script>
 <script src="{root}assets/search.js?v={ASSET_V}" defer></script>
-<script src="{root}assets/motion.js?v={ASSET_V}" defer></script>{cal_script}
+<script src="{root}assets/motion.js?v={ASSET_V}" defer></script>
+<script src="{root}assets/onboarding.js?v={ASSET_V}" defer></script>{cal_script}
 </body>
 </html>"""
 
@@ -752,449 +778,9 @@ def special_card(s, root):
 # ---------------------------------------------------------------------------
 CAL_FORMATS = ["2D", "IMAX", "4DX", "ScreenX", "Dolby Cinema", "리클라이너", "3D", "기타"]
 
-# Scriptable 위젯 원본 코드 — __SCHEDULES__ 자리에 내 캘린더 일정 JSON이 들어간다
-WIDGET_JS_TEMPLATE = r"""// ===========================================================================
-// 이번주극장 — 남은 영화 시간 위젯 (iPhone Scriptable)
-// ---------------------------------------------------------------------------
-// 1. App Store에서 무료 앱 "Scriptable" 설치
-// 2. Scriptable에서 + 를 눌러 새 스크립트를 만들고, 아래 코드를 모두 붙여넣기
-// 3. 홈 화면·잠금화면을 길게 눌러 위젯 추가 → Scriptable 선택 → 이 스크립트 지정
-//    · 홈 화면: 소형(Small) · 중형(Medium)
-//    · 잠금화면: 사각(Rectangular) · 한 줄(Inline) · 원형(Circular)
-//
-// SCHEDULES에는 «이번주극장» 내 캘린더에서 내보낸 영화 일정이 들어 있어요.
-// 아이폰 기본 캘린더에 추가한 "[영화] …" 일정을 자동으로 읽게 하려면 아래
-// USE_APPLE_CALENDAR를 true로 바꾸세요. (Scriptable의 CalendarEvent.between 사용)
-// ===========================================================================
-
-const USE_APPLE_CALENDAR = false; // true: 아이폰 캘린더의 [영화] 일정 자동 읽기
-const CALENDAR_DAYS = 21;         // 캘린더에서 며칠 앞까지 찾을지
-const GREEN = "#00A862";
-const SITE_URL = "https://cfz566stzm-png.github.io/thisweek-theater/calendar/";
-
-// «이번주극장» 내 캘린더 일정 (start는 한국 시간 ISO)
-const SCHEDULES = __SCHEDULES__;
-
-// ---------------------------------------------------------------------------
-// 1. 일정 불러오기
-// ---------------------------------------------------------------------------
-function fromSchedules() {
-  const out = [];
-  for (const s of SCHEDULES) {
-    const startMs = new Date(s.start).getTime();
-    if (isNaN(startMs)) continue;
-    out.push({
-      title: s.title || "영화",
-      startMs: startMs,
-      runtimeMin: s.runtimeMin > 0 ? s.runtimeMin : 120,
-      theater: s.theater || "",
-      format: s.format || "",
-    });
-  }
-  return out;
-}
-
-async function fromAppleCalendar() {
-  if (typeof CalendarEvent === "undefined") return [];
-  const now = Date.now();
-  const from = new Date(now - 6 * 3600 * 1000);
-  const to = new Date(now + CALENDAR_DAYS * 24 * 3600 * 1000);
-  let events = [];
-  try {
-    events = await CalendarEvent.between(from, to);
-  } catch (e) {
-    return [];
-  }
-  const out = [];
-  for (const ev of events) {
-    if (!ev || ev.isAllDay) continue;
-    const title = String(ev.title || "");
-    const notes = String(ev.notes || "");
-    const calTitle = ev.calendar && ev.calendar.title ? String(ev.calendar.title) : "";
-    const isMovie = title.indexOf("[영화]") >= 0 || notes.indexOf("이번주극장") >= 0 || calTitle.indexOf("이번주극장") >= 0;
-    if (!isMovie) continue;
-    const st = ev.startDate instanceof Date ? ev.startDate : new Date(ev.startDate);
-    const en = ev.endDate instanceof Date ? ev.endDate : new Date(ev.endDate);
-    if (isNaN(st.getTime())) continue;
-    let runtimeMin = Math.round((en.getTime() - st.getTime()) / 60000);
-    if (!(runtimeMin > 0)) runtimeMin = 149;
-    const cleanTitle = title.replace("[영화]", "").trim() || "영화";
-    const locParts = String(ev.location || "").split("·").map(function (x) { return x.trim(); }).filter(Boolean);
-    const theater = locParts.length ? locParts[locParts.length - 1] : "";
-    const fmtMatch = notes.match(/포맷:\s*([^\n]+)/);
-    const format = fmtMatch ? fmtMatch[1].trim() : "";
-    out.push({ title: cleanTitle, startMs: st.getTime(), runtimeMin: runtimeMin, theater: theater, format: format });
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------
-// 2. 가장 가까운 영화 고르기 (상영 중 우선 → 다음 상영)
-// ---------------------------------------------------------------------------
-function pickTarget(list, nowMs) {
-  let playing = null;
-  let next = null;
-  for (const s of list) {
-    const endMs = s.startMs + s.runtimeMin * 60000;
-    if (nowMs >= s.startMs && nowMs < endMs) {
-      if (!playing || endMs < playing.startMs + playing.runtimeMin * 60000) playing = s;
-    } else if (s.startMs > nowMs) {
-      if (!next || s.startMs < next.startMs) next = s;
-    }
-  }
-  const t = playing || next;
-  if (!t) return null;
-  const startMs = t.startMs;
-  const endMs = startMs + t.runtimeMin * 60000;
-  let state = "before";
-  if (nowMs >= endMs) state = "done";
-  else if (nowMs >= startMs) state = "playing";
-  const pct = state === "playing" ? Math.max(0, Math.min(100, Math.round(((nowMs - startMs) / (endMs - startMs)) * 100))) : 0;
-  return {
-    title: t.title,
-    startMs: startMs,
-    endMs: endMs,
-    runtimeMin: t.runtimeMin,
-    theater: t.theater,
-    format: t.format,
-    state: state,
-    pct: pct,
-  };
-}
-
-function fmtDur(ms) {
-  const mins = Math.max(1, Math.ceil(ms / 60000));
-  if (mins >= 1440) {
-    const d = Math.floor(mins / 1440);
-    const h = Math.floor((mins % 1440) / 60);
-    return d + "일 " + h + "시간";
-  }
-  if (mins >= 60) {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return h + "시간 " + m + "분";
-  }
-  return mins + "분";
-}
-
-function shortDur(ms) {
-  const mins = Math.max(1, Math.ceil(ms / 60000));
-  if (mins >= 1440) return Math.floor(mins / 1440) + "일";
-  if (mins >= 60) return Math.floor(mins / 60) + "시간";
-  return mins + "분";
-}
-
-function progressBar(pct) {
-  const slots = 6;
-  const filled = Math.max(0, Math.min(slots, Math.round((pct / 100) * slots)));
-  let bar = "";
-  for (let i = 0; i < slots; i++) bar += i < filled ? "█" : "░";
-  return bar + " " + pct + "%";
-}
-
-function stateKicker(t) {
-  if (t.state === "playing") return "상영 중 · 종료까지";
-  if (t.state === "done") return "상영 종료";
-  return "시작까지";
-}
-
-function stateValue(t, nowMs) {
-  if (t.state === "playing") return fmtDur(t.endMs - nowMs) + " 남음";
-  if (t.state === "done") return "상영이 끝났어요";
-  return fmtDur(t.startMs - nowMs) + " 남음";
-}
-
-function stateLine(t, nowMs) {
-  if (t.state === "playing") return "상영 중 · 종료까지 " + fmtDur(t.endMs - nowMs) + " 남음";
-  if (t.state === "done") return "상영 종료";
-  return "시작까지 " + fmtDur(t.startMs - nowMs) + " 남음";
-}
-
-function startLabel(t) {
-  const d = new Date(t.startMs);
-  const wd = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
-  const hh = d.getHours();
-  const mm = d.getMinutes();
-  return (d.getMonth() + 1) + "." + d.getDate() + " (" + wd + ") " + (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
-}
-
-function placeLine(t) {
-  const parts = [];
-  if (t.theater) parts.push(t.theater);
-  if (t.format) parts.push(t.format);
-  return parts.join(" · ");
-}
-
-function refreshDate(t, nowMs) {
-  const nextChange = t.state === "playing" ? t.endMs : t.startMs;
-  const at = Math.min(nextChange, nowMs + 60 * 1000);
-  return new Date(at + 1000);
-}
-
-// ---------------------------------------------------------------------------
-// 3. 위젯 그리기 — 소형 · 중형 · 잠금화면
-// ---------------------------------------------------------------------------
-function buildEmpty(family) {
-  const w = new ListWidget();
-  if (family === "accessoryInline") {
-    w.addText("이번주극장 · 예정된 영화 없음");
-    return w;
-  }
-  if (family === "accessoryRectangular" || family === "accessoryCircular") {
-    w.addAccessoryWidgetBackground = true;
-    const t = w.addText("예정된 영화가 없어요");
-    t.font = Font.semiboldSystemFont(family === "accessoryCircular" ? 11 : 13);
-    t.minimumScaleFactor = 0.6;
-    return w;
-  }
-  w.backgroundColor = new Color(GREEN);
-  w.setPadding(14, 14, 14, 14);
-  const k = w.addText("이번주극장");
-  k.font = Font.semiboldSystemFont(10);
-  k.textColor = new Color("#FFFFFF", 0.8);
-  w.addSpacer(6);
-  const m = w.addText("예정된 영화가 없어요");
-  m.font = Font.boldSystemFont(family === "medium" ? 17 : 15);
-  m.textColor = new Color("#FFFFFF");
-  m.minimumScaleFactor = 0.7;
-  w.addSpacer(4);
-  const h = w.addText("«이번주극장» 내 캘린더에 영화를 담아 보세요");
-  h.font = Font.regularSystemFont(10);
-  h.textColor = new Color("#FFFFFF", 0.8);
-  w.addSpacer();
-  return w;
-}
-
-function buildSmall(t, nowMs) {
-  const w = new ListWidget();
-  w.backgroundColor = new Color(GREEN);
-  w.setPadding(14, 14, 14, 14);
-  w.url = SITE_URL;
-
-  const kick = w.addText(t.state === "playing" ? "상영 중" : "이번주극장");
-  kick.font = Font.semiboldSystemFont(10);
-  kick.textColor = new Color("#FFFFFF", 0.82);
-  kick.lineLimit = 1;
-
-  w.addSpacer(4);
-  const title = w.addText(t.title);
-  title.font = Font.boldSystemFont(16);
-  title.textColor = new Color("#FFFFFF");
-  title.lineLimit = 2;
-  title.minimumScaleFactor = 0.65;
-
-  w.addSpacer(2);
-  const place = w.addText(placeLine(t) || startLabel(t));
-  place.font = Font.mediumSystemFont(10);
-  place.textColor = new Color("#FFFFFF", 0.82);
-  place.lineLimit = 1;
-  place.minimumScaleFactor = 0.65;
-
-  w.addSpacer();
-
-  const k = w.addText(stateKicker(t));
-  k.font = Font.semiboldSystemFont(10);
-  k.textColor = new Color("#FFFFFF", 0.82);
-  k.lineLimit = 1;
-
-  const v = w.addText(stateValue(t, nowMs));
-  v.font = Font.boldSystemFont(20);
-  v.textColor = new Color("#FFFFFF");
-  v.lineLimit = 1;
-  v.minimumScaleFactor = 0.5;
-
-  if (t.state === "playing") {
-    w.addSpacer(2);
-    const bar = w.addText(progressBar(t.pct));
-    bar.font = Font.regularMonospacedSystemFont(9);
-    bar.textColor = new Color("#FFFFFF", 0.92);
-    bar.lineLimit = 1;
-    bar.minimumScaleFactor = 0.65;
-  } else {
-    w.addSpacer(2);
-    const when = w.addText(startLabel(t) + " 시작");
-    when.font = Font.mediumSystemFont(9);
-    when.textColor = new Color("#FFFFFF", 0.78);
-    when.lineLimit = 1;
-    when.minimumScaleFactor = 0.65;
-  }
-  w.refreshAfterDate = refreshDate(t, nowMs);
-  return w;
-}
-
-function buildMedium(t, nowMs) {
-  const w = new ListWidget();
-  w.backgroundColor = new Color(GREEN);
-  w.setPadding(16, 16, 16, 16);
-  w.url = SITE_URL;
-
-  const row = w.addStack();
-  row.layoutHorizontally();
-
-  const left = row.addStack();
-  left.layoutVertically();
-  const mixed = left.addText("이번주극장");
-  mixed.font = Font.semiboldSystemFont(10);
-  mixed.textColor = new Color("#FFFFFF", 0.82);
-  left.addSpacer(4);
-  const title = left.addText(t.title);
-  title.font = Font.boldSystemFont(17);
-  title.textColor = new Color("#FFFFFF");
-  title.lineLimit = 2;
-  title.minimumScaleFactor = 0.6;
-  left.addSpacer(4);
-  const place = left.addText(placeLine(t));
-  place.font = Font.mediumSystemFont(11);
-  place.textColor = new Color("#FFFFFF", 0.85);
-  place.lineLimit = 1;
-  place.minimumScaleFactor = 0.65;
-  const when = left.addText(startLabel(t) + " 시작");
-  when.font = Font.mediumSystemFont(11);
-  when.textColor = new Color("#FFFFFF", 0.85);
-  when.lineLimit = 1;
-
-  row.addSpacer();
-
-  const right = row.addStack();
-  right.layoutVertically();
-  const rk = right.addText(stateKicker(t));
-  rk.font = Font.semiboldSystemFont(10);
-  rk.textColor = new Color("#FFFFFF", 0.82);
-  rk.lineLimit = 1;
-  rk.rightAlignText();
-  right.addSpacer(2);
-  const rv = right.addText(stateValue(t, nowMs));
-  rv.font = Font.boldSystemFont(24);
-  rv.textColor = new Color("#FFFFFF");
-  rv.lineLimit = 1;
-  rv.minimumScaleFactor = 0.5;
-  rv.rightAlignText();
-  if (t.state === "playing") {
-    right.addSpacer(3);
-    const bar = right.addText(progressBar(t.pct));
-    bar.font = Font.regularMonospacedSystemFont(11);
-    bar.textColor = new Color("#FFFFFF", 0.92);
-    bar.lineLimit = 1;
-    bar.minimumScaleFactor = 0.65;
-    bar.rightAlignText();
-  }
-  w.refreshAfterDate = refreshDate(t, nowMs);
-  return w;
-}
-
-function buildAccessoryRectangular(t, nowMs) {
-  const w = new ListWidget();
-  w.addAccessoryWidgetBackground = true;
-  w.url = SITE_URL;
-
-  const k = w.addText("이번주극장 · " + (t.state === "playing" ? "상영 중" : "시작까지"));
-  k.font = Font.semiboldSystemFont(11);
-  k.lineLimit = 1;
-  k.minimumScaleFactor = 0.7;
-
-  const title = w.addText(t.title);
-  title.font = Font.boldSystemFont(15);
-  title.lineLimit = 1;
-  title.minimumScaleFactor = 0.6;
-
-  const line = w.addText(t.state === "playing"
-    ? "종료까지 " + fmtDur(t.endMs - nowMs) + " 남음"
-    : "시작까지 " + fmtDur(t.startMs - nowMs) + " 남음");
-  line.font = Font.semiboldSystemFont(13);
-  line.lineLimit = 1;
-  line.minimumScaleFactor = 0.65;
-
-  if (t.state === "playing") {
-    const bar = w.addText(progressBar(t.pct));
-    bar.font = Font.regularMonospacedSystemFont(10);
-    bar.lineLimit = 1;
-    bar.minimumScaleFactor = 0.65;
-  } else {
-    const place = w.addText(placeLine(t) || startLabel(t));
-    place.font = Font.mediumSystemFont(10);
-    place.lineLimit = 1;
-    place.minimumScaleFactor = 0.65;
-  }
-  w.refreshAfterDate = refreshDate(t, nowMs);
-  return w;
-}
-
-function buildAccessoryInline(t, nowMs) {
-  const w = new ListWidget();
-  w.url = SITE_URL;
-  const text = w.addText(t.state === "playing"
-    ? "🎬 " + t.title + " · 종료까지 " + fmtDur(t.endMs - nowMs)
-    : "🎬 " + t.title + " · 시작까지 " + fmtDur(t.startMs - nowMs));
-  text.lineLimit = 1;
-  w.refreshAfterDate = refreshDate(t, nowMs);
-  return w;
-}
-
-function buildAccessoryCircular(t, nowMs) {
-  const w = new ListWidget();
-  w.addAccessoryWidgetBackground = true;
-  w.url = SITE_URL;
-  const a = w.addText("🎬");
-  a.font = Font.regularSystemFont(13);
-  a.centerAlignText();
-  const b = w.addText(t.state === "playing"
-    ? Math.max(1, Math.ceil((t.endMs - nowMs) / 60000)) + "분"
-    : shortDur(t.startMs - nowMs));
-  b.font = Font.boldSystemFont(16);
-  b.centerAlignText();
-  b.lineLimit = 1;
-  b.minimumScaleFactor = 0.5;
-  w.refreshAfterDate = refreshDate(t, nowMs);
-  return w;
-}
-
-function buildWidget(family, t, nowMs) {
-  if (!t) return buildEmpty(family);
-  if (family === "small") return buildSmall(t, nowMs);
-  if (family === "medium") return buildMedium(t, nowMs);
-  if (family === "accessoryRectangular") return buildAccessoryRectangular(t, nowMs);
-  if (family === "accessoryInline") return buildAccessoryInline(t, nowMs);
-  if (family === "accessoryCircular") return buildAccessoryCircular(t, nowMs);
-  return buildMedium(t, nowMs);
-}
-
-// ---------------------------------------------------------------------------
-// 4. 실행
-// ---------------------------------------------------------------------------
-async function main() {
-  const nowMs = Date.now();
-  let list = [];
-  if (USE_APPLE_CALENDAR) {
-    list = await fromAppleCalendar();
-  }
-  if (!list.length) list = fromSchedules();
-  const target = pickTarget(list, nowMs);
-
-  if (config.runsInWidget) {
-    const family = config.widgetFamily || "medium";
-    Script.setWidget(buildWidget(family, target, nowMs));
-  } else {
-    const alert = new Alert();
-    alert.title = "이번주극장 위젯";
-    alert.message = target ? target.title + " · " + stateLine(target, nowMs) : "예정된 영화가 없어요";
-    alert.addAction("소형 (Small)");
-    alert.addAction("중형 (Medium)");
-    alert.addAction("잠금화면 사각 (Rectangular)");
-    alert.addAction("잠금화면 한 줄 (Inline)");
-    alert.addAction("잠금화면 원형 (Circular)");
-    alert.addCancelAction("닫기");
-    const idx = await alert.presentSheet();
-    if (idx === 0) await buildWidget("small", target, nowMs).presentSmall();
-    else if (idx === 1) await buildWidget("medium", target, nowMs).presentMedium();
-    else if (idx === 2) await buildWidget("accessoryRectangular", target, nowMs).presentAccessoryRectangular();
-    else if (idx === 3) await buildWidget("accessoryInline", target, nowMs).presentAccessoryInline();
-    else if (idx === 4) await buildWidget("accessoryCircular", target, nowMs).presentAccessoryCircular();
-  }
-  Script.complete();
-}
-
-main();
-"""
+# Scriptable 위젯 원본 코드 — 누구나 쓰는 공용 자동 파싱 위젯 (assets/widget-scriptable.js)
+with open(os.path.join(ASSETS, "widget-scriptable.js"), encoding="utf-8") as _wf:
+    WIDGET_JS_TEMPLATE = _wf.read().replace("</script", "<\\/script")
 
 
 def runtime_minutes(m_or_code):
@@ -1337,11 +923,25 @@ def calendar_widget_modal_html(root):
       <h2 id="calWidgetTitle">위젯 · 다이나믹 아일랜드</h2>
       <button class="cal-icon-btn" type="button" data-cal-wclose aria-label="닫기">✕</button>
     </div>
-    <p class="cal-w-intro tiny muted">아이폰 홈 화면·잠금화면·다이나믹 아일랜드에서 «이번주극장» 영화의 남은 시간을 보는 두 가지 방법이에요. 웹사이트는 그대로 두고 무료 앱만 더하면 돼요.</p>
+    <p class="cal-w-intro tiny muted">아이폰 홈 화면·잠금화면·다이나믹 아일랜드에서 «이번주극장» 영화의 남은 시간을 보는 방법이에요. 웹사이트는 그대로 두고 무료 앱만 더하면 돼요. 파싱은 서버 전송·로그인 없이 아이폰 안에서만 처리돼요.</p>
+    <p class="cal-w-email-badge" id="cwEmailBadge" hidden></p>
+
+    <section class="cal-w-method" aria-labelledby="calWMethodApp">
+      <span class="cal-w-kicker">방법 1 · 추천</span>
+      <h3 id="calWMethodApp">이번주극장 Live iOS 앱 + 단축어 자동화</h3>
+      <p class="cal-w-sub">다이나믹 아일랜드 · 홈 화면 · 잠금화면 위젯</p>
+      <p class="cal-w-desc">누구나 무료로 쓰는 범용 iOS 앱이에요. 아이폰 «단축어» 자동화에서 메시지 수신 → 이번주극장 Live의 «예매 문자로 영화 Live Activity 시작»(StartBookingFromTextIntent)을 즉시 실행으로 연결하면, CGV · 롯데시네마 · 메가박스 예매 문자가 올 때마다 앱 화면 없이 자동으로 등록되고 다이나믹 아일랜드가 바로 떠요.</p>
+      <ol class="cal-w-steps">
+        <li><b>앱 설치</b><span>GitHub 저장소의 <code>work/movie-live-island-ios</code> 를 GitHub Actions로 빌드한 미서명 .ipa 를 Sideloadly · AltStore로 본인 Apple ID 서명 후 설치하세요. (README에 1분 빌드·설치 순서)</span></li>
+        <li><b>단축어 자동화</b><span>단축어 앱 → 자동화 → + → «메시지 수신» (보낸 사람에 CGV · 롯데시네마 · 메가박스) → «즉시 실행» → 작업 추가 → «이번주극장 Live» 앱의 StartBookingFromTextIntent → 예매 내역 텍스트에 «메시지 내용» 변수 연결.</span></li>
+        <li><b>iOS 16.2~16.x 대체</b><span>인텐트 대신 «URL 열기» 작업에 <code>thisweeklive://auto?text=[URL 인코딩한 메시지 내용]</code> 을 넣어도 똑같이 자동으로 떠요.</span></li>
+        <li><b>위젯 추가</b><span>홈 화면·잠금화면을 길게 눌러 위젯 추가 → «이번주극장 Live» → 소형 · 중형 · 잠금화면 사각 · 한 줄 · 원형 선택.</span></li>
+      </ol>
+    </section>
 
     <section class="cal-w-method" aria-labelledby="calWMethodA">
-      <span class="cal-w-kicker">방법 A</span>
-      <h3 id="calWMethodA">다이나믹 아일랜드</h3>
+      <span class="cal-w-kicker">방법 2</span>
+      <h3 id="calWMethodA">다이나믹 아일랜드 (캘린더 .ics)</h3>
       <p class="cal-w-sub">캘린더 .ics + DuePal · NextCal</p>
       <p class="cal-w-desc">상영 시작과 종료(러닝타임 반영)가 들어간 캘린더 파일을 아이폰 기본 캘린더에 넣으면, DuePal이나 NextCal이 그 일정을 읽어 다이나믹 아일랜드에 실시간 카운트다운을 띄워 줘요. (iOS 제한으로 최대 8시간까지 표시돼요.)</p>
       <ol class="cal-w-steps">
@@ -1354,14 +954,15 @@ def calendar_widget_modal_html(root):
     </section>
 
     <section class="cal-w-method" aria-labelledby="calWMethodB">
-      <span class="cal-w-kicker">방법 B</span>
+      <span class="cal-w-kicker">방법 3</span>
       <h3 id="calWMethodB">초록색 홈 화면 · 잠금화면 위젯</h3>
       <p class="cal-w-sub">무료 앱 Scriptable · «이번주극장» 디자인 그대로</p>
-      <p class="cal-w-desc">아래 코드를 복사해 Scriptable에 붙여넣으면 «이번주극장» 초록 카드 위젯이 만들어져요. 상영 전에는 ‘시작까지 N시간 N분 남음’, 상영 중에는 ‘종료까지 N분 남음’과 진행률 바를 보여줘요.</p>
+      <p class="cal-w-desc">아래 공용 코드를 복사해 Scriptable에 붙여넣으면 «이번주극장» 초록 카드 위젯이 만들어져요. 개인 일정이 코드에 박혀 있지 않아 누구나 그대로 쓸 수 있고, 예매가 없을 때는 «예매 내역 대기 중 — 예매 문자가 오면 자동으로 떠요» 로 표시돼요. 클립보드 등록 · 직접 입력 · 테스트용 샘플 1건 체험 · 단축어 자동 등록 · FEED_URL 자동 동기화를 모두 지원해요.</p>
       <ol class="cal-w-steps">
         <li><b>Scriptable 설치</b><span>App Store에서 무료 앱 Scriptable을 설치하세요.</span></li>
         <li><b>코드 붙여넣기</b><span>Scriptable에서 + 를 눌러 새 스크립트를 만들고, 아래 코드를 모두 붙여넣고 저장하세요.</span></li>
-        <li><b>위젯 추가</b><span>홈 화면·잠금화면을 길게 눌러 위젯 추가 → Scriptable → 소형·중형·잠금화면 사각·잠금화면 한 줄 중 골라 이 스크립트를 지정하세요.</span></li>
+        <li><b>위젯 추가</b><span>홈 화면·잠금화면을 길게 눌러 위젯 추가 → Scriptable → 소형 · 중형 · 잠금화면 사각 · 한 줄 · 원형 중 골라 이 스크립트를 지정하세요.</span></li>
+        <li><b>자동 등록 (선택)</b><span>단축어 자동화에서 «메시지 수신 → 즉시 실행 → Scriptable 스크립트 실행 (입력: 메시지 내용)» 으로 연결하면 알림 없이 조용히 등록돼요.</span></li>
       </ol>
       <p class="cal-w-source" id="cwSourceNote"></p>
       <div class="cal-w-codewrap">
@@ -1371,11 +972,12 @@ def calendar_widget_modal_html(root):
         <button class="btn btn-primary" type="button" id="cwCopy">코드 복사</button>
         <button class="btn btn-ghost" type="button" id="cwDownload">.js 파일 다운로드</button>
       </div>
-      <p class="tiny muted" style="margin:10px 0 0;">코드 안 SCHEDULES에 지금 내 캘린더에 담긴 영화 일정이 자동으로 들어가요. 일정이 바뀌면 이 창을 다시 열어 코드를 새로 복사하세요.</p>
+      <p class="tiny muted" style="margin:10px 0 0;">공용 코드라서 일정이 바뀌어도 코드를 다시 복사할 필요 없어요. 예매 문자를 등록하면 위젯이 저장된 예매를 자동으로 골라 보여 줘요.</p>
     </section>
     <script type="text/plain" id="calWidgetTpl">{WIDGET_JS_TEMPLATE}</script>
   </div>
-</div>"""
+</div>
+"""
 
 
 def calendar_page_widget(root):
@@ -3013,7 +2615,7 @@ def main():
 
     # assets
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    for fn in ["style.css", "app.js", "calendar.js", "site.js", "search.js", "motion.js", "logo.svg"]:
+    for fn in ["style.css", "app.js", "calendar.js", "site.js", "search.js", "motion.js", "onboarding.js", "widget-scriptable.js", "logo.svg"]:
         shutil.copyfile(os.path.join(ASSETS, fn), os.path.join(OUT, "assets", fn))
     os.makedirs(os.path.join(OUT, "assets", "icons"), exist_ok=True)
     for fn in os.listdir(os.path.join(ASSETS, "icons")):
