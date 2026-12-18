@@ -536,7 +536,7 @@ def calendar_modal_html(root):
         <a class="btn btn-ghost" href="{calendar_url(root)}">내 캘린더에서 보기</a>
         <button class="btn btn-ghost" type="button" data-cal-close>닫기</button>
       </div>
-      <p class="tiny muted" style="margin:4px 0 0;">.ics 파일을 열면 아이폰 기본 캘린더·맥 캘린더·아웃록에 그대로 등록됩니다.</p>
+      <p class="tiny muted" style="margin:4px 0 0;">.ics 파일을 열면 아이폰 기본 캘린더·맥 캘린더·아웃룩에 그대로 등록됩니다.</p>
     </div>
   </div>
 </div>
@@ -948,7 +948,7 @@ def build_calendar_page():
 
 <section class="section wrap">
   <div class="section-head"><div><h2 class="display">이렇게 쓰면 됩니다</h2>
-    <p>영화를 고르는 곳 어디에서든 ‘캘린더에 담기’를 누르면 이 달력에 바로 꿒힙니다.</p></div></div>
+    <p>영화를 고르는 곳 어디에서든 ‘캘린더에 담기’를 누르면 이 달력에 바로 표시됩니다.</p></div></div>
   <div class="grid grid-3">
     <div class="card" style="padding:20px;"><h3>1. 영화 고르기</h3><p class="small muted" style="margin:8px 0 0;">홈·영화 목록·영화 상세 페이지의 ‘캘린더에 담기’를 누르세요. 영화는 자동으로 골라집니다.</p></div>
     <div class="card" style="padding:20px;"><h3>2. 날짜·시간·극장 정하기</h3><p class="small muted" style="margin:8px 0 0;">지역을 고르면 그 지역 극장 목록이 이어집니다. 극장 이름은 직접 적어도 됩니다.</p></div>
