@@ -12,11 +12,11 @@
     );
   }
 
-  function iframe(id, title) {
+  function iframe(id, title, eager) {
     var f = document.createElement("iframe");
     f.src = embed(id);
     f.title = title || "공식 예고편";
-    f.loading = "lazy";
+    f.loading = eager ? "eager" : "lazy";
     f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
     f.allowFullscreen = true;
     f.referrerPolicy = "strict-origin-when-cross-origin";
@@ -34,12 +34,16 @@
     if (!poster || !frame || !id) return;
     var title = player.getAttribute("data-trailer-movie") || "예고편";
     poster.addEventListener("click", function () {
-      var f = iframe(id, title + " 공식 예고편");
+      /* 한 번 누르면 바로 재생 — iframe을 즉시(eager) 붙이고, 로딩 중에는 검은 상자 대신 안내를 보여 준다 */
+      player.classList.add("is-loading");
       frame.innerHTML = "";
-      frame.appendChild(f);
       frame.hidden = false;
       poster.hidden = true;
+      var f = iframe(id, title + " 공식 예고편", true);
+      f.addEventListener("load", function () { player.classList.remove("is-loading"); });
+      frame.appendChild(f);
       player.classList.add("is-playing");
+      window.setTimeout(function () { player.classList.remove("is-loading"); }, 4000);
     });
   }
 
@@ -107,6 +111,29 @@
     if (ev.key === "Escape") closeModal();
   });
 
+  /* ---------- 2-1. 상세: 이전 화면 버튼 ---------- */
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest && ev.target.closest("[data-back]");
+    if (!btn) return;
+    ev.preventDefault();
+    if (window.history && window.history.length > 1) window.history.back();
+    else {
+      var brand = document.querySelector(".brand");
+      window.location.href = brand ? brand.getAttribute("href") : "./";
+    }
+  });
+
+  /* ---------- 2-2. 줄거리 더보기·접기 ---------- */
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest && ev.target.closest("[data-syn-more]");
+    if (!btn) return;
+    var body = document.getElementById(btn.getAttribute("aria-controls") || "synBody");
+    if (!body) return;
+    var open = body.classList.toggle("is-clamped") === false;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.textContent = open ? "줄거리 접기" : "줄거리 더보기";
+  });
+
   /* ---------- 3. 모바일: 공식 모바일 예매 주소로 연결 ---------- */
   var isMobile =
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
@@ -142,6 +169,11 @@
       localStorage.setItem(DISMISS, String(Date.now()));
     } catch (e) {}
     if (bar) bar.hidden = true;
+    document.body.classList.remove("has-install-bar");
+  }
+  function hideBar() {
+    if (bar) bar.hidden = true;
+    document.body.classList.remove("has-install-bar");
   }
   function standalone() {
     return (
@@ -155,7 +187,12 @@
     if (barGo) barGo.hidden = !withButton;
     // 첫 화면(예고편 플레이어 등)을 가리지 않도록 잠깐 뒤에 올라온다
     setTimeout(function () {
-      if (!dismissed()) bar.hidden = false;
+      if (dismissed()) return;
+      bar.hidden = false;
+      document.body.classList.add("has-install-bar");
+      // 본문을 오래 가리지 않도록 7초 뒤 · 스크롤하면 스스로 내려간다(다시 뜨지 않게 30일 보관은 아님)
+      setTimeout(hideBar, 7000);
+      window.addEventListener("scroll", hideBar, { passive: true, once: true });
     }, 2600);
   }
 
@@ -234,9 +271,18 @@
         c.setAttribute("aria-pressed", on ? "true" : "false");
       });
     };
+    /* 상세를 보고 돌아와도 고른 포맷이 그대로 남도록 sessionStorage에 기억한다 */
+    var MOVIE_FMT_KEY = "ibk_movies_fmt_v1";
     movieChips.forEach(function (c) {
-      c.addEventListener("click", function () { applyMovieFormat(c.getAttribute("data-format") || "ALL"); });
+      c.addEventListener("click", function () {
+        var fmt = c.getAttribute("data-format") || "ALL";
+        applyMovieFormat(fmt);
+        try { sessionStorage.setItem(MOVIE_FMT_KEY, fmt); } catch (e) {}
+      });
     });
+    var savedFmt = "ALL";
+    try { savedFmt = sessionStorage.getItem(MOVIE_FMT_KEY) || "ALL"; } catch (e) {}
+    if (savedFmt !== "ALL") applyMovieFormat(savedFmt);
   }
 
   mountInline();

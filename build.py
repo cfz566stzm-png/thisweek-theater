@@ -20,7 +20,7 @@ TODAY = "2026-12-18"
 WEEK_SLUG = "2026-w51"
 WEEK_RANGE = "2026.12.14 – 12.20"
 LAST_MOD = "2026-12-18"
-ASSET_V = "20261218g"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
+ASSET_V = "20261218h"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
 REPO_URL = "https://github.com/cfz566stzm-png/thisweek-theater"
 
 REGIONS = [
@@ -44,7 +44,34 @@ with open(os.path.join(DATA, "movies.json"), encoding="utf-8") as f:
 # 장르 표기에서 UI에 노출되는 구분자 '/'를 '·'로 바꾼다 (예: 멜로/로맨스 → 멜로·로맨스)
 for _m in MOVIES.values():
     if _m.get("genre"):
-        _m["genre"] = _m["genre"].replace("/", "·")
+        # 장르 구분자는 ‘·’ 하나로 — ‘액션, 어드벤처, SF’의 쉼표 간격이 들쭉날쭉하던 문제
+        _m["genre"] = re.sub(r"\s*[,/]\s*", " · ", _m["genre"].strip())
+
+# 상영 포맷 표기 통일 — DOLBYCINEMA·Dolby·4D 같은 제각각 표기를 화면에서는 한 이름으로만 쓴다.
+FORMAT_LABEL = {
+    "DOLBYCINEMA": "Dolby Cinema", "DOLBY CINEMA": "Dolby Cinema", "DOLBY": "Dolby Cinema",
+    "DolbyCinema": "Dolby Cinema", "dolbycinema": "Dolby Cinema", "Dolby Cinema": "Dolby Cinema",
+    "4D": "4DX", "4dx": "4DX", "4DX": "4DX",
+    "SCREENX": "ScreenX", "Screenx": "ScreenX", "ScreenX": "ScreenX",
+    "IMAX": "IMAX", "imax": "IMAX", "2D": "2D", "3D": "3D", "필름": "필름",
+}
+FORMAT_ORDER = ["2D", "4DX", "IMAX", "Dolby Cinema", "ScreenX", "3D", "필름"]
+
+
+def norm_formats(values):
+    seen, out = set(), []
+    for v in values or []:
+        f = FORMAT_LABEL.get(str(v).strip(), str(v).strip())
+        if f and f not in seen:
+            seen.add(f)
+            out.append(f)
+    out.sort(key=lambda f: FORMAT_ORDER.index(f) if f in FORMAT_ORDER else 99)
+    return out
+
+
+for _m in MOVIES.values():
+    _m["formats"] = norm_formats(_m.get("formats"))
+
 with open(os.path.join(DATA, "theaters.json"), encoding="utf-8") as f:
     THEATERS = json.load(f)
 with open(os.path.join(DATA, "boxoffice.json"), encoding="utf-8") as f:
@@ -59,7 +86,7 @@ with open(os.path.join(DATA, "card_motifs.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v9";
+const CACHE = "ibk-shell-v10";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -160,12 +187,30 @@ DAILY_BY_TITLE = {}
 for r in BO["dailyTop40"]:
     DAILY_BY_TITLE[_norm_title(r["title"])] = r
 
-# Week featured picks (editorial, grounded in 12.17 KOBIS daily data)
-HOME_PICKS = [
-    ("20250808", "일별 1위 · 37만 5,506명", "12.16 개봉 · 149분 · IMAX·4D"),
-    ("20262701", "일별 2위 · 7만 3,536명", "12.16 개봉 · 150분 · IMAX 포함"),
-    ("20050082", "재개봉\u00a0클래식 · 337명", "미셸 공드리 · 107분 · 15세"),
-]
+def home_picks(n=3):
+    """홈 ‘지금 가장 많이 보는 세 편’ — 12.17 KOBIS 일별 박스오피스 실제 순위에서 그대로 만든다.
+    (손으로 적은 값이 데이터와 어긋나 ‘3위’가 틀리던 문제를 없앤다.)"""
+    out = []
+    for r in BO["dailyTop40"][:n]:
+        code = TITLE_TO_CODE.get(_norm_title(r["title"]))
+        m = MOVIES.get(code) if code else None
+        meta = []
+        if m and m.get("releaseDate"):
+            meta.append(m["releaseDate"][5:].replace("-", ".") + " 개봉")
+        if m and m.get("runtime"):
+            meta.append(runtime_display(m["runtime"]))
+        if m:
+            fmts = m.get("formats") or []
+            if fmts:
+                meta.append(" · ".join(fmts[:3]) + (" 외" if len(fmts) > 3 else ""))
+        out.append({
+            "code": code,
+            "title": r["title"],
+            "line1": f'일별 {r["rank"]}위 · {fmt_num(r["audience"])}명',
+            "line2": " · ".join(meta) if meta else "KOBIS 일별 박스오피스",
+            "rank": r["rank"],
+        })
+    return out
 
 # Ordered movie list: by daily rank, then upcoming/release date
 def movie_sort_key(m):
@@ -304,23 +349,69 @@ def runtime_display(rt):
 
 
 def tidy_ko(s):
-    """공공데이터 줄글 정리: 붙어 버린 문장·단어 경계에 공백을 넣는다."""
+    """공공데이터 줄글 정리: 붙어 버린 문장·단어 경계에 공백을 넣고, 쉼표 앞 공백을 없앤다."""
     if not s:
         return s
+    # 쉼표·마침표 앞에 붙은 공백 제거 (예: ‘안소니 루소 , 조 루소’ → ‘안소니 루소, 조 루소’)
+    s = re.sub(r"\s+([,，.])", r"\1", s)
     # 마침표·쉼표 뒤에 바로 붙은 글자
-    s = re.sub(r"(?<=[.!?])(?=[^\s\d.!?\u2026\u201d\u2019\u300d\u300f\u300b\u3009\u203a)\uff09\uff0e])", " ", s)
+    s = re.sub(r"(?<=[.!?])(?=[^\s\d.!?\u2026\u201d\u2019\u300d\u300f\u300b\u3009\u203a)\uff09\uff0e])(?=[^\s])", " ", s)
     s = re.sub(r"(?<=,)(?=[^\s\d])", " ", s)
-    # 닫는 따옴표 뒤에 바로 이어지는 숫자
-    s = re.sub(r"(?<=[\u201d\u2019\u300d\u300f])(?=\d)", " ", s)
-    # 줄바꿈이 사라지며 붙여진 접속 부사
-    glue = r"(마침내|그러나|그러자|그런데|그리고|어느 날)"
+    # 닫는 따옴표 뒤에 바로 이어지는 숫자·영문 (한글 조사는 붙여 쓴다: ‘빅터’에서)
+    s = re.sub(r"(?<=[\u201d\u2019\u300d\u300f])(?=[0-9A-Za-z])", " ", s)
+    # ‘VS’ 같은 영문 약어 앞뒤 공백
+    s = re.sub(r"(?<=[\u201d\u2019\u300d\u300f])(?=(?:VS|vs)\b)", " ", s)
+    s = re.sub(r"\b(VS|vs)(?=[가-힣])", r"\1 ", s)
+    # 줄바꿈이 사라지며 붙여진 접속 부사·문장 첫머리
+    glue = r"(마침내|그러나|그러자|그런데|그리고|어느 날|한편|결국|전 세계)"
     for _ in range(3):
         s2 = re.sub(r"(?<=[가-힣])" + glue, r" \1", s)
         if s2 == s:
             break
         s = s2
-    s = re.sub(r"\s{2,}", " ", s)
+    s = re.sub(r"[ \t]{2,}", " ", s)
     return s.strip()
+
+
+def pretty_sentences(s):
+    """줄거리를 문장 단위로 나눈다 — 한 덩어리로 붙어 있던 문장을 문단으로 끊어 읽기 쉽게."""
+    t = tidy_ko(s or "")
+    if not t:
+        return []
+    parts = re.split(r"(?<=[.!?\u2026])\s+", t)
+    out = []
+    for p in parts:
+        p = p.strip()
+        if not p:
+            continue
+        # 마침표 없이 끝난 마지막 토막은 앞 문장에 붙인다
+        out.append(p)
+    return out
+
+
+def syn_excerpt(s, n=118):
+    """카드용 줄거리 — 문장 경계에서 끊고, 한 문장이 길면 단어 경계에서 자른다."""
+    parts = pretty_sentences(s)
+    if not parts:
+        return ""
+    full = " ".join(parts)
+    text = ""
+    for p in parts:
+        if len(text) + len(p) + 1 > n and text:
+            break
+        text = (text + " " + p).strip()
+    if len(text) > n:
+        cut = text[:n]
+        cut = cut[: cut.rfind(" ")] if " " in cut else cut
+        text = cut.rstrip(" ,·") + "…"
+    elif len(text) < len(full):
+        text = text.rstrip() + "…"
+    return text
+
+
+def director_display(d):
+    d = re.sub(r"\s*,\s*", ", ", (d or "").strip())
+    return d or "정보 없음"
 
 
 def fill_tile(kicker, title, desc, href, label="열기", sd=1, st=1, hide_t=False):
@@ -443,8 +534,9 @@ def search_overlay_html(root):
     <div class="so-search" data-msearch data-ms-uid="overlaySearch">
       <div class="so-bar">
         <span class="so-ico" aria-hidden="true">{SEARCH_ICON}</span>
-        <input id="searchOverlayInput" class="so-input ms-input" type="search" inputmode="search" autocomplete="off" placeholder="영화 제목·감독·장르·초성 (예: 어벤져스, ㅇㅂㅈㅅ, 듄)" aria-label="영화 검색" aria-controls="searchOverlayList" aria-expanded="false" aria-autocomplete="list"/>
-        <button class="so-close" type="button" data-search-close aria-label="검색 닫기">✕</button>
+        <input id="searchOverlayInput" class="so-input ms-input" type="search" inputmode="search" autocomplete="off" placeholder="영화·감독·초성 검색 (예: ㅇㅂㅈㅅ)" aria-label="영화 검색" aria-controls="searchOverlayList" aria-expanded="false" aria-autocomplete="list"/>
+        <button class="so-clear" type="button" data-ms-clear aria-label="검색어 지우기" hidden>지우기</button>
+        <button class="so-close" type="button" data-search-close aria-label="검색 닫기" title="검색 닫기"><span class="sc-x" aria-hidden="true">✕</span><span class="sc-t">닫기</span></button>
       </div>
       <div class="so-meta">
         <h2 class="sr-only" id="soTitle">영화 검색</h2>
@@ -469,6 +561,10 @@ NAV = [
     ("cards", "관람 카드"),
     ("about", "소개"),
 ]
+
+# 좁은 화면용 짧은 탭 이름 — 가로 스크롤로 잘리지 않게 6개가 한 줄에 들어간다
+NAV_SHORT = {"week": "캘린더", "calendar": "내 캘린더", "movies": "영화",
+             "theaters": "극장", "cards": "관람 카드", "about": "소개"}
 
 # 섹션별 실제 페이지 (통합 뷰에서 ‘이 영역만 크게 보기’로 이어짐)
 SECTION_PAGE = {
@@ -497,8 +593,10 @@ def header_html(root, active, hub=False):
     links = []
     for key, label in NAV:
         cur = ' aria-current="page"' if key == active else ""
+        short = NAV_SHORT.get(key, label)
         links.append(
-            f'<a class="nav-link" href="{root}#{key}" data-nav="{key}"{cur}>{e(label)}</a>'
+            f'<a class="nav-link" href="{root}#{key}" data-nav="{key}" aria-label="{e(label)}"{cur}>'
+            f'<span class="nav-full">{e(label)}</span><span class="nav-short" aria-hidden="true">{e(short)}</span></a>'
         )
     ink = '<span class="nav-ink" aria-hidden="true" hidden></span>' if hub else ""
     return f"""
@@ -660,20 +758,30 @@ def install_bar_html():
 
 
 def movie_card(m, root, show_syn=False, with_cal=True):
-    aud = ""
-    if m.get("dailyRank"):
+    if m.get("tag") == "개봉 예정":
+        aud = f'<span>{e((m["releaseDate"] or "")[5:].replace("-", "."))} 개봉 예정</span>'
+    elif m.get("dailyRank"):
         aud = f'<span>12.17 {m["dailyRank"]}위 · {fmt_num(m["dailyAudience"])}명</span>'
-    elif m.get("tag") == "개봉 예정":
-        aud = f'<span>{e(m["releaseDate"][5:])} 개봉 예정</span>'
     else:
         aud = f'<span>{e(rating_display(m["rating"]))}</span>'
-    syn = f'<p class="syn">{e(tidy_ko(m["synopsis"])[:120])}…</p>' if (show_syn and m.get("synopsis")) else ""
+    syn = ""
+    if show_syn and m.get("synopsis"):
+        ex = syn_excerpt(m["synopsis"])
+        if ex:
+            syn = f'<p class="syn">{e(ex)}</p>'
     fmt_attr = f' data-formats="{e("|".join(m.get("formats") or []))}" data-code="{e(m["code"])}"'
-    card = f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr}>
+    fmts = m.get("formats") or []
+    fmt_line = ""
+    if fmts:
+        head = " · ".join(fmts[:2])
+        more = f'<span class="fmt-more">+{len(fmts) - 2}</span>' if len(fmts) > 2 else ""
+        fmt_line = f'<div class="card-fmts"><span class="card-fmt">{e(head)}</span>{more}</div>'
+    card = f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr} title="{e(m["title"])}">
   <div class="top">{tag_pill(m["tag"])}<span class="genre">{e(m["genre"] or "영화")}</span></div>
-  <h3>{e(m["title"])}</h3>
+  <h3>{e(m["title"])}<span class="title-year">{e(m["year"])}</span></h3>
   <div class="en">{e(m["titleEn"])}</div>
-  <div class="meta"><span>{e(m["releaseDate"] or "개봉일 미정")}</span><span>{e(runtime_display(m["runtime"]))}</span><span>{e(rating_display(m["rating"]))}</span></div>
+  <div class="meta"><span>{e((m["releaseDate"] or "개봉일 미정").replace("-", "."))}</span><span>{e(runtime_display(m["runtime"]))}</span><span>{e(rating_display(m["rating"]))}</span></div>
+  {fmt_line}
   {syn}
   <div class="foot">{aud}<span class="link-arrow" aria-hidden="true">보기 →</span></div>
 </a>"""
@@ -687,27 +795,34 @@ def movie_card(m, root, show_syn=False, with_cal=True):
 
 def movie_card_mini(m, root):
     fmt_attr = f' data-formats="{e("|".join(m.get("formats") or []))}" data-code="{e(m["code"])}"'
-    return f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr}>
+    return f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr} title="{e(m["title"])}">
   <div class="top">{tag_pill(m["tag"])}<span class="genre">{e(m["genre"] or "영화")}</span></div>
-  <h3>{e(m["title"])}</h3>
-  <div class="meta"><span>{e(m["releaseDate"] or "—")}</span><span>{e(runtime_display(m["runtime"]))}</span></div>
-  <div class="foot"><span>{e(m["director"])}</span><span class="link-arrow" aria-hidden="true">→</span></div>
+  <h3>{e(m["title"])}<span class="title-year">{e(m["year"])}</span></h3>
+  <div class="meta"><span>{e((m["releaseDate"] or "—").replace("-", "."))}</span><span>{e(runtime_display(m["runtime"]))}</span></div>
+  <div class="foot"><span>{e(director_display(m.get("director")))}</span><span class="link-arrow" aria-hidden="true">→</span></div>
 </a>"""
 
 
 def rank_list(rows, root, limit=10, show_share=False):
+    """박스오피스 순위 목록 — 상세 페이지가 있는 영화만 눌리고, 없는 영화는 ‘상세 없음’으로 표시한다."""
     rows = rows[:limit]
     out = ['<ol class="rank-list">']
     for r in rows:
         n = _norm_title(r["title"])
         code = TITLE_TO_CODE.get(n)
+        share = f' · 매출 점유율 {e(r["share"])}' if show_share and r.get("share") else ""
+        sub = f'{e(r["releaseDate"] or "개봉일 미기재")}'
+        if r.get("change") and r["change"] not in ("동일",):
+            sub += f' · {e(r["change"])}'
+        if not code:
+            sub += '<span class="rk-nolink">상세 없음</span>'
         inner = f"""<span class="rk">{r["rank"]:02d}</span>
-    <span><span class="ti">{e(r["title"])}</span><br/><span class="su">{e(r["releaseDate"] or "개봉일 미기재")}{(" · " + e(r["change"])) if r.get("change") and r["change"] not in ("동일",) else ""}</span></span>
-    <span class="aud"><b>{fmt_num(r["audience"])}명</b><span>누적 {fmt_num(r["cumAudience"])}{(" · " + e(r["share"])) if show_share else ""}</span></span>"""
+    <span class="rk-main"><span class="ti">{e(r["title"])}</span><span class="su">{sub}</span></span>
+    <span class="aud"><b>{fmt_num(r["audience"])}명</b><span>누적 {fmt_num(r["cumAudience"])}명{share}</span></span>"""
         if code:
-            out.append(f'<li><a class="rank-row {"top" if r["rank"]<=3 else ""}" href="{movie_url(root, code)}">{inner}</a></li>')
+            out.append(f'<li><a class="rank-row is-link{" top" if r["rank"]<=3 else ""}" href="{movie_url(root, code)}" aria-label="{e(r["title"])} 상세 보기">{inner}</a></li>')
         else:
-            out.append(f'<li><div class="rank-row {"top" if r["rank"]<=3 else ""}">{inner}</div></li>')
+            out.append(f'<li><div class="rank-row is-static{" top" if r["rank"]<=3 else ""}" aria-disabled="true">{inner}</div></li>')
     out.append("</ol>")
     return "".join(out)
 
@@ -801,7 +916,10 @@ def calendar_data_html(root):
 
 def calendar_modal_html(root):
     region_opts = "".join(f'<option value="{e(r["slug"])}">{e(r["label"])}</option>' for r in REGIONS)
-    fmt_opts = "".join(f'<option value="{e(f)}"{" selected" if f == "2D" else ""}>{e(f)}</option>' for f in CAL_FORMATS)
+    # 처음 열리는 영화(첫 영화)가 실제로 지원하는 포맷만 기본으로 채운다 (JS가 영화를 고르면 다시 채움)
+    first_m = MOVIES_ORDERED[0] if MOVIES_ORDERED else None
+    first_fmts = norm_formats(first_m.get("formats")) if first_m else ["2D"]
+    fmt_opts = "".join(f'<option value="{e(f)}"{" selected" if i == 0 else ""}>{e(f)}</option>' for i, f in enumerate(first_fmts))
     return f"""
 <div class="cal-modal" id="calModal" hidden>
   <div class="cal-modal-bg" data-cal-close></div>
@@ -827,8 +945,8 @@ def calendar_modal_html(root):
         </div>
         <div class="field">
           <label for="calTime">시간</label>
-          <input type="time" id="calTime" value="19:30"/>
-          <p class="cal-hint" id="calTimeHint">본 영화는 비워도 됩니다.</p>
+          <input type="time" id="calTime"/>
+          <p class="cal-hint" id="calTimeHint">비워 두면 ‘시간 미정’으로 저장됩니다.</p>
         </div>
       </div>
       <div class="field">
@@ -845,7 +963,7 @@ def calendar_modal_html(root):
         </div>
         <div class="field">
           <label for="calTheater">극장</label>
-          <select id="calTheater"></select>
+          <select id="calTheater"><option value="">지역을 먼저 선택하세요</option></select>
         </div>
       </div>
       <div class="field cal-custom" id="calTheaterCustomWrap" hidden>
@@ -953,7 +1071,7 @@ def hub_movie_tile(m, root):
     <span class="hm-top"><span class="hm-motif">{e(art["motif"])}</span>{rank}</span>
     <b class="hm-title">{e(m["title"])}</b>
     <span class="hm-meta">{e(m["genre"] or "영화")} · {e(runtime_display(m["runtime"]))} · {e(rating_display(m["rating"]))}</span>
-    <span class="hm-foot">{e(m["releaseDate"] or "개봉일 미정")} · {e(" ".join(m.get("formats") or ["2D"]))}</span>
+    <span class="hm-foot">{e((m["releaseDate"] or "개봉일 미정").replace("-", "."))} · {e(" · ".join((m.get("formats") or ["2D"])[:2]))}{(" 외" if len(m.get("formats") or []) > 2 else "")}</span>
   </span>
 </a>"""
 
@@ -977,7 +1095,7 @@ def hub_search_bar(uid, dropdown=True, root=""):
     return f"""<div class="msearch" data-msearch data-ms-uid="{uid}"{'' if dropdown else ' data-ms-nodrop="1"'}>
   <span class="ms-ico" aria-hidden="true">{SEARCH_ICON}</span>
   <input class="ms-input" id="{uid}" type="search" inputmode="search" autocomplete="off"
-     placeholder="영화 제목·감독·장르·초성 검색 (예: 어벤져스, ㅇㅂㅈㅅ, 듄)"
+     placeholder="영화·감독·초성 검색 (예: ㅇㅂㅈㅅ)"
      aria-label="영화 검색"{ctl}/>
   <button class="ms-clear" type="button" data-ms-clear aria-label="검색어 지우기" hidden>✕</button>
   {drop}
@@ -1029,45 +1147,34 @@ def build_hub():
     total_seats = sum(t["seats"] for t in THEATERS)
     total_screens = sum(t["screens"] for t in THEATERS)
 
-    overview = [
-        ("week", "01", "이번 주 캘린더", "개봉 5편 · 12.17 박스오피스 TOP 10", "51주차 · 12.14–12.20"),
-        ("calendar", "02", "내 캘린더", "볼 영화·본 영화를 한 달 달력에", "이 기기에만 저장"),
-        ("movies", "03", "영화", f"{len(MOVIES)}편 · 검색·포맷·태그로 찾기", "KOBIS 기준"),
-        ("theaters", "04", "극장", f"{len(THEATERS)}곳 · 스크린 {total_screens} · 좌석 {fmt_num(total_seats)}", "서울·경기·충남·대전·부산"),
-        ("cards", "05", "관람 카드", "영화별 홀로그래픽 카드 · 내 덱", "영화 42편 · 등급 뽑기"),
-        ("about", "06", "소개", "데이터 출처·저작권·앱 설치", "독립 서비스"),
-    ]
-    overview_html = "".join(
-        f"""<a class="ovc" href="#{key}" data-ovc="{key}">
-      <span class="ovc-no">{no}</span>
-      <b class="ovc-t">{e(title)}</b>
-      <span class="ovc-d">{e(desc)}</span>
-      <span class="ovc-m">{e(meta)}</span>
-    </a>"""
-        for key, no, title, desc, meta in overview
+    picks = home_picks(3)
+    picks_html = "".join(
+        f'<a class="pick" href="{movie_url(root, p["code"]) if p["code"] else week_url(root) + "#daily"}">'
+        f'<span class="no">{p["rank"]:02d}</span>'
+        f'<span class="pick-t"><span class="t">{e(p["title"])}</span>'
+        f'<span class="d">{e(p["line1"])}</span><span class="d d2">{e(p["line2"])}</span></span>'
+        f'<span class="arrow" aria-hidden="true">→</span></a>'
+        for p in picks
     )
-
     body = f"""
 <section class="hub-hero wrap" id="top">
   <div class="hh-grid">
     <div class="hh-main">
       <span class="eyebrow">통합 뷰 · 2026.12.18</span>
       <h1 class="display">이번 주,<br/>극장에서 <em>뭐 볼까</em></h1>
-      <p class="lede">이번 주 캘린더·내 캘린더·영화·극장·관람 카드·소개를 한 화면에 모았습니다. 위 탭을 누르거나 아래 검색으로 바로 찾아보세요.</p>
-      {hub_search_bar("hubSearch")}
+      <p class="lede">이번 주 캘린더부터 영화·극장·관람 카드까지 한 화면에. 위 탭으로 바로 가거나, 돋보기로 영화를 찾아보세요.</p>
       <div class="hh-stats">
         <span><b>{len(MOVIES)}</b>편 영화</span><span><b>{len(THEATERS)}</b>곳 극장</span><span><b>5</b>개 지역</span><span>박스오피스 <b>12.17</b> 기준</span>
       </div>
+      <div class="hh-quick">
+        <a class="btn btn-primary btn-small" href="{week_url(root)}">이번 주 캘린더</a>
+      </div>
     </div>
-    <aside class="hh-pick" aria-label="오늘 인기 영화">
+    <aside class="hh-pick" aria-label="오늘 가장 많이 본 영화">
       <div class="hh-pick-top"><span class="pill pill-accent">오늘의 추천</span><span class="tiny muted">12.17 기준</span></div>
       <h2>지금 가장 많이 보는 세 편</h2>
-      {''.join(f'<a class="pick" href="{movie_url(root, MOVIES[c])}"><span class="no">{i:02d}</span><span><span class="t">{e(MOVIES[c]["title"])}</span><span class="d">{e(d2)}</span><span class="d d2">{e(d1)}</span></span><span class="arrow" aria-hidden="true">→</span></a>' for i, (c, d1, d2) in enumerate(HOME_PICKS, 1))}
+      {picks_html}
     </aside>
-  </div>
-  <div class="hub-map" aria-label="통합 뷰 여섯 영역">
-    <div class="hub-map-head"><b>여섯 영역 한눈에</b><span>누르면 그 영역으로 바로 갑니다</span></div>
-    <div class="ovc-grid">{overview_html}</div>
   </div>
 </section>
 
@@ -1082,6 +1189,7 @@ def build_hub():
     <div class="sub-head"><h3>이번 주 개봉 5편</h3><a class="link-arrow" href="#movies">영화 전체 →</a></div>
     <div class="grid grid-3 rv">{week_cards}</div>
     <div class="sub-head"><h3>12.17(목) 일별 박스오피스 TOP 10</h3><a class="link-arrow" href="{week_url(root)}#daily">30위까지 →</a></div>
+    <p class="tiny muted" style="margin:-6px 0 10px;">제목을 누르면 영화 상세로 이동합니다. 상세 페이지가 없는 작품은 ‘상세 없음’으로 표시했어요.</p>
     <div class="rank-split">{bo_cols}</div>
   </div>
 </section>
@@ -1135,6 +1243,8 @@ def build_hub():
   <div class="wrap hub-body">
     <div class="hub-filters">
       <div class="filter-line"><span class="ff-label">지역</span><div class="format-chips" id="hubRegionChips">{region_chips}</div></div>
+      <div class="hub-count"><b id="hubTheaterCount">{len(THEATERS)}</b>곳 <span class="tiny muted" id="hubTheaterNote">서울·경기·충남·대전·부산 전체</span></div>
+      <p class="tiny muted coverage-note">수록 지역은 KOFIC·행정안전부 공공데이터에서 확인한 5개 권역(서울 16·경기 10·충남 14·대전 12·부산 8)입니다. 전국 699행 가운데 영업 중인 상영관을 골라 대표 60곳만 담았습니다.</p>
     </div>
     <div class="ht-grid rv" id="hubTheaterGrid">{theater_tiles}</div>
   </div>
@@ -1318,7 +1428,8 @@ def build_week():
 <section class="section wrap" id="daily">
   <div class="section-head">
     <div><h2 class="display">12.17(목) 일별 박스오피스</h2>
-      <p>12월 17일(목) 하루 관객 수 상위 30편입니다. 누적 관객과 매출 점유율도 함께 보여드려요.</p></div>
+      <p>12월 17일(목) 하루 관객 수 상위 30편입니다(전체 170편 중). 누적 관객과 매출 점유율도 함께 보여드려요.</p>
+      <p class="tiny muted" style="margin:6px 0 0;">제목을 누르면 영화 상세로 이동합니다. 상세 페이지가 없는 작품은 ‘상세 없음’으로 표시했어요.</p></div>
   </div>
   <div class="rank-split">
     {rank_list(BO["dailyTop40"][:15], root, 15, show_share=True)}
@@ -1332,7 +1443,7 @@ def build_week():
     </div>
     <div class="side-panel">
       <h3>50주차 주간 박스오피스 TOP 10</h3>
-      <p class="tiny muted" style="margin:4px 0 2px;">2026-12-07 ~ 2026-12-13 주간 집계</p>
+      <p class="tiny muted" style="margin:4px 0 2px;">2026-12-07 ~ 2026-12-13 주간 집계 · 전체 342편 중 20위까지 수록</p>
       {rank_list(BO["weeklyTop20"][:10], root, 10)}
     </div>
   </div>
@@ -1341,7 +1452,7 @@ def build_week():
 <section class="section wrap" id="rerelease">
   <div class="section-head">
     <div><h2 class="display">이번 주 재개봉·기념상영 9편</h2>
-      <p>12월 17일 집계에 오른 재개봉·클래식 작품입니다. 상영 여부와 회차는 극장 공식 페이지에서 확인하세요.</p></div>
+      <p>12월 17일 집계에 오른 재개봉·클래식 작품 9편입니다(영화 목록의 재개봉·기념상영 13편 중 집계에 오른 작품). 상영 여부와 회차는 극장 공식 페이지에서 확인하세요.</p></div>
     <a class="link-arrow" href="{special_url(root, 'yearend-classics')}">재개봉 가이드 →</a>  </div>
   <div class="grid grid-3">{classics_cards}</div>
 </section>
@@ -1456,7 +1567,7 @@ def duration_iso(runtime):
 
 
 def parse_genres(g):
-    return [x.strip() for x in re.split(r"[,/]", g or "") if x.strip()]
+    return [x.strip() for x in re.split(r"[,/·]", g or "") if x.strip()]
 
 
 def related_movies(m, n=4):
@@ -1477,15 +1588,15 @@ def related_movies(m, n=4):
 def build_movies_index():
     root = "../"
     groups = [
-        ("이번 주 개봉", "12월 14–20일 개봉한 5편",
+        ("이번 주 개봉", "12월 14–20일 개봉한 5편 · 2026-12-18 기준",
          ("이번 주 캘린더", "5편 개봉일과 요일별 회차", "날짜를 누르면 그날 볼 영화를 바로 담아요.", week_url(root), "캘린더 열기")),
-        ("재개봉·기념상영", "다시 극장에서 만나는 13편",
+        ("재개봉·기념상영", "다시 극장에서 만나는 13편 · 재개봉·기념상영작",
          ("연말 재개봉 가이드", "상영관과 포맷을 한 번에", "12.17 집계에 잡힌 재개봉·기념상영 9편을 골랐어요.", special_url(root, "yearend-classics"), "가이드 읽기")),
-        ("최근 개봉", "11월~12월 초 개봉작 14편",
+        ("최근 개봉", "최근 8주(11월~12월 초) 개봉작 14편 · 2026-12-18 기준",
          ("내 영화 캘린더", "본 영화를 날짜에 남기기", "한 줄 기록으로 남기면 달력에서 다시 볼 수 있어요.", calendar_url(root), "내 캘린더")),
-        ("상영 중", "꾸준히 상영 중인 7편",
+        ("상영 중", "12.17 일별 집계에 오른 상영 중 7편",
          ("관람 카드 덱", "본 영화를 홀로그램 카드로", "영화·날짜·극장·기록을 담아 링크로 친구와 나눠요.", cards_url(root), "카드 만들기")),
-        ("개봉 예정", "12월 23–24일 개봉 예정 3편",
+        ("개봉 예정", "12월 23–24일 개봉 예정 3편 · 개봉일 변경 가능",
          ("다음 주 개봉 예고", "12월 말 개봉작까지", "개봉일이 가까운 순서로 정리했어요.", week_url(root) + "#next-week", "예고 보기")),
     ]
     html_groups = ""
@@ -1515,6 +1626,7 @@ def build_movies_index():
     <span class="ff-label">상영 포맷</span>
     {format_filter_html("movieFormatChips")}
     <span class="ff-count tiny muted" id="movieFormatCount">전체 42편</span>
+    <span class="ff-note tiny muted">표기는 영화진흥위원회 등록 기준(Dolby Cinema · 4DX · ScreenX)으로 통일했습니다.</span>
   </div>
 </section>
 {html_groups}
@@ -1541,14 +1653,28 @@ def build_movie_page(m):
     genres = parse_genres(m.get("genre", ""))
     formats = m.get("formats") or []
     synopsis = tidy_ko(m.get("synopsis") or "")
-    syn_html = f'<blockquote class="synopsis" style="margin:0 0 14px;">{e(synopsis)}</blockquote>' if synopsis else '<p class="notice-box">이 영화의 줄거리는 아직 등록되어 있지 않습니다.</p>'
+    syn_parts = pretty_sentences(m.get("synopsis") or "")
+    syn_text = " ".join(syn_parts)
+    if syn_parts:
+        paras = "".join(f"<p>{e(p)}</p>" for p in syn_parts)
+        long_syn = len(syn_text) > 210 or len(syn_parts) > 5
+        syn_html = (
+            '<blockquote class="synopsis" data-synopsis style="margin:0 0 14px;">'
+            f'<div class="syn-body{" is-clamped" if long_syn else ""}" id="synBody">{paras}</div>'
+            + (f'<button class="syn-more" type="button" data-syn-more aria-expanded="false" aria-controls="synBody">줄거리 더보기</button>' if long_syn else "")
+            + ('<p class="syn-src tiny muted">줄거리 원문은 영화진흥위원회 영화정보에서 제공합니다. '
+               f'<a href="https://www.kobis.or.kr/kobis/business/mast/mvie/searchMovieList.do" target="_blank" rel="noopener">KOBIS에서 원문 보기 ↗</a></p>' if syn_text.rstrip().endswith("…") else "")
+            + '</blockquote>'
+        )
+    else:
+        syn_html = '<p class="notice-box">이 영화의 줄거리는 아직 등록되어 있지 않습니다.</p>'
 
     meta_items = [
         ("개봉일", m["releaseDate"] or "미정"),
         ("러닝타임", runtime_display(m["runtime"])),
         ("관람등급", rating_display(m["rating"])),
         ("장르", m["genre"] or "정보 없음"),
-        ("감독", m["director"] or "정보 없음"),
+        ("감독", director_display(m.get("director"))),
         ("제작연도", (m["year"] or "—") + ("년" if m["year"] else "")),
         ("제작국가", m["nation"] or "정보 없음"),
         ("배급사", m["distributor"] or "정보 없음"),
@@ -1561,7 +1687,9 @@ def build_movie_page(m):
 
     # box office facts
     facts = []
-    if bo:
+    if m.get("tag") == "개봉 예정":
+        facts.append(("개봉 예정", (m.get("releaseDate") or "미정").replace("-", ".")))
+    elif bo:
         facts.append(("12.17 일별 순위", f'{bo["rank"]}위'))
         facts.append(("당일 관객", f'{fmt_num(bo["audience"])}명'))
         facts.append(("누적 관객", f'{fmt_num(bo["cumAudience"])}명'))
@@ -1590,7 +1718,8 @@ def build_movie_page(m):
     kofic_query = quote(m["title"])
 
     body = f"""
-{crumbs(root, [("홈", root + "index.html"), ("이번 주 캘린더", week_url(root)), ("영화", movies_index_url(root)), (m["title"], None)])}
+<div class="wrap detail-back"><button class="back-btn" type="button" data-back>← 이전 화면</button></div>
+{crumbs(root, [("홈", root + "index.html"), ("영화 42편", movies_index_url(root)), (m["title"], None)])}
 <article>
 <section class="wrap detail-hero">
   <div class="detail-head">
@@ -1598,10 +1727,9 @@ def build_movie_page(m):
       <div class="kicker-row">
         {tag_pill(m["tag"])}
         {''.join(f'<span class="pill">{e(g)}</span>' for g in genres[:3])}
-        {f'<span class="pill pill-dark">12.17 박스오피스 {bo["rank"]}위</span>' if bo else ''}
       </div>
       <h1 class="display">{e(m["title"])}</h1>
-      <div class="en-title">{e(m["titleEn"])}</div>
+      <div class="en-title">{e(m["titleEn"])}<span class="title-year-inline">{e(m["year"])}년작</span></div>
       <div class="btn-row" style="margin-top:14px;">
         <button class="btn btn-primary" type="button" data-cal-movie="{e(code)}">＋ 캘린더에 담기</button>
         <a class="btn btn-ghost" href="{cards_url(root, '?movie=' + code)}">관람 카드 만들기</a>
@@ -1716,6 +1844,10 @@ def fmt_phone(p):
         if digits.startswith("02"):
             return f"{digits[:2]}-{digits[2:6]}-{digits[6:]}"
         return f"{digits[:3]}-{digits[3:6]}-{digits[6:]}"
+    if len(digits) == 9:
+        if digits.startswith("02"):
+            return f"{digits[:2]}-{digits[2:5]}-{digits[5:]}"
+        return f"{digits[:3]}-{digits[3:5]}-{digits[5:]}"
     if len(digits) == 8:
         return f"{digits[:4]}-{digits[4:]}"
     return p
@@ -1759,6 +1891,7 @@ def build_theaters_index():
   <span class="eyebrow">서울·경기·충남·대전·부산</span>
   <h1 class="display" style="margin-top:16px;">극장 60곳</h1>
   <p class="lede" style="margin-top:16px;max-width:54ch;">서울·경기·충남(천안)·대전·부산의 60곳 극장을 정리했습니다. 주소·전화·스크린 수·좌석 수와 공식 예매 페이지를 볼 수 있어요.</p>
+  <p class="coverage-note">왜 5개 권역인가요? KOFIC 영화상영관정보와 행정안전부 인허가 데이터에서 확인한 5개 권역(서울 16·경기 10·충남 14·대전 12·부산 8)을 먼저 담았습니다. 전국 699행 중 영업 중인 상영관을 골라 대표 60곳만 실었고, 나머지 지역은 다음 업데이트에 추가합니다.</p>
   <div class="big-stat" style="margin-top:22px;">
     <div class="st"><b>{len(THEATERS)}</b><span>극장</span></div>
     <div class="st"><b>{total_screens}</b><span>스크린</span></div>
@@ -1766,7 +1899,7 @@ def build_theaters_index():
     <div class="st"><b>5</b><span>권역 · 서울·경기·충남·대전·부산</span></div>
   </div>
   <div class="chips" style="margin-top:18px;">
-    {''.join(f'<a class="chip" href="#{r["slug"]}">{e(r["label"])}</a>' for r in REGIONS)}
+    {''.join(f'<a class="chip" href="#{r["slug"]}">{e(r["label"])} <b>{sum(1 for t in THEATERS if t["regionSlug"] == r["slug"])}</b></a>' for r in REGIONS)}
   </div>
 </section>
 {groups}
@@ -1798,18 +1931,23 @@ def build_theater_page(t):
         home = "https://" + home
     home_html = f'<a class="link-arrow" style="font-size:14px" href="{e(home)}" target="_blank" rel="noopener">{e(home.replace("https://","").replace("http://","").rstrip("/"))} ↗</a>' if home else '<span class="muted">등록된 홈페이지 없음</span>'
 
+    tel_main = fmt_phone(phone_main)
+    tel_lic = fmt_phone(phone_lic)
     meta_items = [
         ("주소", t["address"]),
         ("권역", reg["full"] if reg else t["region"]),
-        ("대표 전화", fmt_phone(phone_main) or "정보 없음"),
-        ("지점 전화", fmt_phone(phone_lic) if phone_lic and phone_lic != phone_main else "—"),
-        ("개관일", t["opened"] or "정보 없음"),
+        ("전화", (f'<a class="tel-link" href="tel:{re.sub(r"[^0-9+]", "", tel_main)}">{e(tel_main)}</a>' if tel_main else "")),
         ("스크린 수", f'{t["screens"]}개'),
         ("좌석 수", f'{fmt_num(t["seats"])}석'),
         ("체인", t["chain"]),
     ]
+    if t.get("opened"):
+        meta_items.insert(3, ("개관일", t["opened"]))
+    if tel_lic and tel_lic != tel_main:
+        meta_items.append(("지점 전화", f'<a class="tel-link" href="tel:{re.sub(r"[^0-9+]", "", tel_lic)}">{e(tel_lic)}</a>'))
     meta_html = "".join(
-        f'<div{" class=\"wide\"" if k == "주소" else ""}><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in meta_items
+        f'<div{" class=\"wide\"" if k == "주소" else ""}><dt>{e(k)}</dt><dd>{v}</dd></div>'
+        for k, v in meta_items if v not in (None, "", "—")
     )
 
     # neighbours
@@ -1818,17 +1956,14 @@ def build_theater_page(t):
     nb = same[:6]
     nb_html = "".join(theater_card(x, root) for x in nb)
 
+    # 관객에게 필요한 것만 — 행정 관리번호·데이터 최종수정·대조 행 수 같은 내부 정보는 화면에서 뺀다.
     lic_rows = [
-        ("영업 상태", (lic.get("status") or "—").replace("/", "·")),
-        ("인허가일", lic.get("permitDate") or "—"),
-        ("도로명주소(인허가)", lic.get("road") or "—"),
-        ("데이터 최종수정", lic.get("updated") or "—"),
-        ("대조 행 수", f'{lic.get("matchedRows", 0)}행 (상영관 단위 등록)'),
-        ("관리번호 예시", lic.get("mgmt") or "—"),
+        ("영업 상태", (lic.get("status") or "").replace("/", "·")),
+        ("인허가일", lic.get("permitDate") or ""),
     ]
     lic_html = "".join(
-        f'<div{" class=\"wide\"" if k in ("도로명주소(인허가)", "관리번호 예시") else ""}><dt>{e(k)}</dt><dd{" class=\"code\"" if k == "관리번호 예시" else ""}>{e(v)}</dd></div>'
-        for k, v in lic_rows
+        f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>'
+        for k, v in lic_rows if v
     )
     mismatch = ""
 
@@ -1839,7 +1974,8 @@ def build_theater_page(t):
     mobile_attr = f' data-mobile-href="{e(mobile_booking)}"' if mobile_booking else ""
 
     body = f"""
-{crumbs(root, [("홈", root + "index.html"), (reg["label"], region_url(root, reg["slug"])), (t["name"], None)])}
+<div class="wrap detail-back"><button class="back-btn" type="button" data-back>← 이전 화면</button></div>
+{crumbs(root, [("홈", root + "index.html"), ("극장 60곳", theaters_index_url(root)), (reg["label"], region_url(root, reg["slug"])), (t["name"], None)])}
 <article>
 <section class="wrap detail-hero">
   <div class="kicker-row">
@@ -1849,7 +1985,7 @@ def build_theater_page(t):
     <span class="pill pill-green">{e((lic.get("status") or "영업 중").replace("/", "·"))}</span>
   </div>
   <h1 class="display">{e(t["name"])}</h1>
-  <div class="en-title">{e(t["address"])}</div>
+  <div class="en-title">{e(t["region"])} {e(t["district"])} · {t["screens"]}관 {fmt_num(t["seats"])}석</div>
   <div class="detail-cols" style="margin-top:26px;">
     <div class="col-card">
       <h3 style="font-size:18px;">영화관 정보</h3>
@@ -1865,8 +2001,8 @@ def build_theater_page(t):
       </div>
     </div>
     <div class="col-card">
-      <h3 style="font-size:18px;">영업·인허가 정보</h3>
-      <p class="tiny muted" style="margin:4px 0 10px;">행정안전부 공공데이터에 등록된 정보입니다.</p>
+      <h3 style="font-size:18px;">영업 정보</h3>
+      <p class="tiny muted" style="margin:4px 0 10px;">행정안전부 공공데이터에 등록된 영업 상태입니다.</p>
       <dl class="meta-grid" style="margin-top:0;">{lic_html}</dl>
       <p class="tiny muted" style="margin:12px 0 0;">극장 정보 출처: KOFIC 영화상영관정보·행정안전부 공공데이터 · 2026-12-18 기준</p>
     </div>
@@ -2230,7 +2366,7 @@ def cards_app_html(root):
     for r in REGIONS:
         ts = [t for t in THEATERS if t["regionSlug"] == r["slug"]]
         opts = "".join(
-            f'<option value="{e(t["code"])}"{" selected" if t["code"]=="005064" else ""}>{e(t["name"])} · {e(t["district"])}</option>'
+            f'<option value="{e(t["code"])}">{e(t["name"])} · {e(t["district"])}</option>'
             for t in ts
         )
         theater_opts += f'<optgroup label="{e(r["label"])}">{opts}</optgroup>'
@@ -2388,6 +2524,7 @@ def cards_app_html(root):
         <div class="field">
           <label for="fTheater">극장</label>
           <select id="fTheater">{theater_opts}</select>
+          <p class="cal-hint" id="theaterHint">최근에 고른 극장이 기본으로 선택됩니다.</p>
         </div>
         <div class="field">
           <label for="fFormat">관람 포맷</label>
@@ -2487,7 +2624,9 @@ def build_cards_page():
 # 404, robots, sitemap, main
 # ---------------------------------------------------------------------------
 def build_404():
-    root = ""
+    # 404는 어느 깊이의 주소에서도 뜬다 — 상대 경로(assets/...)로 두면 하위 경로에서 CSS·JS가 모두 깨진다.
+    # 그래서 이 페이지의 모든 링크·자산은 사이트 루트 기준 절대 주소로 만든다.
+    root = "/thisweek-theater/"
     body = f"""
 <section class="hero wrap" style="min-height:56vh;display:flex;flex-direction:column;justify-content:center;">
   <span class="eyebrow">페이지를 찾을 수 없어요</span>

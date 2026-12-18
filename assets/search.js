@@ -123,7 +123,35 @@
 
   function emptyHtml(q) {
     return '<div class="sr-empty"><b>‘' + esc(q) + '’에 맞는 영화가 없어요.</b>' +
-      '<span>제목·감독·장르나 초성(예: ㅇㅂㅈㅅ)으로 다시 찾아보세요.</span></div>';
+      '<span>제목·감독·장르나 초성(예: ㅇㅂㅈㅅ)으로 다시 찾아보세요.</span>' +
+      suggestChips(true) + '</div>';
+  }
+
+  /* 검색 시트를 열었을 때의 출발점 — 인기 영화와 예시 검색어 */
+  function popularMovies(n) {
+    return MOVIES.slice().sort(function (a, b) {
+      return (a.rk || 999) - (b.rk || 999);
+    }).slice(0, n || 4);
+  }
+  function suggestChips(compact) {
+    var pop = popularMovies(compact ? 3 : 4);
+    var keys = ["ㅇㅂㅈㅅ", "재개봉", "IMAX", "가족"];
+    var movies = '<div class="so-suggest">';
+    pop.forEach(function (m) {
+      movies += '<a href="' + ROOT + 'movies/' + esc(m.s) + '/">' + esc(m.t) + (m.rk ? " " + m.rk + "위" : "") + '</a>';
+    });
+    movies += '</div>';
+    var words = '<div class="so-suggest">';
+    keys.forEach(function (k) {
+      words += '<button type="button" data-sg-q="' + esc(k) + '">' + esc(k) + '</button>';
+    });
+    words += '</div>';
+    if (compact) return movies + words;
+    return '<div class="so-sg-group"><span class="sg-k">많이 보는 영화</span>' + movies + "</div>" +
+      '<div class="so-sg-group"><span class="sg-k">이렇게 찾아보세요</span>' + words + "</div>";
+  }
+  function startHtml() {
+    return '<div class="so-empty-start"><h3>이번 주 많이 보는 영화부터</h3>' + suggestChips(false) + '</div>';
   }
 
   /* ---------- 검색창 한 개를 붙이는 함수 ---------- */
@@ -142,9 +170,10 @@
       api.results = search(q);
       if (noDrop || !list) return;
       if (!q) {
-        list.hidden = true;
-        list.innerHTML = "";
-        input.setAttribute("aria-expanded", "false");
+        /* 빈 상태에서도 출발점을 준다 — 인기 영화·예시 검색어 칩 */
+        list.innerHTML = startHtml();
+        list.hidden = false;
+        input.setAttribute("aria-expanded", "true");
         api.active = -1;
         return;
       }
@@ -208,6 +237,15 @@
       input.focus();
     });
     box.addEventListener("click", function (ev) {
+      var sg = ev.target.closest("[data-sg-q]");
+      if (sg) {
+        ev.preventDefault();
+        input.value = sg.getAttribute("data-sg-q") || "";
+        paint();
+        emitQuery(input.value, api);
+        input.focus();
+        return;
+      }
       var act = ev.target.closest("[data-sr-act], [data-sr-cal], [data-sr-trailer], [data-sr-all]");
       if (!act) return;
       if (act.hasAttribute("data-sr-all")) {
@@ -221,6 +259,8 @@
     document.addEventListener("click", function (ev) {
       if (!list || list.hidden) return;
       if (box.contains(ev.target)) return;
+      /* 시트를 연 돋보기 버튼 클릭으로 방금 연 목록은 닫지 않는다 */
+      if (ev.target.closest && ev.target.closest("[data-search-open]")) return;
       list.hidden = true;
       input.setAttribute("aria-expanded", "false");
     });
@@ -238,6 +278,46 @@
   var emptyEl = document.getElementById("hubMovieEmpty");
   var state = { q: "", tag: "ALL", format: "ALL" };
   var boxes = [];
+
+  /* 필터 칩의 숫자를 지금 조건에 맞춰 다시 센다 — 전체 42편 숫자만 박혀 있던 문제 */
+  function updateChipCounts() {
+    if (!grid) return;
+    var items = Array.prototype.slice.call(grid.querySelectorAll("[data-hub-item]"));
+    function matches(it, except) {
+      var fmt = (it.getAttribute("data-formats") || "").split("|");
+      if (except !== "tag" && state.tag !== "ALL" && it.getAttribute("data-tag") !== state.tag) return false;
+      if (except !== "format" && state.format !== "ALL" && fmt.indexOf(state.format) < 0) return false;
+      return true;
+    }
+    var tagBox = document.getElementById("hubTagChips");
+    if (tagBox) {
+      Array.prototype.forEach.call(tagBox.querySelectorAll("[data-hub-tag]"), function (c) {
+        var v = c.getAttribute("data-hub-tag");
+        var n = items.filter(function (it) {
+          if (v !== "ALL" && it.getAttribute("data-tag") !== v) return false;
+          var fmt = (it.getAttribute("data-formats") || "").split("|");
+          return state.format === "ALL" || fmt.indexOf(state.format) >= 0;
+        }).length;
+        var b = c.querySelector("b");
+        if (b) b.textContent = String(n);
+        c.disabled = n === 0 && v !== "ALL";
+      });
+    }
+    var fmtBox = document.getElementById("hubFormatChips");
+    if (fmtBox) {
+      Array.prototype.forEach.call(fmtBox.querySelectorAll("[data-format]"), function (c) {
+        var v = c.getAttribute("data-format");
+        var n = items.filter(function (it) {
+          if (!matches(it, "format")) return false;
+          var fmt = (it.getAttribute("data-formats") || "").split("|");
+          return v === "ALL" || fmt.indexOf(v) >= 0;
+        }).length;
+        var b = c.querySelector("b");
+        if (b) b.textContent = String(n);
+        c.disabled = n === 0 && v !== "ALL";
+      });
+    }
+  }
 
   function hubFilter() {
     if (!grid) return;
@@ -267,12 +347,13 @@
       }
     }
     if (countEl) countEl.textContent = String(shown);
+    updateChipCounts();
     if (noteEl) {
       var bits = [];
       if (q) bits.push("‘" + q + "’ 검색");
       if (state.tag !== "ALL") bits.push(state.tag);
       if (state.format !== "ALL") bits.push(state.format);
-      noteEl.textContent = bits.length ? bits.join(" · ") : "42편 전체";
+      noteEl.textContent = bits.length ? bits.join(" · ") : "";
     }
     if (emptyEl) emptyEl.hidden = shown !== 0;
   }
@@ -293,6 +374,11 @@
   }
 
   /* ---------- 통합 뷰 필터 칩 ---------- */
+  var HUB_STATE_KEY = "ibk_hub_filter_v1";
+  function saveHubState() {
+    if (!grid) return;
+    try { sessionStorage.setItem(HUB_STATE_KEY, JSON.stringify({ tag: state.tag, format: state.format })); } catch (e) {}
+  }
   function bindChips(boxId, attr, key) {
     var box = document.getElementById(boxId);
     if (!box) return;
@@ -301,6 +387,7 @@
       if (!chip) return;
       var val = chip.getAttribute(attr) || "ALL";
       state[key] = val;
+      saveHubState();
       Array.prototype.forEach.call(box.querySelectorAll("[" + attr + "]"), function (c) {
         var on = c === chip;
         c.classList.toggle("is-on", on);
@@ -311,6 +398,25 @@
   }
   bindChips("hubTagChips", "data-hub-tag", "tag");
   bindChips("hubFormatChips", "data-format", "format");
+  /* 영화 상세를 보고 돌아와도 고른 태그·포맷이 유지된다 */
+  if (grid) {
+    var savedHub = null;
+    try { savedHub = JSON.parse(sessionStorage.getItem(HUB_STATE_KEY) || "null"); } catch (e) {}
+    if (savedHub && (savedHub.tag !== "ALL" || savedHub.format !== "ALL")) {
+      state.tag = savedHub.tag || "ALL";
+      state.format = savedHub.format || "ALL";
+      [["hubTagChips", "data-hub-tag", state.tag], ["hubFormatChips", "data-format", state.format]].forEach(function (cfg) {
+        var box = document.getElementById(cfg[0]);
+        if (!box) return;
+        Array.prototype.forEach.call(box.querySelectorAll("[" + cfg[1] + "]"), function (c) {
+          var on = (c.getAttribute(cfg[1]) || "ALL") === cfg[2];
+          c.classList.toggle("is-on", on);
+          c.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
+      hubFilter();
+    }
+  }
 
   var resetBtn = document.querySelector("[data-hub-reset]");
   if (resetBtn) resetBtn.addEventListener("click", function () {
@@ -341,9 +447,19 @@
         c.classList.toggle("is-on", on);
         c.setAttribute("aria-pressed", on ? "true" : "false");
       });
+      var shown = 0;
       Array.prototype.forEach.call(thGrid.querySelectorAll("[data-hub-theater]"), function (t) {
-        t.hidden = val !== "ALL" && t.getAttribute("data-region") !== val;
+        var ok = val === "ALL" || t.getAttribute("data-region") === val;
+        t.hidden = !ok;
+        if (ok) shown += 1;
       });
+      var cnt = document.getElementById("hubTheaterCount");
+      var note = document.getElementById("hubTheaterNote");
+      if (cnt) cnt.textContent = String(shown);
+      if (note) {
+        var label = chip.textContent.replace(/\s*\d+\s*$/, "").replace(/\s+/g, " ").trim();
+        note.textContent = val === "ALL" ? "서울·경기·충남·대전·부산 전체" : label + " 지역만 보는 중";
+      }
     });
   }
 
@@ -362,7 +478,7 @@
     if (overlayInput) {
       overlayInput.value = state.q || "";
       window.setTimeout(function () { try { overlayInput.focus(); } catch (e) {} }, 30);
-      if (overlayInput.value) { try { overlayApi.paint(); } catch (e) {} }
+      try { overlayApi.paint(); } catch (e) {}
     }
     document.addEventListener("keydown", overlayEsc);
   }

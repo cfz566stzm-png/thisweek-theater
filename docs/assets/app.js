@@ -131,10 +131,27 @@
     formatChips: document.getElementById("cardFormatChips")
   };
 
+  /* 최근에 고른 극장·영화를 기억한다 — 특정 지점을 기본값으로 박아 두지 않는다 */
+  var LAST_KEY = "ibk_card_last_v1";
+  var lastPick = {};
+  try { lastPick = JSON.parse(localStorage.getItem(LAST_KEY) || "{}") || {}; } catch (e) { lastPick = {}; }
+  function remembered(key, map) {
+    var c = lastPick && lastPick[key];
+    return c && map[c] ? c : "";
+  }
+  function remember(key, code) {
+    try { lastPick[key] = code; localStorage.setItem(LAST_KEY, JSON.stringify(lastPick)); } catch (e) {}
+  }
+  var hintEl = document.getElementById("theaterHint");
+  if (hintEl) {
+    hintEl.textContent = remembered("theater", theaterByCode)
+      ? "최근에 고른 극장이 기본으로 선택돼요."
+      : "최근에 고른 극장이 없어 목록 첫 극장으로 시작해요. 바꿔 주세요.";
+  }
   var state = {
     movie: movieByCode["20250808"] ? "20250808" : (movies.length ? movies[0].code : ""),
     date: "2026-12-18",
-    theater: theaterByCode["005064"] ? "005064" : (theaters.length ? theaters[0].code : ""),
+    theater: remembered("theater", theaterByCode) || (theaters.length ? theaters[0].code : ""),
     format: "2D",
     note: "",
     user: "",
@@ -629,7 +646,7 @@
     el.backMeta.textContent = (state.date || "-") + " · " + (t ? t.name : "-") + " · " + (state.format || "2D") + (state.user ? " · by " + state.user : "");
     if (el.backNo) el.backNo.textContent = "NO. " + serial;
     if (el.backMovie) {
-      el.backMovie.textContent = [m.genre, m.runtime, rm.short, (m.formats || []).join(", "), m.director ? "감독 " + m.director : ""].filter(Boolean).join(" · ");
+      el.backMovie.textContent = [m.genre, m.runtime, rm.short, (m.formats || []).join(" · "), m.director ? "감독 " + m.director : ""].filter(Boolean).join(" · ");
     }
     if (el.movieFormats) {
       var fmtsTxt = (m.formats && m.formats.length) ? m.formats.join(", ") : "등록된 상영 포맷 정보 없음";
@@ -805,7 +822,11 @@
       }
       var tt = document.createElement("span"); tt.className = "pc-title"; tt.textContent = m.title; b.appendChild(tt);
       var mo = document.createElement("span"); mo.className = "pc-motif"; mo.textContent = art.motif || ""; b.appendChild(mo);
-      var mt = document.createElement("span"); mt.className = "pc-meta"; mt.textContent = (m.formats || ["2D"]).join(" · "); b.appendChild(mt);
+      var fmts = (m.formats && m.formats.length) ? m.formats : ["2D"];
+      var mt = document.createElement("span"); mt.className = "pc-meta";
+      mt.textContent = fmts.slice(0, 3).join(" · ") + (fmts.length > 3 ? " 외 " + (fmts.length - 3) : "");
+      mt.title = fmts.join(" · ");
+      b.appendChild(mt);
       b.addEventListener("click", function () { selectMovie(m.code); });
       el.pickerRow.appendChild(b);
       pickerTiles[m.code] = b;
@@ -839,6 +860,7 @@
 
   function selectMovie(code) {
     if (!movieByCode[code]) return;
+    remember("movie", code);
     var changed = state.movie !== code;
     state.movie = code;
     if (changed) state.grade = null;
@@ -854,7 +876,11 @@
 
   if (el.movieSel) el.movieSel.addEventListener("change", function () { selectMovie(el.movieSel.value); });
   if (el.dateIn) el.dateIn.addEventListener("input", function () { state.date = el.dateIn.value || "2026-12-18"; render(); });
-  if (el.theaterSel) el.theaterSel.addEventListener("change", function () { state.theater = el.theaterSel.value; render(); });
+  if (el.theaterSel) el.theaterSel.addEventListener("change", function () {
+    state.theater = el.theaterSel.value;
+    remember("theater", state.theater);
+    render();
+  });
   if (el.formatSel) el.formatSel.addEventListener("change", function () { state.format = el.formatSel.value; render(); refreshShare(); });
   if (el.noteIn) el.noteIn.addEventListener("input", function () { state.note = el.noteIn.value.slice(0, 60); render(); });
   if (el.userIn) el.userIn.addEventListener("input", function () { state.user = el.userIn.value.slice(0, 20); render(); });

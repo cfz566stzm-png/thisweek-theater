@@ -75,7 +75,7 @@
   var secs = Array.prototype.slice.call(document.querySelectorAll(".hub-sec[data-sec]"));
   if (!nav || !links.length || !secs.length) return;
 
-  var current = null;
+  var current = "__init";
   function moveInk(link) {
     if (!ink || !link) return;
     var nr = nav.getBoundingClientRect();
@@ -89,30 +89,34 @@
     if (current === key) return;
     current = key;
     links.forEach(function (a) {
-      var on = a.getAttribute("data-nav") === key;
+      var on = key && a.getAttribute("data-nav") === key;
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
-    var link = links.filter(function (a) { return a.getAttribute("data-nav") === key; })[0];
+    if (ink) ink.hidden = !key;
+    var link = key ? links.filter(function (a) { return a.getAttribute("data-nav") === key; })[0] : null;
     if (link) {
       moveInk(link);
-      /* 좁은 화면에서 선택된 탭이 보이도록 가로 스크롤 */
+      /* 좁은 화면에서 선택된 탭이 잘리지 않게 — 필요한 만큼만 민다 */
       var lr = link.getBoundingClientRect(), nr = nav.getBoundingClientRect();
-      if (lr.left < nr.left || lr.right > nr.right) {
-        nav.scrollLeft += (lr.left - nr.left) - 12;
-      }
+      if (lr.left < nr.left) nav.scrollLeft += (lr.left - nr.left) - 8;
+      else if (lr.right > nr.right) nav.scrollLeft += (lr.right - nr.right) + 8;
     }
   }
   var hdrH = function () { return (parseInt(root.style.getPropertyValue("--hdr"), 10) || 60) + 24; };
   var tick = false;
   function spy() {
     tick = false;
-    var y = window.scrollY + hdrH();
-    var found = secs[0].getAttribute("data-sec");
+    var top = hdrH();
+    var found = null;   /* 히어로에서는 어느 탭도 ‘현재 위치’가 아니다 */
     for (var i = 0; i < secs.length; i++) {
-      if (secs[i].offsetTop - 2 <= y) found = secs[i].getAttribute("data-sec");
+      var r = secs[i].getBoundingClientRect();
+      if (r.top - top <= 2) found = secs[i].getAttribute("data-sec");
     }
-    /* 맨 위(히어로)에서는 첫 탭을 켜 둔다 */
+    /* 마지막 영역이 화면을 다 채우지 못하는 경우(짧은 화면) 맨 끝이면 마지막 영역으로 */
+    if (found && (window.innerHeight + window.scrollY) >= document.body.scrollHeight - 4) {
+      found = secs[secs.length - 1].getAttribute("data-sec");
+    }
     setActive(found);
   }
   window.addEventListener("scroll", function () {

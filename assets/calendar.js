@@ -332,14 +332,22 @@
   var toastTimer = null;
   function toast(msg, withLink) {
     if (!toastEl) return;
-    toastEl.innerHTML = esc(msg) + (withLink ? ' <a href="' + ROOT + 'calendar/">내 캘린더 열기</a>' : "");
+    /* 이미 내 캘린더에 있으면 ‘내 캘린더 열기’ 자기 링크는 넣지 않는다 */
+    var onCalendar = /\/calendar\/?$/.test(location.pathname);
+    var link = withLink && !onCalendar ? ' <a href="' + ROOT + 'calendar/">내 캘린더 열기</a>' : "";
+    toastEl.innerHTML = '<span class="toast-msg">' + esc(msg) + "</span>" + link +
+      '<button class="toast-close" type="button" aria-label="알림 닫기">✕</button>';
     toastEl.hidden = false;
     toastEl.classList.add("is-on");
+    var x = toastEl.querySelector(".toast-close");
+    if (x) x.addEventListener("click", hideToast);
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.classList.remove("is-on");
-      setTimeout(function () { toastEl.hidden = true; }, 220);
-    }, 3800);
+    toastTimer = setTimeout(hideToast, 4200);
+  }
+  function hideToast() {
+    if (!toastEl) return;
+    toastEl.classList.remove("is-on");
+    setTimeout(function () { toastEl.hidden = true; }, 220);
   }
 
   /* ------------------------------------------------------------------ */
@@ -438,7 +446,7 @@
     if (t) t.textContent = dayTitle(date);
     var evs = allEntries().filter(function (e) { return e.date === date; }).sort(byTime);
     if (sub) {
-      if (!evs.length) sub.textContent = "아직 담긴 일정이 없어요.";
+      if (!evs.length) sub.textContent = "";   /* 빈 안내는 아래 목록에서 한 번만 */
       else {
         var p = evs.filter(function (e) { return e.status === "plan"; }).length;
         sub.textContent = "일정 " + evs.length + "개 · 볼 영화 " + p + " · 본 영화 " + (evs.length - p);
@@ -580,12 +588,15 @@
 
   function populateTheaters(region, selected, customName) {
     if (!els.theater) return;
-    var list = THEATERS.filter(function (t) { return !region || t.regionSlug === region; });
-    var html = '<option value="">극장 선택 안 함</option>';
+    /* 60곳을 한꺼번에 늘어놓지 않는다 — 지역을 고르면 그 지역 극장만 보여 준다 */
+    var list = region ? THEATERS.filter(function (t) { return t.regionSlug === region; }) : [];
+    var html = region
+      ? '<option value="">극장 선택 안 함</option>'
+      : '<option value="">지역을 먼저 선택하세요</option>';
     list.forEach(function (t) {
       html += '<option value="' + esc(t.code) + '">' + esc(t.name) + " · " + esc(t.district) + "</option>";
     });
-    html += '<option value="__custom">＋ 직접 입력</option>';
+    if (region) html += '<option value="__custom">＋ 직접 입력</option>';
     els.theater.innerHTML = html;
     if (customName) {
       els.theater.value = "__custom";
@@ -605,8 +616,9 @@
     if (mv && mv.formats && mv.formats.length) {
       mv.formats.forEach(function (f) { if (list.indexOf(f) < 0) list.push(f); });
     }
-    FORMATS.forEach(function (f) { if (list.indexOf(f) < 0) list.push(f); });
-    var cur = current || (els.format.value && els.format.value !== "__" ? els.format.value : "2D");
+    if (!list.length) list = ["2D"];
+    if (current && list.indexOf(current) < 0) list.push(current);
+    var cur = current || (els.format.value && els.format.value !== "__" ? els.format.value : list[0]);
     if (list.indexOf(cur) < 0) cur = list[0];
     els.format.innerHTML = list.map(function (f) {
       return '<option value="' + esc(f) + '"' + (f === cur ? " selected" : "") + ">" + esc(f) + "</option>";
@@ -636,7 +648,7 @@
 
     if (els.id) els.id.value = entry ? entry.id : "";
     if (els.date) els.date.value = date;
-    if (els.time) els.time.value = entry ? (entry.time || "") : (status === "seen" ? "" : "19:30");
+    if (els.time) els.time.value = entry ? (entry.time || "") : "";
     if (els.note) els.note.value = entry ? entry.note : "";
     setStatus(status);
 
@@ -663,6 +675,8 @@
 
     var title = document.getElementById("calModalTitle");
     if (title) title.textContent = entry ? "일정 수정" : "캘린더에 담기";
+    var sheet = modal.querySelector(".cal-sheet");
+    if (sheet) sheet.scrollTop = 0;
     if (els.submit) els.submit.textContent = entry ? "수정 저장" : "캘린더에 저장";
     if (els.del) els.del.hidden = !entry;
     if (els.timeHint) els.timeHint.hidden = false;
@@ -966,7 +980,11 @@
     var m = state.view.m + n, y = state.view.y;
     if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
     state.view = { y: y, m: m };
+    /* 달을 넘기면 그 달로 선택 날짜도 함께 옮긴다 — 아래 상세가 지난달 날짜로 남지 않게 */
+    var o = parseDate(TODAY);
+    state.sel = (o && o.y === y && o.m === m) ? TODAY : (y + "-" + pad2(m) + "-01");
     renderMonth();
+    renderDay();
   }
   if (prevBtn) prevBtn.addEventListener("click", function () { shiftMonth(-1); });
   if (nextBtn) nextBtn.addEventListener("click", function () { shiftMonth(1); });
