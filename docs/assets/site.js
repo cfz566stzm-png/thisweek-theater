@@ -162,7 +162,7 @@
   window.addEventListener("beforeinstallprompt", function (ev) {
     ev.preventDefault();
     deferredPrompt = ev;
-    showBar("앱처럼 전체 화면으로 열고, 홈 화면에서 바로 시작해요.", true);
+    showBar("홈 화면에 추가하면 앱처럼 전체 화면으로 열려요.", true);
   });
 
   if (barClose) barClose.addEventListener("click", dismiss);
@@ -186,7 +186,7 @@
   if (isIOS && !standalone() && !dismissed()) {
     showBar(
       isSafari
-        ? "사파리 하단 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 열려요."
+        ? "사파리 공유 → ‘홈 화면에 추가’를 누르면 앱처럼 열려요."
         : "브라우저 메뉴의 ‘홈 화면에 추가’로 앱처럼 열 수 있어요.",
       false
     );
