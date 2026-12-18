@@ -100,9 +100,10 @@
     return m ? m.title : "영화";
   }
   function runtimeOf(e) {
-    if (e.runtime) return +e.runtime;
     var m = movieByCode[e.movie];
-    return m && m.runtimeMin ? m.runtimeMin : 150;
+    if (m && m.runtimeMin) return +m.runtimeMin;
+    if (e.runtime) return +e.runtime;
+    return 120;
   }
   function norm(e) {
     return {
@@ -137,7 +138,7 @@
         format: c.format || "2D",
         status: "seen",
         note: c.note || "",
-        runtime: (movieByCode[c.movie] || {}).runtimeMin || 150,
+        runtime: (movieByCode[c.movie] || {}).runtimeMin || 120,
         source: "card"
       };
     }).filter(function (e) { return parseDate(e.date); });
@@ -249,6 +250,7 @@
   function descOf(e) {
     var lines = [];
     if (e.format) lines.push("포맷: " + e.format);
+    lines.push("러닝타임: " + runtimeOf(e) + "분");
     lines.push("구분: " + (e.status === "plan" ? "볼 영화" : "본 영화"));
     if (e.note) lines.push("메모: " + e.note);
     lines.push("이번주극장 내 영화 캘린더에서 담은 일정");
@@ -291,8 +293,8 @@
     lines.push("END:VCALENDAR");
     return lines.join("\r\n") + "\r\n";
   }
-  function saveICS(filename, text) {
-    var blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+  function saveFile(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
     if (navigator.msSaveBlob) { navigator.msSaveBlob(blob, filename); return; }
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -307,6 +309,7 @@
       URL.revokeObjectURL(url);
     }, 8000);
   }
+  function saveICS(filename, text) { saveFile(filename, text, "text/calendar;charset=utf-8"); }
   function gcalUrl(e) {
     var text = "[영화] " + titleOf(e);
     var dates;
@@ -412,6 +415,8 @@
       (e.status === "plan" ? "볼 영화" : (e.source === "card" ? "관람 카드" : "본 영화")) + "</span></div>";
     h += '<h3 class="cal-item-title">' + esc(titleOf(e)) + "</h3>";
     if (meta.length) h += '<p class="cal-item-meta">' + esc(meta.join(" · ")) + "</p>";
+    var cnt = countdownHTML(e);
+    if (cnt) h += '<p class="cal-item-live">' + cnt + "</p>";
     if (e.note) h += '<p class="cal-item-note">' + esc(e.note) + "</p>";
     h += '<div class="cal-item-actions">';
     h += '<button type="button" class="cal-mini-btn" data-cal-act="ics" data-id="' + esc(e.id) + '">캘린더 앱 (.ics)</button>';
@@ -480,7 +485,7 @@
         '<span class="cal-up-date"><b>' + d.d + "</b><span>" + d.m + "월</span></span>" +
         '<span class="cal-up-body"><span class="cal-up-title">' + esc(titleOf(e)) + "</span>" +
         '<span class="cal-up-meta">' + esc(meta.join(" · ")) + "</span></span>" +
-        '<span class="cal-up-dday">' + dday(e.date) + "</span></button>";
+        '<span class="cal-up-side"><span class="cal-up-dday">' + dday(e.date) + "</span>" + countdownHTML(e) + "</span></button>";
     }).join("") + "</div>";
   }
 
@@ -518,6 +523,7 @@
     renderDay();
     renderUpcoming();
     renderWeekStrip();
+    updateLiveStrip();
   }
 
   /* ------------------------------------------------------------------ */
@@ -714,7 +720,7 @@
       format: els.format ? els.format.value : "2D",
       status: modalStatus,
       note: (els.note ? els.note.value : "").trim().slice(0, 60),
-      runtime: movie && movieByCode[movie] && movieByCode[movie].runtimeMin ? movieByCode[movie].runtimeMin : 150
+      runtime: movie && movieByCode[movie] && movieByCode[movie].runtimeMin ? movieByCode[movie].runtimeMin : 120
     };
   }
 
@@ -817,6 +823,243 @@
     return true;
   }
 
+
+  /* ------------------------------------------------------------------ */
+  /* 실시간 남은 시간 카운트다운 (1분마다 갱신)                          */
+  /* ------------------------------------------------------------------ */
+  function entryStartMs(e) {
+    if (!e || !e.time) return NaN;
+    var o = parseDate(e.date); if (!o) return NaN;
+    var tm = /^(\d{1,2}):(\d{2})$/.exec(e.time); if (!tm) return NaN;
+    return new Date(o.y, o.m - 1, o.d, +tm[1], +tm[2], 0, 0).getTime();
+  }
+  function fmtDur(ms) {
+    var mins = Math.max(1, Math.ceil(ms / 60000));
+    if (mins >= 1440) {
+      var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60);
+      return d + "일 " + h + "시간";
+    }
+    if (mins >= 60) {
+      var hh = Math.floor(mins / 60), mm = mins % 60;
+      return hh + "시간 " + mm + "분";
+    }
+    return mins + "분";
+  }
+  function countState(e, nowMs) {
+    var s = entryStartMs(e);
+    if (isNaN(s)) return null;
+    var en = s + runtimeOf(e) * 60000;
+    if (nowMs < s) return { state: "before", text: "시작까지 " + fmtDur(s - nowMs), start: s, end: en, pct: 0 };
+    if (nowMs < en) {
+      var pct = Math.max(0, Math.min(100, Math.round(((nowMs - s) / (en - s)) * 100)));
+      return { state: "playing", text: "상영 중 · 종료까지 " + fmtDur(en - nowMs), start: s, end: en, pct: pct };
+    }
+    return { state: "done", text: "상영 종료", start: s, end: en, pct: 100 };
+  }
+  function countdownHTML(e) {
+    if (!e || e.status !== "plan" || !e.time) return "";
+    var c = countState(e, Date.now());
+    if (!c) return "";
+    return '<span class="cal-count cal-count-' + c.state + '" data-cal-count data-start="' + c.start +
+      '" data-end="' + c.end + '" data-pct="' + c.pct + '">' + esc(c.text) + "</span>";
+  }
+  function refreshCountdowns(nowMs) {
+    nowMs = nowMs || Date.now();
+    var nodes = document.querySelectorAll("[data-cal-count]");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var s = +n.getAttribute("data-start"), en = +n.getAttribute("data-end");
+      if (!(s > 0) || !(en > s)) continue;
+      var state, text;
+      if (nowMs < s) { state = "before"; text = "시작까지 " + fmtDur(s - nowMs); }
+      else if (nowMs < en) {
+        state = "playing";
+        text = "상영 중 · 종료까지 " + fmtDur(en - nowMs);
+        n.setAttribute("data-pct", String(Math.max(0, Math.min(100, Math.round(((nowMs - s) / (en - s)) * 100)))));
+      } else { state = "done"; text = "상영 종료"; }
+      if (n.textContent !== text) n.textContent = text;
+      var cls = "cal-count cal-count-" + state;
+      if (n.className !== cls) n.className = cls;
+    }
+    updateLiveStrip(nowMs);
+  }
+  function liveTarget(nowMs) {
+    var list = allEntries().filter(function (e) { return e.status === "plan" && e.time; });
+    var playing = null, next = null;
+    list.forEach(function (e) {
+      var c = countState(e, nowMs);
+      if (!c) return;
+      if (c.state === "playing") {
+        if (!playing || c.end < playing.c.end) playing = { e: e, c: c };
+      } else if (c.state === "before") {
+        if (!next || c.start < next.c.start) next = { e: e, c: c };
+      }
+    });
+    return playing || next;
+  }
+  function updateLiveStrip(nowMs) {
+    var box = document.getElementById("calLive");
+    if (!box) return;
+    nowMs = nowMs || Date.now();
+    var hit = liveTarget(nowMs);
+    if (!hit) { box.hidden = true; box.innerHTML = ""; return; }
+    var e = hit.e, c = hit.c;
+    var meta = [];
+    if (e.theaterName) meta.push(e.theaterName);
+    if (e.format) meta.push(e.format);
+    meta.push(e.time + " 시작");
+    var bar = c.state === "playing"
+      ? '<span class="cal-live-bar" aria-hidden="true"><span style="width:' + c.pct + '%"></span></span>'
+      : "";
+    box.innerHTML = '<div class="cal-live-card cal-live-' + c.state + '">' +
+      '<span class="cal-live-dot" aria-hidden="true"></span>' +
+      '<span class="cal-live-body">' +
+      '<span class="cal-live-kicker">' + (c.state === "playing" ? "지금 상영 중" : "다음 영화") + "</span>" +
+      '<b class="cal-live-title">' + esc(titleOf(e)) + "</b>" +
+      '<span class="cal-live-meta">' + esc(meta.join(" · ")) + "</span>" +
+      "</span>" +
+      '<span class="cal-live-right">' +
+      '<span class="cal-count cal-count-' + c.state + '" data-cal-count data-start="' + c.start +
+      '" data-end="' + c.end + '" data-pct="' + c.pct + '">' + esc(c.text) + "</span>" + bar +
+      "</span></div>";
+    box.hidden = false;
+  }
+  var lastCountMin = -1;
+  function tickCountdowns() {
+    var now = Date.now(), min = Math.floor(now / 60000);
+    if (min === lastCountMin) return;
+    lastCountMin = min;
+    refreshCountdowns(now);
+  }
+  setInterval(tickCountdowns, 15000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tickCountdowns(); });
+
+  /* ------------------------------------------------------------------ */
+  /* 위젯 · 다이나믹 아일랜드 모달                                       */
+  /* ------------------------------------------------------------------ */
+  var wModal = document.getElementById("calWidgetModal");
+  var WIDGET_SAMPLE = [{ title: "어벤져스: 둠스데이", start: "2026-12-19T11:35:00+09:00", runtimeMin: 149, theater: "CGV 천안터미널", format: "ScreenX" }];
+  var widgetCode = "";
+  var wLastFocus = null;
+
+  function sampleEntry() {
+    return {
+      id: "sample-avengers-20250808",
+      movie: "20250808",
+      title: "어벤져스: 둠스데이",
+      date: "2026-12-19",
+      time: "11:35",
+      region: "chungnam",
+      theaterCode: "005064",
+      theaterName: "CGV 천안터미널",
+      format: "ScreenX",
+      status: "plan",
+      note: "",
+      runtime: 149,
+      source: "calendar"
+    };
+  }
+  function planEntriesWithTime() {
+    return allEntries().filter(function (e) {
+      return e.status === "plan" && e.time && parseDate(e.date) && e.date >= TODAY;
+    }).sort(byDateTime);
+  }
+  function widgetSchedules() {
+    var list = planEntriesWithTime().map(function (e) {
+      var tm = /^(\d{1,2}):(\d{2})$/.exec(e.time) || [0, "19", "30"];
+      return {
+        title: titleOf(e),
+        start: e.date + "T" + pad2(+tm[1]) + ":" + tm[2] + ":00+09:00",
+        runtimeMin: runtimeOf(e),
+        theater: e.theaterName || "",
+        format: e.format || ""
+      };
+    });
+    if (!list.length) {
+      list = WIDGET_SAMPLE.map(function (s) {
+        return { title: s.title, start: s.start, runtimeMin: s.runtimeMin, theater: s.theater, format: s.format };
+      });
+    }
+    return list;
+  }
+  function buildWidgetCode() {
+    var tplEl = document.getElementById("calWidgetTpl");
+    var tpl = tplEl ? tplEl.textContent : "";
+    var json = JSON.stringify(widgetSchedules(), null, 2).replace(/</g, "\\u003c");
+    return tpl.replace("__SCHEDULES__", function () { return json; });
+  }
+  function renderWidgetModal() {
+    if (!wModal) return;
+    var fromCal = planEntriesWithTime();
+    var sched = widgetSchedules();
+    widgetCode = buildWidgetCode();
+    var codeEl = document.getElementById("cwCode");
+    if (codeEl) codeEl.textContent = widgetCode;
+    var note = document.getElementById("cwSourceNote");
+    if (note) {
+      if (fromCal.length) {
+        note.textContent = "내 캘린더 일정 " + sched.length + "개를 코드에 자동으로 담았어요 · " +
+          sched.map(function (x) { return x.title; }).join(", ");
+      } else {
+        note.textContent = "아직 담긴 일정이 없어 기본 예시(어벤져스: 둠스데이 · 12.19 11:35 · CGV 천안터미널 · ScreenX)로 만들었어요.";
+      }
+    }
+    var icsNote = document.getElementById("cwIcsNote");
+    if (icsNote) {
+      if (fromCal.length) icsNote.textContent = "내 캘린더의 볼 영화 " + fromCal.length + "개(러닝타임 반영)가 .ics 파일에 들어갑니다.";
+      else icsNote.textContent = "담긴 일정이 없으면 기본 예시(어벤져스: 둠스데이 · 149분)로 .ics 파일을 만들어요.";
+    }
+    var copyBtn = document.getElementById("cwCopy");
+    if (copyBtn) copyBtn.removeAttribute("data-copied");
+  }
+  function openWidgetModal() {
+    if (!wModal) return;
+    wLastFocus = document.activeElement;
+    renderWidgetModal();
+    wModal.hidden = false;
+    document.body.classList.add("cal-lock");
+    var c = document.getElementById("cwCopy");
+    if (c) setTimeout(function () { c.focus(); }, 30);
+  }
+  function closeWidgetModal() {
+    if (!wModal || wModal.hidden) return;
+    wModal.hidden = true;
+    document.body.classList.remove("cal-lock");
+    if (wLastFocus && wLastFocus.focus) wLastFocus.focus();
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text, cb) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(fallbackCopy(text)); });
+    } else {
+      cb(fallbackCopy(text));
+    }
+  }
+  function selectNodeText(node) {
+    if (!node || !window.getSelection || !document.createRange) return;
+    try {
+      var r = document.createRange();
+      r.selectNodeContents(node);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+    } catch (e) {}
+  }
+
   /* ------------------------------------------------------------------ */
   /* events                                                              */
   /* ------------------------------------------------------------------ */
@@ -843,7 +1086,9 @@
   if (form) form.addEventListener("submit", onSubmit);
 
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape" && modal && !modal.hidden) closeModal();
+    if (ev.key !== "Escape") return;
+    if (wModal && !wModal.hidden) { closeWidgetModal(); return; }
+    if (modal && !modal.hidden) closeModal();
   });
 
   if (modal) {
@@ -882,6 +1127,11 @@
     var node = ev.target;
     while (node && node !== document) {
       if (node.getAttribute) {
+        if (node.getAttribute("data-cal-widget-open") !== null) {
+          ev.preventDefault();
+          openWidgetModal();
+          return;
+        }
         if (node.getAttribute("data-cal-movie") !== null) {
           ev.preventDefault();
           openModal({ movie: node.getAttribute("data-cal-movie") || "" });
@@ -977,6 +1227,62 @@
     renderAll();
   });
 
+  if (wModal) {
+    wModal.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (t && t.getAttribute && t.getAttribute("data-cal-wclose") !== null) closeWidgetModal();
+    });
+    wModal.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { closeWidgetModal(); return; }
+      if (ev.key === "Tab") {
+        var f = wModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        var vis = [];
+        for (var i = 0; i < f.length; i++) {
+          if (f[i].offsetParent !== null || f[i] === document.activeElement) vis.push(f[i]);
+        }
+        if (!vis.length) return;
+        var first = vis[0], last = vis[vis.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
+  var cwCopy = document.getElementById("cwCopy");
+  if (cwCopy) cwCopy.addEventListener("click", function () {
+    var code = widgetCode || buildWidgetCode();
+    copyText(code, function (ok) {
+      if (ok) {
+        toast("위젯 코드를 복사했습니다. Scriptable에 붙여넣어 보세요.");
+        cwCopy.textContent = "복사됨 ✓";
+        cwCopy.setAttribute("data-copied", "1");
+        setTimeout(function () { cwCopy.textContent = "코드 복사"; }, 1800);
+      } else {
+        toast("복사가 안 됐어요. 코드 상자를 눌러 전체 선택한 뒤 복사해 주세요.");
+        selectNodeText(document.getElementById("cwCode"));
+      }
+    });
+  });
+
+  var cwDownload = document.getElementById("cwDownload");
+  if (cwDownload) cwDownload.addEventListener("click", function () {
+    var code = widgetCode || buildWidgetCode();
+    saveFile("이번주극장_위젯.js", code, "text/javascript;charset=utf-8");
+    toast("Scriptable 위젯 파일(이번주극장_위젯.js)을 내려받았습니다.");
+  });
+
+  var cwIcsBtn = document.getElementById("cwIcsBtn");
+  if (cwIcsBtn) cwIcsBtn.addEventListener("click", function () {
+    var list = planEntriesWithTime();
+    var usedSample = false;
+    if (!list.length) { list = [sampleEntry()]; usedSample = true; }
+    var name = list.length === 1 ? "thisweek-theater-" + list[0].date + ".ics" : "thisweek-theater-calendar.ics";
+    saveICS(name, icsCalendar(list, "이번주극장 내 영화 일정"));
+    toast(usedSample
+      ? "기본 예시 일정으로 캘린더 파일을 만들었습니다. 열어서 아이폰 캘린더에 추가하세요."
+      : "내 일정 " + list.length + "개(러닝타임 반영)를 캘린더 파일로 만들었습니다.");
+  });
+
   var exportAll = document.getElementById("calExportAll");
   if (exportAll) {
     exportAll.addEventListener("click", function () {
@@ -988,4 +1294,5 @@
   }
 
   renderAll();
+  lastCountMin = Math.floor(Date.now() / 60000);
 })();
