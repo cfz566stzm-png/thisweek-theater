@@ -122,8 +122,8 @@
   }
 
   function emptyHtml(q) {
-    return '<div class="sr-empty"><b>‘' + esc(q) + '’에 맞는 영화가 없어요.</b>' +
-      '<span>제목·감독·장르나 초성(예: ㅇㅂㅈㅅ)으로 다시 찾아보세요.</span>' +
+    return '<div class="sr-empty"><b>‘' + esc(q) + '’에 맞는 영화가 없습니다.</b>' +
+      '<span>다른 검색어나 초성(예: ㅇㅂㅈㅅ)으로 찾으세요.</span>' +
       suggestChips(true) + '</div>';
   }
 
@@ -148,21 +148,22 @@
     words += '</div>';
     if (compact) return movies + words;
     return '<div class="so-sg-group"><span class="sg-k">많이 보는 영화</span>' + movies + "</div>" +
-      '<div class="so-sg-group"><span class="sg-k">이렇게 찾아보세요</span>' + words + "</div>";
+      '<div class="so-sg-group"><span class="sg-k">추천 검색어</span>' + words + "</div>";
   }
   function startHtml() {
-    return '<div class="so-empty-start"><h3>이번 주 많이 보는 영화부터</h3>' + suggestChips(false) + '</div>';
+    return '<div class="so-empty-start"><h3>많이 보는 영화</h3>' + suggestChips(false) + '</div>';
   }
 
   /* ---------- 검색창 한 개를 붙이는 함수 ---------- */
-  function bindBox(box) {
+  function bindBox(box, opts) {
     if (!box) return null;
+    var isolated = !!(opts && opts.isolated);   /* 검색 시트는 통합 뷰 필터와 상태를 공유하지 않는다 */
     var input = box.querySelector(".ms-input");
     var list = box.querySelector("[data-ms-list]");
     var clear = box.querySelector("[data-ms-clear]");
     var noDrop = box.getAttribute("data-ms-nodrop") === "1";
     if (!input) return null;
-    var api = { box: box, input: input, results: [], active: -1 };
+    var api = { box: box, input: input, results: [], active: -1, isolated: isolated };
 
     function paint() {
       var q = input.value.trim();
@@ -179,7 +180,9 @@
       }
       api.active = api.results.length ? 0 : -1;
       var shown = api.results.slice(0, 7);
-      list.innerHTML = '<div class="sr-head"><b>' + api.results.length + '</b>편 찾음<span>↑↓ 이동 · Enter 열기</span></div>' +
+      var zeroCls = api.results.length ? "" : ' class="is-zero"';
+      list.innerHTML = '<div class="sr-head"><b' + zeroCls + '>' + api.results.length + '</b>편 찾음' +
+        '<span class="sr-keys">↑↓ 이동 · Enter 열기</span></div>' +
         (shown.length ? shown.map(function (m, i) { return resultHtml(m, i, i === api.active); }).join("")
                       : emptyHtml(q)) +
         (api.results.length > shown.length
@@ -208,13 +211,16 @@
       window.location.href = ROOT + "movies/" + m.s + "/";
     }
 
+    function pushQuery(force) {
+      if (!isolated) emitQuery(input.value, api, force);
+    }
     input.addEventListener("input", function () {
       paint();
-      emitQuery(input.value, api);
+      pushQuery();
     });
     input.addEventListener("compositionend", function () {
       paint();
-      emitQuery(input.value, api);
+      pushQuery();
     });
     input.addEventListener("focus", function () {
       if (input.value.trim()) paint();
@@ -224,7 +230,7 @@
       else if (e.key === "ArrowUp") { e.preventDefault(); setActive(api.active - 1); }
       else if (e.key === "Enter") {
         if (api.active >= 0) { e.preventDefault(); go(api.active); }
-        else if (input.value.trim()) { e.preventDefault(); emitQuery(input.value, api, true); }
+        else if (input.value.trim()) { e.preventDefault(); pushQuery(true); }
       } else if (e.key === "Escape") {
         if (list && !list.hidden) { list.hidden = true; input.setAttribute("aria-expanded", "false"); }
         else { input.blur(); closeOverlay(); }
@@ -233,16 +239,19 @@
     if (clear) clear.addEventListener("click", function () {
       input.value = "";
       paint();
-      emitQuery("", api);
+      pushQuery();
       input.focus();
     });
     box.addEventListener("click", function (ev) {
+      /* 칩을 누르면 paint()가 목록을 다시 그리며 눌린 칩이 DOM에서 빠진다.
+         바깥 클릭으로 오인해 목록을 닫지 않도록 이 클릭을 표시해 둔다. */
+      box.__insideClick = ev;
       var sg = ev.target.closest("[data-sg-q]");
       if (sg) {
         ev.preventDefault();
         input.value = sg.getAttribute("data-sg-q") || "";
         paint();
-        emitQuery(input.value, api);
+        pushQuery();
         input.focus();
         return;
       }
@@ -250,7 +259,7 @@
       if (!act) return;
       if (act.hasAttribute("data-sr-all")) {
         ev.preventDefault();
-        emitQuery(input.value, api, true);
+        pushQuery(true);
         closeOverlay();
       }
       /* 예고편·캘린더 버튼은 각각 site.js·calendar.js가 처리하고, 여기서는 시트만 닫는다 */
@@ -258,6 +267,7 @@
     });
     document.addEventListener("click", function (ev) {
       if (!list || list.hidden) return;
+      if (box.__insideClick === ev) return;
       if (box.contains(ev.target)) return;
       /* 시트를 연 돋보기 버튼 클릭으로 방금 연 목록은 닫지 않는다 */
       if (ev.target.closest && ev.target.closest("[data-search-open]")) return;
@@ -265,7 +275,7 @@
       input.setAttribute("aria-expanded", "false");
     });
     document.addEventListener("compositionend", function (ev) {
-      if (ev.target === input) { paint(); emitQuery(input.value, api); }
+      if (ev.target === input) { paint(); pushQuery(); }
     }, true);
     api.paint = paint;
     return api;
@@ -346,7 +356,7 @@
         }
       }
     }
-    if (countEl) countEl.textContent = String(shown);
+    if (countEl) { countEl.textContent = String(shown); countEl.classList.toggle("is-zero", shown === 0); }
     updateChipCounts();
     if (noteEl) {
       var bits = [];
@@ -474,9 +484,9 @@
     lastFocus = document.activeElement;
     overlay.hidden = false;
     document.body.classList.add("cal-lock");
-    if (!overlayApi) overlayApi = bindBox(overlay.querySelector("[data-msearch]"));
+    if (!overlayApi) overlayApi = bindBox(overlay.querySelector("[data-msearch]"), { isolated: true });
     if (overlayInput) {
-      overlayInput.value = state.q || "";
+      overlayInput.value = "";
       window.setTimeout(function () { try { overlayInput.focus(); } catch (e) {} }, 30);
       try { overlayApi.paint(); } catch (e) {}
     }
@@ -519,7 +529,7 @@
     var box = document.querySelector('[data-ms-uid="' + id + '"]');
     if (box) { var api = bindBox(box); if (api) boxes.push(api); }
   });
-  if (overlay) overlayApi = bindBox(overlay.querySelector("[data-msearch]"));
+  if (overlay) overlayApi = bindBox(overlay.querySelector("[data-msearch]"), { isolated: true });
 
 
   /* 검색 결과의 예고편·캘린더 버튼: 각각 site.js·calendar.js가 처리하므로 여기서는 시트만 닫는다 */

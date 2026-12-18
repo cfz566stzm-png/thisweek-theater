@@ -35,7 +35,7 @@
  {
   "slug": "yearend-classics",
   "kicker": "RE-RELEASE",
-  "title": "연말, 다시 극장에서 — 재개봉 클래식",
+  "title": "연말 재개봉 클래식",
   "short": "이터널 선샤인, 베를린 천사의 시, 라라랜드까지. 12.17 KOBIS 집계에 잡힌 재개봉·기념상영 9편.",
   "band": [
    "#a9802b",
@@ -76,7 +76,7 @@
  {
   "slug": "christmas-screenings",
   "kicker": "CHRISTMAS WEEK",
-  "title": "크리스마스 주간 스크린 — 기적·캐럴·산타",
+  "title": "크리스마스 주간 상영작",
   "short": "크리스마스에 기적을 만날 확률, 러브 액츄얼리, 스크루지와 아이들을 위한 산타·아기상어.",
   "band": [
    "#1f6049",
@@ -112,7 +112,7 @@
  {
   "slug": "dune-trilogy",
   "kicker": "MARATHON",
-  "title": "듄 3부작, 한 주에 이어 보기",
+  "title": "듄 3부작 몰아보기",
   "short": "듄: 파트2 → 듄: 파트 2 특별판 → 듄: 파트 3. 이번 주 KOBIS 집계에 함께 보이는 세 편.",
   "band": [
    "#0f2c44",
@@ -140,7 +140,7 @@
  {
   "slug": "family-animation",
   "kicker": "FAMILY",
-  "title": "아이와 함께 — 이번 주 가족 애니메이션",
+  "title": "이번 주 가족 애니메이션",
   "short": "짱구, 치이카와, 헥스, 아기상어, 미션산타, 그리고 12.24 개봉 앵그리버드 3까지.",
   "band": [
    "#2c5a36",

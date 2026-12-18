@@ -67,7 +67,7 @@
     if (modalFoot) {
       modalFoot.innerHTML = "";
       var who = document.createElement("span");
-      who.textContent = "YouTube 공식 채널 영상 · 개인정보 보호 강화 모드(youtube-nocookie.com)로 재생합니다.";
+      who.textContent = "YouTube 공식 채널 · youtube-nocookie.com 재생";
       modalFoot.appendChild(who);
       if (channelUrl) {
         modalFoot.appendChild(document.createTextNode(" "));
@@ -80,7 +80,11 @@
       }
     }
     modalFrame.innerHTML = "";
-    modalFrame.appendChild(iframe(id, (movie || "영화") + " 공식 예고편"));
+    modalFrame.classList.add("is-loading");
+    var mf = iframe(id, (movie || "영화") + " 공식 예고편");
+    mf.addEventListener("load", function () { modalFrame.classList.remove("is-loading"); });
+    modalFrame.appendChild(mf);
+    window.setTimeout(function () { modalFrame.classList.remove("is-loading"); }, 4000);
     modal.hidden = false;
     document.body.classList.add("cal-lock");
     var closeBtn = modal.querySelector("[data-trailer-close]");

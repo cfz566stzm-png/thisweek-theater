@@ -41,8 +41,8 @@
   ],
   "shortcuts": [
     {
-      "name": "이번 주 캘린더",
-      "short_name": "주간",
+      "name": "주간 상영표",
+      "short_name": "상영표",
       "url": "./week/2026-w51/"
     },
     {

@@ -48,6 +48,7 @@
   theaters.forEach(function (t) { theaterByCode[t.code] = t; });
 
   var DECK_KEY = "ibk_deck_v2";
+  var STATE_KEY = "ibk_card_state_v1";   /* 통합 뷰 ↔ /cards/ 사이에 뽑은 카드 상태를 공유한다 */
   var GRADES = (data.grades && data.grades.length) ? data.grades : [
     { key: "C", name: "일반", desc: "홀로그램 없는 매트 카드" },
     { key: "R", name: "레어", desc: "은은한 메탈릭 보더" },
@@ -143,21 +144,37 @@
     try { lastPick[key] = code; localStorage.setItem(LAST_KEY, JSON.stringify(lastPick)); } catch (e) {}
   }
   var hintEl = document.getElementById("theaterHint");
-  if (hintEl) {
-    hintEl.textContent = remembered("theater", theaterByCode)
-      ? "최근에 고른 극장이 기본으로 선택돼요."
-      : "최근에 고른 극장이 없어 목록 첫 극장으로 시작해요. 바꿔 주세요.";
-  }
+  if (hintEl) hintEl.textContent = "";
   var state = {
     movie: movieByCode["20250808"] ? "20250808" : (movies.length ? movies[0].code : ""),
     date: "2026-12-18",
-    theater: remembered("theater", theaterByCode) || (theaters.length ? theaters[0].code : ""),
+    theater: remembered("theater", theaterByCode) || "",
     format: "2D",
     note: "",
     user: "",
     grade: null,
     filter: "ALL"
   };
+  var savedState = null;
+  try { savedState = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) { savedState = null; }
+  if (savedState && typeof savedState === "object") {
+    if (savedState.movie && movieByCode[savedState.movie]) state.movie = savedState.movie;
+    if (savedState.date) state.date = String(savedState.date).slice(0, 10);
+    if (savedState.theater && theaterByCode[savedState.theater]) state.theater = savedState.theater;
+    if (savedState.format) state.format = String(savedState.format).slice(0, 20);
+    if (savedState.note) state.note = String(savedState.note).slice(0, 60);
+    if (savedState.user) state.user = String(savedState.user).slice(0, 20);
+    if (savedState.grade && GRADE_BY_KEY[savedState.grade]) state.grade = savedState.grade;
+    if (savedState.filter) state.filter = String(savedState.filter);
+  }
+  function persistState() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        movie: state.movie, date: state.date, theater: state.theater, format: state.format,
+        note: state.note, user: state.user, grade: state.grade || null, filter: state.filter
+      }));
+    } catch (e) {}
+  }
   var flipped = false;
 
   /* ---------- 영화 특징 → 카드 테마 · 아이콘 ---------- */
@@ -565,7 +582,7 @@
   }
 
   function currentMovie() { return movieByCode[state.movie] || movies[0] || null; }
-  function currentTheater() { return theaterByCode[state.theater] || theaters[0] || null; }
+  function currentTheater() { return state.theater ? (theaterByCode[state.theater] || null) : null; }
   function filteredMovies() {
     if (state.filter === "ALL") return movies;
     return movies.filter(function (m) { return (m.formats || []).indexOf(state.filter) >= 0; });
@@ -643,12 +660,12 @@
     }
 
     el.date.textContent = state.date || "-";
-    el.theater.textContent = t ? t.name : "-";
+    el.theater.textContent = t ? t.name : "극장 미선택";
     el.format.textContent = state.format || "2D";
-    el.note.textContent = state.note ? "“" + cut(state.note, 60) + "”" : "한 줄 기록을 남겨 보세요.";
+    el.note.textContent = state.note ? "“" + cut(state.note, 60) + "”" : "한 줄 기록 없음";
     el.backTitle.textContent = m.title;
-    el.backNote.textContent = state.note || "(아직 한 줄 기록이 없습니다)";
-    el.backMeta.textContent = (state.date || "-") + " · " + (t ? t.name : "-") + " · " + (state.format || "2D") + (state.user ? " · by " + state.user : "");
+    el.backNote.textContent = state.note || "기록 없음";
+    el.backMeta.textContent = (state.date || "-") + " · " + (t ? t.name : "극장 미선택") + " · " + (state.format || "2D") + (state.user ? " · by " + state.user : "");
     if (el.backNo) el.backNo.textContent = "NO. " + serial;
     if (el.backMovie) {
       el.backMovie.textContent = [m.genre, m.runtime, rm.short, (m.formats || []).join(" · "), m.director ? "감독 " + m.director : ""].filter(Boolean).join(" · ");
@@ -877,18 +894,21 @@
     updatePickerSelection();
     render();
     refreshShare();
+    persistState();
   }
 
   if (el.movieSel) el.movieSel.addEventListener("change", function () { selectMovie(el.movieSel.value); });
-  if (el.dateIn) el.dateIn.addEventListener("input", function () { state.date = el.dateIn.value || "2026-12-18"; render(); });
+  if (el.dateIn) el.dateIn.addEventListener("input", function () { state.date = el.dateIn.value || "2026-12-18"; render(); refreshShare(); persistState(); });
   if (el.theaterSel) el.theaterSel.addEventListener("change", function () {
     state.theater = el.theaterSel.value;
-    remember("theater", state.theater);
+    if (state.theater) remember("theater", state.theater);
     render();
+    refreshShare();
+    persistState();
   });
-  if (el.formatSel) el.formatSel.addEventListener("change", function () { state.format = el.formatSel.value; render(); refreshShare(); });
-  if (el.noteIn) el.noteIn.addEventListener("input", function () { state.note = el.noteIn.value.slice(0, 60); render(); });
-  if (el.userIn) el.userIn.addEventListener("input", function () { state.user = el.userIn.value.slice(0, 20); render(); });
+  if (el.formatSel) el.formatSel.addEventListener("change", function () { state.format = el.formatSel.value; render(); refreshShare(); persistState(); });
+  if (el.noteIn) el.noteIn.addEventListener("input", function () { state.note = el.noteIn.value.slice(0, 60); render(); refreshShare(); persistState(); });
+  if (el.userIn) el.userIn.addEventListener("input", function () { state.user = el.userIn.value.slice(0, 20); render(); refreshShare(); persistState(); });
 
   if (el.formatChips) {
     Array.prototype.forEach.call(el.formatChips.querySelectorAll(".fchip"), function (btn) {
@@ -934,6 +954,7 @@
       el.live.textContent = g + " 등급을 뽑았습니다. " + info.name + " 카드.";
     }
     refreshShare();
+    persistState();
     return g;
   }
   if (el.drawBtn) el.drawBtn.addEventListener("click", function () { doDraw(); });
@@ -976,7 +997,7 @@
     if (el.deckNote) {
       if (state.filter !== "ALL" && deck.length) {
         el.deckNote.hidden = false;
-        el.deckNote.textContent = state.filter + " 필터 적용 중 — 전체 " + deck.length + "장 중 " + visible.length + "장만 표시합니다.";
+        el.deckNote.textContent = state.filter + " 필터 · 전체 " + deck.length + "장 중 " + visible.length + "장";
       } else {
         el.deckNote.hidden = true;
         el.deckNote.textContent = "";
@@ -988,7 +1009,7 @@
       var empty = document.createElement("div");
       empty.className = "empty-deck";
       empty.style.gridColumn = "1 / -1";
-      empty.textContent = "아직 담긴 카드가 없습니다. 위에서 영화를 고르고 ‘카드 뽑기’ → ‘내 덱에 담기’를 눌러 보세요.";
+      empty.textContent = "내 덱에 담은 카드가 없습니다.";
       el.deckGrid.appendChild(empty);
       return;
     }
@@ -996,7 +1017,7 @@
       var none = document.createElement("div");
       none.className = "empty-deck";
       none.style.gridColumn = "1 / -1";
-      none.textContent = "이 포맷 필터에 맞는 카드가 내 덱에 없습니다. 다른 포맷을 고르거나 새 카드를 담아 보세요.";
+      none.textContent = "이 포맷의 카드가 내 덱에 없습니다.";
       el.deckGrid.appendChild(none);
       return;
     }
@@ -1049,6 +1070,8 @@
         updatePickerSelection();
         renderDeck();
         render();
+        refreshShare();
+        persistState();
         setFlipped(false); resetTilt();
         if (el.card.scrollIntoView) el.card.scrollIntoView({ behavior: "smooth", block: "center" });
       });
@@ -1057,6 +1080,11 @@
   }
 
   if (el.saveBtn) el.saveBtn.addEventListener("click", function () {
+    if (!state.theater) {
+      if (el.copyStatus) el.copyStatus.textContent = "극장을 먼저 선택해 주세요.";
+      if (el.theaterSel) el.theaterSel.focus();
+      return;
+    }
     var firstDraw = false;
     if (!state.grade) { doDraw(); firstDraw = true; }
     var deck = loadDeck();
@@ -1065,11 +1093,13 @@
     var exists = deck.some(function (c) { return cardKey(c) === key; });
     if (!exists) { deck.unshift(item); saveDeck(deck.slice(0, 60)); }
     renderDeck();
+    refreshShare();
+    persistState();
     if (el.copyStatus) {
       var info = state.grade ? GRADE_BY_KEY[state.grade] : null;
       el.copyStatus.textContent = exists
         ? "이미 내 덱에 있는 카드입니다."
-        : (firstDraw ? "카드를 뽑아 " : "") + (info ? state.grade + " (" + info.name + ") 등급 카드를 " : "카드를 ") + "내 덱에 담았습니다. (이 브라우저에만 저장)";
+        : (info ? state.grade + " 등급 카드를 " : "카드를 ") + "내 덱에 담았습니다.";
     }
   });
 
@@ -1078,10 +1108,10 @@
     q.set("movie", state.movie);
     q.set("d", state.date || "");
     q.set("t", state.theater || "");
-    q.set("f", state.format || "2D");
-    if (state.note) q.set("n", state.note);
-    if (state.user) q.set("u", state.user);
-    if (state.grade) q.set("g", state.grade);
+    q.set("format", state.format || "2D");
+    if (state.note) q.set("note", state.note);
+    if (state.user) q.set("user", state.user);
+    if (state.grade) q.set("tier", state.grade);
     q.set("s", "1");
     return location.origin + location.pathname + "?" + q.toString();
   }
@@ -1102,30 +1132,34 @@
   if (el.shareBtn) el.shareBtn.addEventListener("click", function () {
     refreshShare();
     var url = el.shareIn.value;
-    function ok() { if (el.copyStatus) el.copyStatus.textContent = "공유 링크를 복사했습니다. 친구에게 보내면 같은 카드가 열립니다."; }
-    function fail() { if (el.shareIn) { el.shareIn.focus(); el.shareIn.select(); } if (el.copyStatus) el.copyStatus.textContent = "링크를 직접 선택해 복사해 주세요."; }
+    function ok() { if (el.copyStatus) el.copyStatus.textContent = "공유 링크를 복사했습니다."; }
+    function fail() { if (el.shareIn) { el.shareIn.focus(); el.shareIn.select(); } if (el.copyStatus) el.copyStatus.textContent = "링크를 직접 선택해 복사하세요."; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(ok, fail);
     } else fail();
   });
 
-  /* URL params → received / shared card */
+  /* URL params → received / shared card (format·tier, 예전 f·g 링크도 읽는다) */
   function readParams() {
     var q = new URLSearchParams(location.search);
-    if (!q.has("movie") && !q.has("d") && !q.has("t") && !q.has("n") && !q.has("g")) return false;
+    if (!q.has("movie") && !q.has("d") && !q.has("t") && !q.has("n") && !q.has("g") && !q.has("tier") && !q.has("format")) return false;
     if (q.get("movie") && movieByCode[q.get("movie")]) state.movie = q.get("movie");
     if (q.get("d")) state.date = q.get("d").slice(0, 10);
     if (q.get("t") && theaterByCode[q.get("t")]) state.theater = q.get("t");
-    if (q.get("f")) state.format = q.get("f").slice(0, 20);
-    if (q.get("n")) state.note = q.get("n").slice(0, 60);
-    if (q.get("u")) state.user = q.get("u").slice(0, 20);
-    if (q.get("g") && GRADE_BY_KEY[q.get("g")]) state.grade = q.get("g");
+    var fm = q.get("format") || q.get("f");
+    if (fm) state.format = fm.slice(0, 20);
+    var nt = q.get("note") || q.get("n");
+    if (nt) state.note = nt.slice(0, 60);
+    var us = q.get("user") || q.get("u");
+    if (us) state.user = us.slice(0, 20);
+    var tr = q.get("tier") || q.get("g");
+    if (tr && GRADE_BY_KEY[tr]) state.grade = tr;
     if (el.received) {
       el.received.hidden = false;
       if (el.receivedText) {
-        var from = q.get("u") ? q.get("u") + "님이 보낸 " : "친구가 보낸 ";
-        var gtxt = (q.get("g") && GRADE_BY_KEY[q.get("g")]) ? " (" + q.get("g") + " 등급)" : "";
-        el.receivedText.textContent = from + "관람 카드" + gtxt + "입니다. 아래 ‘이 카드를 내 덱에 담기’로 받아 두세요.";
+        var from = us ? us + "님이 보낸 " : "공유된 ";
+        var gtxt = (tr && GRADE_BY_KEY[tr]) ? " (" + tr + " 등급)" : "";
+        el.receivedText.textContent = from + "관람 카드" + gtxt + "입니다.";
       }
     }
     return true;
@@ -1135,6 +1169,7 @@
     var item = deckItemFromState();
     if (!deck.some(function (c) { return cardKey(c) === cardKey(item); })) { deck.unshift(item); saveDeck(deck.slice(0, 60)); }
     renderDeck();
+    persistState();
     if (el.received) el.received.hidden = true;
     if (el.copyStatus) el.copyStatus.textContent = "받은 카드를 내 덱에 담았습니다.";
   });
@@ -1142,6 +1177,7 @@
   var hadParams = readParams();
   var startM = currentMovie();
   if (startM && (startM.formats || []).indexOf(state.format) < 0) state.format = (startM.formats && startM.formats[0]) || "2D";
+  if (hadParams) persistState();
   updateFilterUi();
   rebuildMovieOptions();
   syncFormatOptions(true);
