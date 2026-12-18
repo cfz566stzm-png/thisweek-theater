@@ -138,6 +138,10 @@ def week_url(root):
     return f"{root}week/{WEEK_SLUG}/"
 
 
+def calendar_url(root):
+    return f"{root}calendar/"
+
+
 def cards_url(root, query=""):
     return f"{root}cards/{query}"
 
@@ -185,6 +189,7 @@ def format_youtube(query):
 # ---------------------------------------------------------------------------
 NAV = [
     ("week", "이번 주 캘린더", "week/2026-w51/"),
+    ("calendar", "내 캘린더", "calendar/"),
     ("movies", "영화", "movies/"),
     ("theaters", "극장", "theaters/"),
     ("cards", "관람 카드", "cards/"),
@@ -233,6 +238,7 @@ def footer_html(root):
         <h4>둘러보기</h4>
         <a href="{root}index.html">홈</a>
         <a href="{week_url(root)}">이번 주 극장 캘린더</a>
+        <a href="{calendar_url(root)}">내 영화 캘린더</a>
         <a href="{cards_url(root)}">관람 카드 덱</a>
         <a href="{movies_index_url(root)}">영화 42편</a>
         <a href="{theaters_index_url(root)}">극장 60곳</a>
@@ -253,7 +259,7 @@ def footer_html(root):
 </footer>"""
 
 
-def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class="", og_type="website", head_extra=""):
+def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class="", og_type="website", head_extra="", cal=False):
     canonical = BASE + path
     full_title = title if SITE in title else f"{title} — {SITE}"
     ld = ""
@@ -261,6 +267,8 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
         arr = jsonld if isinstance(jsonld, list) else [jsonld]
         for obj in arr:
             ld += f'<script type="application/ld+json">{json_ld(obj)}</script>\n'
+    cal_html = (calendar_modal_html(root) + calendar_data_html(root)) if cal else ""
+    cal_script = f'\n<script src="{root}assets/calendar.js" defer></script>' if cal else ""
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -292,7 +300,8 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 {body}
 </main>
 {footer_html(root)}
-<script src="{root}assets/app.js" defer></script>
+{cal_html}
+<script src="{root}assets/app.js" defer></script>{cal_script}
 </body>
 </html>"""
 
@@ -313,7 +322,7 @@ def crumbs(root, items):
 # ---------------------------------------------------------------------------
 # Reusable cards
 # ---------------------------------------------------------------------------
-def movie_card(m, root, show_syn=False):
+def movie_card(m, root, show_syn=False, with_cal=True):
     aud = ""
     if m.get("dailyRank"):
         aud = f'<span>12.17 {m["dailyRank"]}위 · {fmt_num(m["dailyAudience"])}명</span>'
@@ -322,7 +331,7 @@ def movie_card(m, root, show_syn=False):
     else:
         aud = f'<span>{e(m["rating"] or "등급 정보 없음")}</span>'
     syn = f'<p class="syn">{e(m["synopsis"][:120])}…</p>' if (show_syn and m.get("synopsis")) else ""
-    return f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}">
+    card = f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}">
   <div class="top">{tag_pill(m["tag"])}<span class="genre">{e(m["genre"] or "영화")}</span></div>
   <h3>{e(m["title"])}</h3>
   <div class="en">{e(m["titleEn"])}</div>
@@ -330,6 +339,11 @@ def movie_card(m, root, show_syn=False):
   {syn}
   <div class="foot">{aud}<span class="link-arrow" aria-hidden="true">보기 →</span></div>
 </a>"""
+    if not with_cal:
+        return card
+    return f"""<div class="movie-item">{card}
+  <button class="cal-add-btn" type="button" data-cal-movie="{e(m["code"])}" aria-label="{e(m["title"])} 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button>
+</div>"""
 
 
 def movie_card_mini(m, root):
@@ -393,6 +407,192 @@ def special_card(s, root):
 
 
 # ---------------------------------------------------------------------------
+# MY MOVIE CALENDAR — data, modal, widget
+# ---------------------------------------------------------------------------
+CAL_FORMATS = ["2D", "IMAX", "4DX", "ScreenX", "Dolby Cinema", "리클라이너", "3D", "기타"]
+
+
+def runtime_minutes(m_or_code):
+    m = m_or_code if isinstance(m_or_code, dict) else MOVIES.get(m_or_code, {})
+    mt = re.search(r"(\d+)\s*분", (m.get("runtime") or ""))
+    return int(mt.group(1)) if mt else 150
+
+
+def cal_movie_options(selected=""):
+    out = ['<option value="__custom">＋ 영화 직접 입력</option>']
+    for tag in TAG_ORDER:
+        ms = [x for x in MOVIES_ORDERED if x["tag"] == tag]
+        if not ms:
+            continue
+        opts = "".join(
+            f'<option value="{e(x["code"])}"{" selected" if x["code"] == selected else ""}>{e(x["title"])} ({e(x["year"])})</option>'
+            for x in ms
+        )
+        out.append(f'<optgroup label="{e(tag)}">{opts}</optgroup>')
+    return "".join(out)
+
+
+def calendar_data_html(root):
+    payload = {
+        "root": root,
+        "today": TODAY,
+        "weekStart": "2026-12-14",
+        "weekEnd": "2026-12-20",
+        "weekLabel": "12.14–12.20",
+        "formats": CAL_FORMATS,
+        "regions": [{"slug": r["slug"], "label": r["label"], "full": r["full"]} for r in REGIONS],
+        "movies": [
+            {"code": m["code"], "title": m["title"], "year": m["year"], "genre": m["genre"],
+             "rating": m["rating"], "runtimeMin": runtime_minutes(m), "formats": m.get("formats") or [],
+             "tag": m["tag"], "slug": m["slug"]}
+            for m in MOVIES_ORDERED
+        ],
+        "theaters": [
+            {"code": t["code"], "name": t["name"], "regionSlug": t["regionSlug"],
+             "regionLabel": next((r["label"] for r in REGIONS if r["slug"] == t["regionSlug"]), t["region"]),
+             "district": t["district"], "chain": t["chain"]}
+            for t in THEATERS
+        ],
+    }
+    txt = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'\n<script type="application/json" id="calData">{txt}</script>'
+
+
+def calendar_modal_html(root):
+    region_opts = "".join(f'<option value="{e(r["slug"])}">{e(r["label"])}</option>' for r in REGIONS)
+    fmt_opts = "".join(f'<option value="{e(f)}"{" selected" if f == "2D" else ""}>{e(f)}</option>' for f in CAL_FORMATS)
+    return f"""
+<div class="cal-modal" id="calModal" hidden>
+  <div class="cal-modal-bg" data-cal-close></div>
+  <div class="cal-sheet" role="dialog" aria-modal="true" aria-labelledby="calModalTitle">
+    <div class="cal-sheet-head">
+      <h2 id="calModalTitle">캘린더에 담기</h2>
+      <button class="cal-icon-btn" type="button" data-cal-close aria-label="닫기">✕</button>
+    </div>
+    <form class="cal-form" id="calForm" novalidate>
+      <input type="hidden" id="calId"/>
+      <div class="field">
+        <label for="calMovie">영화</label>
+        <select id="calMovie">{cal_movie_options()}</select>
+      </div>
+      <div class="field cal-custom" id="calMovieCustomWrap" hidden>
+        <label for="calMovieCustom">영화 제목 직접 입력</label>
+        <input type="text" id="calMovieCustom" maxlength="40" placeholder="예: 지우러 가는 길" autocomplete="off"/>
+      </div>
+      <div class="field-row two">
+        <div class="field">
+          <label for="calDate">날짜</label>
+          <input type="date" id="calDate" value="{TODAY}" min="2020-01-01" max="2030-12-31"/>
+        </div>
+        <div class="field">
+          <label for="calTime">시간</label>
+          <input type="time" id="calTime" value="19:30"/>
+          <p class="cal-hint" id="calTimeHint">본 영화는 비워도 됩니다.</p>
+        </div>
+      </div>
+      <div class="field">
+        <span class="cal-label">구분</span>
+        <div class="seg" role="group" aria-label="구분">
+          <button class="seg-btn is-on" type="button" data-cal-status="plan" aria-pressed="true">볼 영화</button>
+          <button class="seg-btn" type="button" data-cal-status="seen" aria-pressed="false">본 영화</button>
+        </div>
+      </div>
+      <div class="field-row two">
+        <div class="field">
+          <label for="calRegion">지역</label>
+          <select id="calRegion"><option value="">지역 선택 안 함</option>{region_opts}</select>
+        </div>
+        <div class="field">
+          <label for="calTheater">극장</label>
+          <select id="calTheater"></select>
+        </div>
+      </div>
+      <div class="field cal-custom" id="calTheaterCustomWrap" hidden>
+        <label for="calTheaterCustom">극장 이름 직접 입력</label>
+        <input type="text" id="calTheaterCustom" maxlength="40" placeholder="예: CGV 천안터미널" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label for="calFormat">포맷</label>
+        <select id="calFormat">{fmt_opts}</select>
+      </div>
+      <div class="field">
+        <label for="calNote">한 줄 메모 (선택, 최대 60자)</label>
+        <input type="text" id="calNote" maxlength="60" placeholder="예: 4자리 연석, 가운데 블록" autocomplete="off"/>
+      </div>
+      <p class="cal-err" id="calErr" role="alert" hidden></p>
+      <div class="cal-form-actions">
+        <button class="btn btn-primary" type="submit" id="calSubmit">캘린더에 저장</button>
+        <button class="btn btn-ghost" type="button" data-cal-close>취소</button>
+        <button class="cal-text-btn" type="button" id="calDelete" hidden>이 일정 삭제</button>
+      </div>
+      <p class="tiny muted" style="margin:2px 0 0;">저장한 일정은 이 기기의 브라우저에만 남습니다. 서버로 보내지 않아요.</p>
+    </form>
+    <div class="cal-done" id="calDone" hidden>
+      <p class="cal-done-title" id="calDoneTitle">캘린더에 담았습니다.</p>
+      <p class="cal-done-sub" id="calDoneSub"></p>
+      <div class="cal-done-actions">
+        <button class="btn btn-primary" type="button" id="calDoneICS">캘린더 앱에 추가 (.ics)</button>
+        <a class="btn btn-ghost" id="calDoneGoogle" href="#" target="_blank" rel="noopener">Google 캘린더에 추가</a>
+        <a class="btn btn-ghost" href="{calendar_url(root)}">내 캘린더에서 보기</a>
+        <button class="btn btn-ghost" type="button" data-cal-close>닫기</button>
+      </div>
+      <p class="tiny muted" style="margin:4px 0 0;">.ics 파일을 열면 아이폰 기본 캘린더·맥 캘린더·아웃록에 그대로 등록됩니다.</p>
+    </div>
+  </div>
+</div>
+<div class="cal-toast" id="calToast" role="status" aria-live="polite" hidden></div>"""
+
+
+def calendar_page_widget(root):
+    return f"""
+<div class="cal-app" data-calendar>
+  <div class="cal-stats" id="calStats">
+    <span><b id="calStatPlan">0</b> 볼 영화</span>
+    <span><b id="calStatSeen">0</b> 본 영화</span>
+    <span><b id="calStatCard">0</b> 관람 카드</span>
+    <span class="cal-stats-note">이 기기에 저장된 일정</span>
+  </div>
+  <div class="cal-layout">
+    <div class="cal-board">
+      <div class="cal-toolbar">
+        <div class="cal-nav">
+          <button class="cal-icon-btn" type="button" data-cal-prev aria-label="이전 달">‹</button>
+          <h2 id="calMonthTitle" aria-live="polite">2026년 12월</h2>
+          <button class="cal-icon-btn" type="button" data-cal-next aria-label="다음 달">›</button>
+          <button class="cal-today-btn" type="button" data-cal-today>이번 달</button>
+        </div>
+        <p class="cal-legend"><span class="lg lg-plan"></span>볼 영화 <span class="lg lg-seen"></span>본 영화 <span class="lg lg-card"></span>관람 카드</p>
+      </div>
+      <div class="cal-weekdays" aria-hidden="true">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal-grid" id="calGrid" role="group" aria-label="월간 영화 일정"></div>
+      <p class="cal-board-hint tiny muted">날짜를 누르면 그날 일정과 추가 버튼이 오른쪽에 열립니다. 휴대폰에서는 날짜 아래 목록으로 보여요.</p>
+    </div>
+    <aside class="cal-side" aria-live="polite">
+      <div class="cal-day-head">
+        <h2 id="calDayTitle">12월 18일 금요일</h2>
+        <p id="calDaySub" class="tiny muted"></p>
+      </div>
+      <div id="calDayList"></div>
+      <div class="cal-day-actions">
+        <button class="btn btn-primary btn-small" type="button" data-cal-add="plan">＋ 볼 영화 추가</button>
+        <button class="btn btn-ghost btn-small" type="button" data-cal-add="seen">＋ 본 영화 기록</button>
+      </div>
+    </aside>
+  </div>
+  <section class="cal-upcoming" aria-labelledby="calUpTitle">
+    <div class="section-head" style="margin-bottom:10px;">
+      <div><h2 class="display" id="calUpTitle" style="font-size:clamp(22px,3vw,30px);">다가오는 볼 영화</h2>
+      <p class="tiny muted" style="margin-top:4px;">오늘 이후 담아 둔 일정을 시간순으로 보여드려요.</p></div>
+    </div>
+    <div id="calUpcoming"></div>
+  </section>
+  <noscript><p class="notice-box">달력과 일정은 브라우저의 스크립트로 그려집니다. 스크립트를 켜면 내 일정을 볼 수 있어요.</p></noscript>
+</div>"""
+
+
+# ---------------------------------------------------------------------------
 # HOME
 # ---------------------------------------------------------------------------
 def build_home():
@@ -430,6 +630,7 @@ def build_home():
       <p class="lede">이번 주 개봉작과 다시 상영하는 영화, 전국 60곳 극장을 한눈에 정리했어요. 볼 영화를 고르고, 예매는 각 극장 공식 페이지에서 하세요.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="{week_url(root)}">이번 주 캘린더 보기</a>
+        <a class="btn btn-ghost" href="{calendar_url(root)}">내 영화 캘린더</a>
         <a class="btn btn-ghost" href="{cards_url(root)}">관람 카드 만들기</a>
       </div>
       <div class="hero-stats">
@@ -566,7 +767,7 @@ def build_home():
         path="",
         title=f"{SITE} — 이번 주, 극장에서 뭐 볼까",
         desc="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 본 영화는 홀로그래픽 관람 카드로 남기고 친구와 나눠요. 예매는 각 극장 공식 페이지에서.",
-        body=body, root=root, active="home", jsonld=ld,
+        body=body, root=root, active="home", jsonld=ld, cal=True,
     )
 
 
@@ -613,11 +814,21 @@ def build_week():
   <p class="lede" style="margin-top:18px;max-width:52ch;">이번 주 개봉작과 재개봉, 박스오피스, 다음 주 개봉 예고를 한 장에 정리했습니다. 박스오피스는 12월 17일(목) 기준입니다.</p>
   <div class="btn-row" style="margin-top:22px;">
     <a class="btn btn-primary" href="#daily">일별 박스오피스 보기</a>
+    <a class="btn btn-ghost" href="{calendar_url(root)}">내 영화 캘린더</a>
     <a class="btn btn-ghost" href="{cards_url(root)}">관람 카드 만들기</a>
   </div>
   <div class="week-strip" style="margin-top:30px;" aria-label="51주차 날짜">
     {strip}
   </div>
+</section>
+
+<section class="section wrap" id="my-calendar">
+  <div class="section-head">
+    <div><h2 class="display">내 영화 캘린더</h2>
+      <p>이번 주에 담아 둔 볼 영화와 본 영화를 한눈에. 날짜를 누르면 그날 일정을 바로 열고 담을 수 있어요.</p></div>
+    <a class="link-arrow" href="{calendar_url(root)}">내 캘린더 열기 →</a>
+  </div>
+  <div class="cal-week-card" data-cal-week></div>
 </section>
 
 <section class="section wrap" id="new-this-week">
@@ -709,7 +920,60 @@ def build_week():
         path="week/2026-w51/",
         title="51주차 극장 캘린더 (2026.12.14–12.20)",
         desc="2026년 12월 셋째 주 이번 주 개봉작 5편, 12.17 일별 박스오피스 TOP 30, 재개봉 클래식 9편, 주간 특별전과 다음 주 개봉 예고를 한 장에.",
-        body=body, root=root, active="week", jsonld=ld,
+        body=body, root=root, active="week", jsonld=ld, cal=True,
+    )
+
+
+# ---------------------------------------------------------------------------
+# MY MOVIE CALENDAR PAGE
+# ---------------------------------------------------------------------------
+def build_calendar_page():
+    root = "../"
+    body = f"""
+{crumbs(root, [("홈", root + "index.html"), ("내 영화 캘린더", None)])}
+<section class="hero wrap cal-hero">
+  <span class="eyebrow">내 영화 캘린더</span>
+  <h1 class="display" style="margin-top:18px;">볼 영화도, 본 영화도<br/><em>한 달 달력</em>에</h1>
+  <p class="lede" style="margin-top:18px;max-width:54ch;">보고 싶은 영화는 날짜·시간·극장을 정해 담아 두고, 본 영화는 한 줄 기록으로 남겨요. 담은 일정은 아이폰 캘린더·구글 캘린더로 바로 보낼 수 있습니다.</p>
+  <div class="btn-row" style="margin-top:24px;">
+    <button class="btn btn-primary" type="button" data-cal-open>＋ 영화 담기</button>
+    <a class="btn btn-ghost" href="{movies_index_url(root)}">영화 42편 보기</a>
+    <button class="btn btn-ghost" type="button" id="calExportAll">내 일정 전체 캘린더 앱으로 내보내기 (.ics)</button>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:clamp(24px,4vw,44px);">
+  {calendar_page_widget(root)}
+</section>
+
+<section class="section wrap">
+  <div class="section-head"><div><h2 class="display">이렇게 쓰면 됩니다</h2>
+    <p>영화를 고르는 곳 어디에서든 ‘캘린더에 담기’를 누르면 이 달력에 바로 꿒힙니다.</p></div></div>
+  <div class="grid grid-3">
+    <div class="card" style="padding:20px;"><h3>1. 영화 고르기</h3><p class="small muted" style="margin:8px 0 0;">홈·영화 목록·영화 상세 페이지의 ‘캘린더에 담기’를 누르세요. 영화는 자동으로 골라집니다.</p></div>
+    <div class="card" style="padding:20px;"><h3>2. 날짜·시간·극장 정하기</h3><p class="small muted" style="margin:8px 0 0;">지역을 고르면 그 지역 극장 목록이 이어집니다. 극장 이름은 직접 적어도 됩니다.</p></div>
+    <div class="card" style="padding:20px;"><h3>3. 캘린더 앱으로 보내기</h3><p class="small muted" style="margin:8px 0 0;">일정마다 또는 전체를 .ics로 내려받아 아이폰 기본 캘린더·맥 캘린더에 넣거나, 구글 캘린더로 바로 보냅니다.</p></div>
+  </div>
+  <div class="notice-box" style="margin-top:24px;">
+    <strong>일정은 이 기기의 브라우저에만 저장됩니다.</strong> 로그인 없이 쓰는 도구라 서버로 보내지 않아요. 브라우저 기록을 지우거나 시크릿 모드로 열면 일정이 비워집니다. 관람 카드 덱에 담은 본 영화도 이 달력에 함께 표시됩니다.
+  </div>
+  <p class="tiny muted" style="margin-top:14px;">이번주극장은 예매·결제를 대행하지 않습니다. 회차·좌석·발권은 각 극장 공식 페이지에서 해 주세요.</p>
+</section>
+"""
+    ld = [
+        {
+            "@context": "https://schema.org", "@type": "WebApplication",
+            "name": "이번주극장 내 영화 캘린더", "url": BASE + "calendar/", "inLanguage": "ko",
+            "applicationCategory": "EntertainmentApplication",
+            "description": "볼 영화와 본 영화를 날짜·시간·지역·극장·포맷으로 달력에 담고, 아이폰·구글 캘린더로 내보내는 무료 도구. 로그인·결제 없음.",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+        }
+    ]
+    return page_shell(
+        path="calendar/",
+        title="내 영화 캘린더 — 볼 영화·본 영화를 달력에, 폰 캘린더로",
+        desc="볼 영화는 날짜·시간·지역·극장·포맷으로, 본 영화는 한 줄 기록으로 달력에 담아 보세요. 아이폰 캘린더(.ics)와 구글 캘린더로 바로 내보낼 수 있습니다.",
+        body=body, root=root, active="calendar", jsonld=ld, cal=True,
     )
 
 
@@ -788,7 +1052,7 @@ def build_movies_index():
         path="movies/",
         title="영화 42편 — 이번 주 개봉·재개봉·개봉 예정작",
         desc="이번 주 개봉작 5편, 재개봉·기념상영 13편, 최근 개봉 14편, 상영 중 7편, 개봉 예정 3편. 영화별 KOBIS 정보와 공식 예매 링크, 관람 카드 만들기.",
-        body=body, root=root, active="movies", jsonld=ld,
+        body=body, root=root, active="movies", jsonld=ld, cal=True,
     )
 
 
@@ -855,6 +1119,10 @@ def build_movie_page(m):
   </div>
   <h1 class="display">{e(m["title"])}</h1>
   <div class="en-title">{e(m["titleEn"])}</div>
+  <div class="btn-row" style="margin-top:20px;">
+    <button class="btn btn-primary" type="button" data-cal-movie="{e(code)}">＋ 캘린더에 담기</button>
+    <a class="btn btn-ghost" href="{cards_url(root, '?movie=' + code)}">관람 카드 만들기</a>
+  </div>
   <div class="detail-layout" style="margin-top:30px;">
     <div>
       {syn_html}
@@ -883,6 +1151,7 @@ def build_movie_page(m):
         <h3>이 영화로 관람 카드</h3>
         <p class="small muted" style="margin:0 0 12px;">{e(edition_note)}</p>
         <a class="btn btn-primary btn-wide" href="{cards_url(root, '?movie=' + code)}">관람 카드 만들기</a>
+        <button class="btn btn-ghost btn-wide" type="button" data-cal-movie="{e(code)}" style="margin-top:8px;">＋ 캘린더에 담기</button>
       </div>
       <div class="side-panel">
         <h3>공식 예고편 찾기</h3>
@@ -931,7 +1200,7 @@ def build_movie_page(m):
         desc = f"{m['title']} — {m['genre']} · {m['runtime']} · {m['rating']} · {m['releaseDate']} 개봉. {synopsis[:90]}"
     return page_shell(
         path=path, title=f"{m['title']} — {m['releaseDate']} 개봉 · {m['genre']}",
-        desc=desc, body=body, root=root, active="movies", jsonld=[mv_ld, bc_ld], og_type="video.movie",
+        desc=desc, body=body, root=root, active="movies", jsonld=[mv_ld, bc_ld], og_type="video.movie", cal=True,
     )
 
 
@@ -1198,7 +1467,7 @@ def build_region_page(reg):
         path=f"regions/{slug}/",
         title=f"{reg['title']} {len(ts)}곳 — 주소·스크린·좌석·공식 페이지",
         desc=f"{reg['title']} {len(ts)}곳. {reg['blurb']} 스크린 {screens}개 · 좌석 {fmt_num(seats)}석.",
-        body=body, root=root, active="theaters", jsonld=ld,
+        body=body, root=root, active="theaters", jsonld=ld, cal=True,
     )
 
 
@@ -1577,7 +1846,7 @@ def main():
 
     # assets
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    for fn in ["style.css", "app.js", "logo.svg"]:
+    for fn in ["style.css", "app.js", "calendar.js", "logo.svg"]:
         shutil.copyfile(os.path.join(ASSETS, fn), os.path.join(OUT, "assets", fn))
 
     urls = []  # (path, priority, changefreq)
@@ -1611,6 +1880,7 @@ def main():
         urls.append((f"specials/{s['slug']}/", "0.6", "weekly"))
 
     # cards, about
+    write("calendar/index.html", build_calendar_page()); urls.append(("calendar/", "0.9", "weekly"))
     write("cards/index.html", build_cards_page()); urls.append(("cards/", "0.8", "monthly"))
     write("about/index.html", build_about()); urls.append(("about/", "0.5", "monthly"))
 

@@ -16,16 +16,17 @@ CJ CGV·롯데시네마·메가박스의 좌석 배치도·3D 시야·상영시�
 
 - **데이터**: 영화진흥위원회 KOBIS(영화정보·영화 상세정보·일별/주간 박스오피스·개봉스케줄) + KOFIC 영화상영관정보 + 행정안전부_문화_영화상영관 인허가 파일데이터(공공데이터포털 15045008) + 자체 UGC(관람 카드, localStorage)
 - **송객**: 회차·잔여 좌석은 공공데이터에 없고 크롤링하지 않으므로, 각 영화/극장 페이지에서 **각 체인 공식 예매 페이지로 이동**만 합니다. 팝업·자동 리디렉션·반복 배너 없음.
-- **1 Service = 1 Page**: 빌드 스크립트가 실제 개별 HTML 파일 120장을 생성합니다.
+- **1 Service = 1 Page**: 빌드 스크립트가 실제 개별 HTML 파일 121장을 생성합니다.
   - `/` 홈(10초 결정)
-  - `/week/2026-w51/` 51주차 극장 캘린더
+  - `/week/2026-w51/` 51주차 극장 캘린더 + 이번 주 내 일정 요약
+  - `/calendar/` 내 영화 캘린더 (월간 달력 · 볼 영화/본 영화 · .ics/Google 캘린더 내보내기)
   - `/movies/{slug}/` 영화 42편 (개별 페이지)
   - `/theaters/{code}/` 극장 60곳 (개별 페이지)
   - `/regions/{seoul|gyeonggi|chungnam|daejeon|busan}/` 지역 5
   - `/specials/{slug}/` 특별전·가이드 7
   - `/cards/` 관람 카드 덱 (Codédex 05–07 문법)
   - `/about/` 소개·데이터 출처·서비스 비교
-  - `robots.txt`(`Allow: /` + Sitemap), `sitemap.xml`(120 URL + lastmod), 페이지별 title/description/canonical/OG/JSON-LD(`Movie`, `MovieTheater`, `CollectionPage`, `WebSite`, `BreadcrumbList`)
+  - `robots.txt`(`Allow: /` + Sitemap), `sitemap.xml`(121 URL + lastmod), 페이지별 title/description/canonical/OG/JSON-LD(`Movie`, `MovieTheater`, `CollectionPage`, `WebSite`, `BreadcrumbList`)
 
 ## 2. 폴더 구조
 
@@ -40,6 +41,7 @@ work/new-movie-site/
 ├── assets/
 │   ├── style.css       # 에디토리얼 매거진 + Apple HIG, 라이트/다크, 카드 3D/홀로그램
 │   ├── app.js          # 테마 토글 + 관람 카드 덱 (틸트·플립·localStorage·URL 공유)
+│   ├── calendar.js     # 내 영화 캘린더 (월간 달력·일정 저장·.ics/Google 내보내기)
 │   └── logo.svg
 ├── docs/               # GitHub Pages 배포 루트 (build.py 산출물)
 ├── screenshots/        # 라이브 검증 스크린샷 (390px / 1280px)
@@ -91,7 +93,7 @@ work/new-movie-site/
 
 ```bash
 cd work/new-movie-site
-python3 build.py            # docs/ 생성 (120 URL)
+python3 build.py            # docs/ 생성 (121 URL)
 # 로컬 확인: python3 -m http.server 8000 --directory docs
 ```
 
@@ -101,7 +103,8 @@ python3 build.py            # docs/ 생성 (120 URL)
 
 ## 7-1. 로컬 검증 (2026-12-18, Playwright Chromium)
 
-- 12개 라우트(`/`, `/week/2026-w51/`, `/movies/`, 영화 1, `/theaters/`, 극장 1, `/regions/chungnam/`, `/specials/yearend-classics/`, `/cards/`, `/about/`, `robots.txt`, `sitemap.xml`) 전부 **200**
+- 12개 라우트(`/`, `/week/2026-w51/`, `/calendar/`, `/movies/`, 영화 1, `/theaters/`, 극장 1, `/regions/chungnam/`, `/specials/yearend-classics/`, `/cards/`, `/about/`, `sitemap.xml`) 전부 **200**
+- 내 영화 캘린더: 카드·목록·상세의 `캘린더에 담기` → 일정 저장 → 월간 달력·날짜별 목록·관람 완료(관람 카드 자동 담기)·수정·삭제, `.ics`(RFC 5545, UTC 변환·75바이트 폴딩, icalendar 파서 검증)와 Google 캘린더 링크, 전체 내보내기, 모바일 390px 오버플로 0
 - 콘솔 에러·경고 0, pageerror 0, 실패한 요청 0
 - 모바일 390×844에서 8개 주요 페이지 가로 오버플로 **0px**
 - 관람 카드: 영화 변경 시 HOLOGRAPHIC EDITION 전환, 카드 플립(데스크톱 클릭·모바일 탭), 틸트 홀로그램 `--mx` 추적, 내 덱 저장(장수 1), 공유 URL 재열기 시 받은 카드 배너·불러오기 확인
