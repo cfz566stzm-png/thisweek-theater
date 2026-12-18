@@ -52,7 +52,7 @@ with open(os.path.join(DATA, "trailers.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v1";
+const CACHE = "ibk-shell-v2";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -1400,35 +1400,37 @@ def build_movie_page(m):
 {crumbs(root, [("홈", root + "index.html"), ("이번 주 캘린더", week_url(root)), ("영화", movies_index_url(root)), (m["title"], None)])}
 <article>
 <section class="wrap detail-hero">
-  <div class="kicker-row">
-    {tag_pill(m["tag"])}
-    {''.join(f'<span class="pill">{e(g)}</span>' for g in genres[:3])}
-    {f'<span class="pill pill-dark">12.17 박스오피스 {bo["rank"]}위</span>' if bo else ''}
-  </div>
-  <h1 class="display">{e(m["title"])}</h1>
-  <div class="en-title">{e(m["titleEn"])}</div>
-  <div class="btn-row" style="margin-top:20px;">
-    <button class="btn btn-primary" type="button" data-cal-movie="{e(code)}">＋ 캘린더에 담기</button>
-    <a class="btn btn-ghost" href="{cards_url(root, '?movie=' + code)}">관람 카드 만들기</a>
-  </div>
-  <div class="trailer-row">
-    <div class="trailer-main">
-      {trailer_player_html(m, root)}
+  <div class="detail-head">
+    <div class="detail-head-main">
+      <div class="kicker-row">
+        {tag_pill(m["tag"])}
+        {''.join(f'<span class="pill">{e(g)}</span>' for g in genres[:3])}
+        {f'<span class="pill pill-dark">12.17 박스오피스 {bo["rank"]}위</span>' if bo else ''}
+      </div>
+      <h1 class="display">{e(m["title"])}</h1>
+      <div class="en-title">{e(m["titleEn"])}</div>
+      <div class="btn-row" style="margin-top:20px;">
+        <button class="btn btn-primary" type="button" data-cal-movie="{e(code)}">＋ 캘린더에 담기</button>
+        <a class="btn btn-ghost" href="{cards_url(root, '?movie=' + code)}">관람 카드 만들기</a>
+      </div>
     </div>
-    <aside class="col-card trailer-side">
-      <h3 style="font-size:18px;">영화 정보</h3>
-      <dl class="meta-grid" style="margin-top:10px;">{meta_html}</dl>
-      <h3 style="margin-top:20px;font-size:16px;">상영 포맷</h3>
-      <div class="chips" style="margin-top:8px;">{fmt_html}</div>
-      <p class="tiny muted" style="margin-top:8px;">영화진흥위원회에 등록된 상영 포맷입니다. 실제 상영 포맷과 회차는 극장 공식 예매 페이지에서 확인하세요.</p>
+    <aside class="trailer-compact" aria-label="공식 예고편">
+      {trailer_player_html(m, root)}
     </aside>
   </div>
-  <div class="detail-cols" style="margin-top:22px;">
-    <div class="col-card" style="grid-column:1 / -1;">
+  <div class="detail-cols" style="margin-top:30px;">
+    <div class="col-card">
       {syn_html}
+      <h3 style="margin-top:24px;font-size:18px;">상영 포맷</h3>
+      <div class="chips" style="margin-top:10px;">{fmt_html}</div>
+      <p class="tiny muted" style="margin-top:8px;">영화진흥위원회에 등록된 상영 포맷입니다. 실제 상영 포맷과 회차는 극장 공식 예매 페이지에서 확인하세요.</p>
       <div class="notice-box" style="margin-top:20px;">
         <strong>공식 예매처가 아닙니다.</strong> 이번주극장은 예매·결제를 대행하지 않으며 회차·잔여 좌석·요금 정보를 제공하지 않습니다. 아래 공식 예매 페이지에서 확인하세요. 포스터·스틸 이미지는 저장하지 않고, 예고편은 배급사 공식 채널의 YouTube 플레이어로만 재생합니다.
       </div>
+    </div>
+    <div class="col-card">
+      <h3 style="font-size:18px;">영화 정보</h3>
+      <dl class="meta-grid" style="margin-top:10px;">{meta_html}</dl>
     </div>
   </div>
   <div class="record-band">

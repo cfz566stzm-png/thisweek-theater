@@ -214,3 +214,14 @@
 - 상세 인라인 재생(iframe src·포스터 숨김), 카드 모달(열기·메타 표기·body 스크롤 잠금·Esc 후 iframe 제거), 모바일 예매 href 전환(CGV→cgv.co.kr), iOS 설치 안내 문구·닫기 저장, 서비스 워커 `active` + 오프라인 재로드 성공(본문 4,774자 렌더), 매니페스트 파싱·아이콘 3종 확인.
 - 라이브(2026-12-18 10:5x KST, `adc7e20`→`b967aa4`): 영화 상세 **42/42 페이지 200 + `data-trailer` ID 42/42 일치**, 홈 12·영화목록 42·주간 17·지역 6·특별전 3개 카드 버튼, `manifest.webmanifest`·`sw.js` 200, 라이브 Chrome에서 서비스워커 `active`+`controller=true`(scope `/thisweek-theater/`) 확인. 검증용 `_qa/`는 배포 전 삭제(라이브 404).
 - 스크린샷: `screenshots/desktop-movie-detail.png`, `desktop-trailer-modal.png`, `desktop-movie-trailer-inline.png`, `mobile-movie-detail.png`, `mobile-movie-trailer.png`, `mobile-home-installbar.png`, `mobile-card-actions.png`, `desktop-card-actions.png`.
+
+## 14. 영화 상세 UI 복원 + 컴팩트 예고편 (2026-12-18 요청: uid 606)
+
+- 요청 원문: “예고편이 너무 커서 아까 만들었던 Ui로 바꿔서 조금 작게 해서 만들어줘”
+- **이전 UI 복원:** `adc7e20`에서 2단 히어로(좌 대형 플레이어 + 우 영화 정보)로 바꾼 부분을 되돌려, `7a9ea57`의 영화 상세 UI(좌 카드: 시놉시스·상영 포맷·공지 / 우 카드: 영화 정보 `.detail-cols` 2단)를 그대로 복원했다.
+- **예고편 컴팩트 배치:** 히어로를 `detail-head` 2단(좌: 태그·제목·영문 제목·캘린더/관람 카드 버튼 / 우: `max-width 380px` 예고편 카드)으로 구성. 데스크톱 1280×900 기준 플레이어가 **755×425px → 380×214px**로 줄었다(폭 -50%, 면적 약 1/4). 전체폭(1180×664)이던 `4bf55a5` 대비 면적 약 12%. 960px 이하에서는 제목 아래 세로 배치(모바일 390×844: 350×197px, 최대 440px).
+- 플레이어는 기존 그대로 클릭-투-로드(`youtube-nocookie.com/embed`, 누를 때만 iframe 로드)이며 배지·재생 버튼·캡션을 컴팩트 크기에 맞춰 축소(56px 재생 버튼, 12px 캡션).
+- 카드 하단 `▶ 예고편` 모달 버튼(42개), `/about/`의 예고편·저작권 안내, `data/trailers.json`(42편 매칭)는 변경 없음.
+- 서비스 워커 캐시 키를 `ibk-shell-v1 → ibk-shell-v2`로 올려, 정적 자산 캐시 우선 환경에서 기존 방문자도 새 CSS를 받도록 했다.
+- **검증(로컬 Playwright Chromium):** 데스크톱 1280×900·모바일 390×844(라이트/다크) 콘솔 에러 0·pageerror 0·가로 오버플로 0px. 인라인 재생 클릭 시 `youtube-nocookie.com/embed/Oae1ZnQ15gQ?...` iframe 생성·포스터 숨김, 영화 목록 42개 예고편 버튼·모달 열림 확인. 중간 폭(1024·960·768·600px)도 오버플로 0.
+- 스크린샷: `screenshots/desktop-movie-detail-compact-light.png`, `desktop-movie-detail-compact-dark.png`, `desktop-movie-detail-compact-fold-light.png`, `desktop-movie-detail-compact-longtitle.png`, `desktop-movie-detail-compact-playing.png`, `mobile-movie-detail-compact-light.png`, `mobile-movie-detail-compact-dark.png`.
