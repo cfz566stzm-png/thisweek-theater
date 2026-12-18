@@ -1,0 +1,428 @@
+/* 이번주극장 — 영화 검색엔진 (영시미식)
+   제목·영문명·감독·장르·키워드 + 한글 초성(ㅇㅂㅈㅅ → 어벤져스) 즉시 검색.
+   · 통합 뷰의 히어로·영화 섹션 검색창: 입력하는 동안 카드 목록을 그대로 걸러 준다.
+   · 모든 페이지의 헤더 돋보기: 같은 엔진을 시트(overlay)로 띄운다.
+   선택하면 영화 상세·공식 예고편·캘린더 담기로 바로 이어진다. 외부 요청 없음. */
+(function () {
+  "use strict";
+  var dataEl = document.getElementById("searchData");
+  if (!dataEl) return;
+  var DATA;
+  try { DATA = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  var MOVIES = (DATA && DATA.movies) || [];
+  if (!MOVIES.length) return;
+
+  var ROOT = (document.body.getAttribute("data-root") || "") + "";
+  /* 문서 깊이에 맞춰 상대 경로를 계산한다 (모든 페이지 공통 스크립트) */
+  (function () {
+    var scripts = document.getElementsByTagName("script");
+    for (var i = 0; i < scripts.length; i++) {
+      var src = scripts[i].getAttribute("src") || "";
+      var m = src.match(/^(.*)assets\/search\.js$/);
+      if (m) { ROOT = m[1]; break; }
+    }
+  })();
+
+  /* ---------- 초성 ---------- */
+  var CHO = ["ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+  function toChoseong(s) {
+    return String(s || "").replace(/[\uAC00-\uD7A3]/g, function (ch) {
+      return CHO[Math.floor((ch.charCodeAt(0) - 0xAC00) / 588)];
+    });
+  }
+  function isJamo(q) { return /[\u3131-\u314E]/.test(q); }
+  function norm(s) {
+    return String(s || "").toLowerCase()
+      .replace(/[\s·・,.\-–—:!?'"()\[\]]/g, "");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmtAud(n) {
+    if (n == null) return "";
+    n = Number(n);
+    if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, "") + "만";
+    return n.toLocaleString("ko-KR") + "명";
+  }
+
+  /* 검색용 색인 — 페이지를 열 때 한 번만 만든다 */
+  var INDEX = MOVIES.map(function (m) {
+    var t = m.t || "", en = m.e || "", g = m.g || "", d = m.d || "";
+    var kw = (m.kw || []).join(" ");
+    return {
+      m: m,
+      tNorm: norm(t), enNorm: norm(en), gNorm: norm(g), dNorm: norm(d), kNorm: norm(kw + " " + (m.mo || "")),
+      titleCho: toChoseong(norm(t)),
+      allCho: toChoseong(norm([t, d, g, kw, m.mo].join(" ")))
+    };
+  });
+
+  /* 점수 — 0 제목 일치 · 1 제목 시작 · 2 제목 포함 · 3 초성 시작 · 4 초성 포함(3자↑)
+     5 영문명 · 6 감독 · 7 장르·키워드 · -1 불일치 */
+  function scoreRow(row, q) {
+    var nq = norm(q);
+    if (!nq) return -1;
+    var jamo = isJamo(q);
+    if (row.tNorm === nq) return 0;
+    if (row.tNorm.indexOf(nq) === 0) return 1;
+    if (row.tNorm.indexOf(nq) >= 0) return 2;
+    if (jamo) {
+      var qj = q.replace(/\s+/g, "");
+      if (row.titleCho.indexOf(qj) === 0) return 3;
+      if (qj.length >= 2 && row.titleCho.indexOf(qj) >= 0) return 4;
+      if (qj.length >= 3 && row.allCho.indexOf(qj) >= 0) return 6;
+      return -1;
+    }
+    if (row.enNorm.indexOf(nq) >= 0) return 5;
+    /* 한 글자 검색은 제목·영문명에서만 — 감독·장르까지 보면 결과가 너무 넓어진다 */
+    if (nq.length < 2) return -1;
+    if (row.dNorm.indexOf(nq) >= 0) return 6;
+    if (row.gNorm.indexOf(nq) >= 0 || row.kNorm.indexOf(nq) >= 0) return 7;
+    return -1;
+  }
+
+  function search(q) {
+    q = (q || "").trim();
+    if (!q) return [];
+    var out = [];
+    for (var i = 0; i < INDEX.length; i++) {
+      var s = scoreRow(INDEX[i], q);
+      if (s >= 0) out.push({ row: INDEX[i], s: s, i: i });
+    }
+    out.sort(function (a, b) {
+      if (a.s !== b.s) return a.s - b.s;
+      var ra = (a.row.m.rk || 999), rb = (b.row.m.rk || 999);
+      if (ra !== rb) return ra - rb;
+      return a.i - b.i;
+    });
+    return out.map(function (x) { return x.row.m; });
+  }
+
+  /* ---------- 결과 한 줄 ---------- */
+  function resultHtml(m, idx, active) {
+    var sub = [m.g, m.d ? "감독 " + m.d : "", m.rt, m.r].filter(Boolean).join(" · ");
+    var fact = m.rk ? "12.17 박스오피스 " + m.rk + "위" : (m.tg || "");
+    var trailer = m.v
+      ? '<button class="sr-act trailer-btn" type="button" data-trailer="' + esc(m.v) + '" data-trailer-movie="' + esc(m.t) +
+        '" data-trailer-video="' + esc(m.vd) + '" data-trailer-channel="' + esc(m.vc) + '" data-trailer-channel-url="' + esc(m.cu) +
+        '" aria-label="' + esc(m.t) + ' 공식 예고편 재생">▶ 예고편</button>'
+      : "";
+    return '<div class="sr-item' + (active ? " is-active" : "") + '" role="option" aria-selected="' + (active ? "true" : "false") + '" data-sr-idx="' + idx + '">' +
+      '<a class="sr-main" href="' + ROOT + 'movies/' + esc(m.s) + '/">' +
+        '<span class="sr-thumb" style="--p:' + esc(m.p) + ';--a:' + esc(m.a) + '">' + esc(m.mo || "") + '</span>' +
+        '<span class="sr-text"><b>' + esc(m.t) + '</b><span class="sr-sub">' + esc(sub) + '</span>' +
+        '<span class="sr-fact">' + esc(fact) + '</span></span>' +
+      '</a>' +
+      '<span class="sr-acts">' + trailer +
+        '<button class="sr-act" type="button" data-sr-cal data-cal-movie="' + esc(m.c) + '">＋ 캘린더</button>' +
+      '</span>' +
+    '</div>';
+  }
+
+  function emptyHtml(q) {
+    return '<div class="sr-empty"><b>‘' + esc(q) + '’에 맞는 영화가 없어요.</b>' +
+      '<span>제목·감독·장르나 초성(예: ㅇㅂㅈㅅ)으로 다시 찾아보세요.</span></div>';
+  }
+
+  /* ---------- 검색창 한 개를 붙이는 함수 ---------- */
+  function bindBox(box) {
+    if (!box) return null;
+    var input = box.querySelector(".ms-input");
+    var list = box.querySelector("[data-ms-list]");
+    var clear = box.querySelector("[data-ms-clear]");
+    var noDrop = box.getAttribute("data-ms-nodrop") === "1";
+    if (!input) return null;
+    var api = { box: box, input: input, results: [], active: -1 };
+
+    function paint() {
+      var q = input.value.trim();
+      if (clear) clear.hidden = !input.value;
+      api.results = search(q);
+      if (noDrop || !list) return;
+      if (!q) {
+        list.hidden = true;
+        list.innerHTML = "";
+        input.setAttribute("aria-expanded", "false");
+        api.active = -1;
+        return;
+      }
+      api.active = api.results.length ? 0 : -1;
+      var shown = api.results.slice(0, 7);
+      list.innerHTML = '<div class="sr-head"><b>' + api.results.length + '</b>편 찾음<span>↑↓ 이동 · Enter 열기</span></div>' +
+        (shown.length ? shown.map(function (m, i) { return resultHtml(m, i, i === api.active); }).join("")
+                      : emptyHtml(q)) +
+        (api.results.length > shown.length
+          ? '<button class="sr-more" type="button" data-sr-all>' + api.results.length + '편 모두 보기 →</button>' : "");
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    function setActive(i) {
+      if (!list || list.hidden) return;
+      var items = list.querySelectorAll(".sr-item");
+      if (!items.length) return;
+      api.active = (i + items.length) % items.length;
+      for (var k = 0; k < items.length; k++) {
+        var on = k === api.active;
+        items[k].classList.toggle("is-active", on);
+        items[k].setAttribute("aria-selected", on ? "true" : "false");
+      }
+      var cur = items[api.active];
+      if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
+    }
+
+    function go(i) {
+      var m = api.results[i];
+      if (!m) return;
+      window.location.href = ROOT + "movies/" + m.s + "/";
+    }
+
+    input.addEventListener("input", function () {
+      paint();
+      emitQuery(input.value, api);
+    });
+    input.addEventListener("compositionend", function () {
+      paint();
+      emitQuery(input.value, api);
+    });
+    input.addEventListener("focus", function () {
+      if (input.value.trim()) paint();
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); setActive(api.active + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive(api.active - 1); }
+      else if (e.key === "Enter") {
+        if (api.active >= 0) { e.preventDefault(); go(api.active); }
+        else if (input.value.trim()) { e.preventDefault(); emitQuery(input.value, api, true); }
+      } else if (e.key === "Escape") {
+        if (list && !list.hidden) { list.hidden = true; input.setAttribute("aria-expanded", "false"); }
+        else { input.blur(); closeOverlay(); }
+      }
+    });
+    if (clear) clear.addEventListener("click", function () {
+      input.value = "";
+      paint();
+      emitQuery("", api);
+      input.focus();
+    });
+    box.addEventListener("click", function (ev) {
+      var act = ev.target.closest("[data-sr-act], [data-sr-cal], [data-sr-trailer], [data-sr-all]");
+      if (!act) return;
+      if (act.hasAttribute("data-sr-all")) {
+        ev.preventDefault();
+        emitQuery(input.value, api, true);
+        closeOverlay();
+      }
+      /* 예고편·캘린더 버튼은 각각 site.js·calendar.js가 처리하고, 여기서는 시트만 닫는다 */
+      if (act.hasAttribute("data-sr-trailer") || act.hasAttribute("data-sr-cal")) closeOverlay();
+    });
+    document.addEventListener("click", function (ev) {
+      if (!list || list.hidden) return;
+      if (box.contains(ev.target)) return;
+      list.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+    });
+    document.addEventListener("compositionend", function (ev) {
+      if (ev.target === input) { paint(); emitQuery(input.value, api); }
+    }, true);
+    api.paint = paint;
+    return api;
+  }
+
+  /* ---------- 통합 뷰: 검색어가 영화 카드 목록을 거른다 ---------- */
+  var grid = document.getElementById("hubMovieGrid");
+  var countEl = document.getElementById("hubMovieCount");
+  var noteEl = document.getElementById("hubMovieNote");
+  var emptyEl = document.getElementById("hubMovieEmpty");
+  var state = { q: "", tag: "ALL", format: "ALL" };
+  var boxes = [];
+
+  function hubFilter() {
+    if (!grid) return;
+    var items = grid.querySelectorAll("[data-hub-item]");
+    var q = state.q.trim();
+    var found = {};
+    search(q).forEach(function (m) { found[m.c] = true; });
+    var shown = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var code = it.getAttribute("data-code");
+      var fmt = (it.getAttribute("data-formats") || "").split("|");
+      var ok = true;
+      if (state.tag !== "ALL" && it.getAttribute("data-tag") !== state.tag) ok = false;
+      if (ok && state.format !== "ALL" && fmt.indexOf(state.format) < 0) ok = false;
+      if (ok && q) ok = !!found[code];
+      it.hidden = !ok;
+      if (ok) {
+        shown += 1;
+        if (!it.dataset.shown) {
+          it.dataset.shown = "1";
+          it.classList.add("is-in");
+          window.setTimeout(function (node) {
+            return function () { node.removeAttribute("data-shown"); };
+          }(it), 420);
+        }
+      }
+    }
+    if (countEl) countEl.textContent = String(shown);
+    if (noteEl) {
+      var bits = [];
+      if (q) bits.push("‘" + q + "’ 검색");
+      if (state.tag !== "ALL") bits.push(state.tag);
+      if (state.format !== "ALL") bits.push(state.format);
+      noteEl.textContent = bits.length ? bits.join(" · ") : "42편 전체";
+    }
+    if (emptyEl) emptyEl.hidden = shown !== 0;
+  }
+
+  function emitQuery(value, fromBox, force) {
+    state.q = value || "";
+    boxes.forEach(function (api) {
+      if (api && api.input && api !== fromBox && api.input.value !== state.q) api.input.value = state.q;
+    });
+    hubFilter();
+    if (force && grid) {
+      var sec = document.getElementById("movies");
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (location.hash !== "#movies") {
+        try { history.replaceState(null, "", "#movies"); } catch (e) {}
+      }
+    }
+  }
+
+  /* ---------- 통합 뷰 필터 칩 ---------- */
+  function bindChips(boxId, attr, key) {
+    var box = document.getElementById(boxId);
+    if (!box) return;
+    box.addEventListener("click", function (ev) {
+      var chip = ev.target.closest("[" + attr + "]");
+      if (!chip) return;
+      var val = chip.getAttribute(attr) || "ALL";
+      state[key] = val;
+      Array.prototype.forEach.call(box.querySelectorAll("[" + attr + "]"), function (c) {
+        var on = c === chip;
+        c.classList.toggle("is-on", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      hubFilter();
+    });
+  }
+  bindChips("hubTagChips", "data-hub-tag", "tag");
+  bindChips("hubFormatChips", "data-format", "format");
+
+  var resetBtn = document.querySelector("[data-hub-reset]");
+  if (resetBtn) resetBtn.addEventListener("click", function () {
+    state.q = ""; state.tag = "ALL"; state.format = "ALL";
+    boxes.forEach(function (api) { if (api && api.input) api.input.value = ""; if (api && api.paint) api.paint(); });
+    ["hubTagChips", "hubFormatChips"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      Array.prototype.forEach.call(b.querySelectorAll(".fchip"), function (c) {
+        var on = (c.getAttribute("data-hub-tag") || c.getAttribute("data-format")) === "ALL";
+        c.classList.toggle("is-on", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    });
+    hubFilter();
+  });
+
+  /* ---------- 극장 지역 칩 ---------- */
+  var thGrid = document.getElementById("hubTheaterGrid");
+  if (thGrid) {
+    var chipBox = document.getElementById("hubRegionChips");
+    if (chipBox) chipBox.addEventListener("click", function (ev) {
+      var chip = ev.target.closest("[data-hub-region]");
+      if (!chip) return;
+      var val = chip.getAttribute("data-hub-region");
+      Array.prototype.forEach.call(chipBox.querySelectorAll("[data-hub-region]"), function (c) {
+        var on = c === chip;
+        c.classList.toggle("is-on", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      Array.prototype.forEach.call(thGrid.querySelectorAll("[data-hub-theater]"), function (t) {
+        t.hidden = val !== "ALL" && t.getAttribute("data-region") !== val;
+      });
+    });
+  }
+
+  /* ---------- 시트(overlay) — 모든 페이지의 헤더 돋보기 ---------- */
+  var overlay = document.getElementById("searchOverlay");
+  var overlayInput = document.getElementById("searchOverlayInput");
+  var overlayApi = null;
+  var lastFocus = null;
+
+  function openOverlay() {
+    if (!overlay) return;
+    lastFocus = document.activeElement;
+    overlay.hidden = false;
+    document.body.classList.add("cal-lock");
+    if (!overlayApi) overlayApi = bindBox(overlay.querySelector("[data-msearch]"));
+    if (overlayInput) {
+      overlayInput.value = state.q || "";
+      window.setTimeout(function () { try { overlayInput.focus(); } catch (e) {} }, 30);
+      if (overlayInput.value) { try { overlayApi.paint(); } catch (e) {} }
+    }
+    document.addEventListener("keydown", overlayEsc);
+  }
+  function overlayEsc(e) { if (e.key === "Escape") closeOverlay(); }
+  function closeOverlay() {
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    overlay.classList.remove("is-open");
+    document.removeEventListener("keydown", overlayEsc);
+    /* 예고편·캘린더 모달이 위에 떠 있으면 배경 스크롤 잠금은 그쪽이 이어받는다 */
+    var tmodal = document.getElementById("trailerModal");
+    var cmodal = document.getElementById("calModal");
+    var otherOpen = (tmodal && !tmodal.hidden) || (cmodal && !cmodal.hidden);
+    if (!otherOpen) document.body.classList.remove("cal-lock");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  if (overlay) {
+    overlay.addEventListener("click", function (ev) {
+      if (ev.target.closest("[data-search-close]")) closeOverlay();
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    var trigger = ev.target.closest("[data-search-open]");
+    if (!trigger) return;
+    ev.preventDefault();
+    var hero = document.getElementById("hubSearch");
+    if (hero && grid) {
+      /* 통합 뷰에서는 시트 대신 히어로 검색창으로 바로 이동 */
+      if (hero.scrollIntoView) hero.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(function () { try { hero.focus(); } catch (e) {} }, 260);
+      return;
+    }
+    openOverlay();
+  });
+
+  /* ---------- 붙이기 ---------- */
+  ["hubSearch", "moviesSearch"].forEach(function (id) {
+    var box = document.querySelector('[data-ms-uid="' + id + '"]');
+    if (box) { var api = bindBox(box); if (api) boxes.push(api); }
+  });
+  if (overlay) overlayApi = bindBox(overlay.querySelector("[data-msearch]"));
+
+
+  /* 검색 결과의 예고편·캘린더 버튼: 각각 site.js·calendar.js가 처리하므로 여기서는 시트만 닫는다 */
+  document.addEventListener("click", function (ev) {
+    var act = ev.target.closest(".sr-acts .sr-act");
+    if (!act) return;
+    window.setTimeout(closeOverlay, 0);
+  });
+
+  /* ---------- 푸터/통합 뷰 앵커: 부드럽게 이동 ---------- */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1);
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    ev.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (history.replaceState) { try { history.replaceState(null, "", "#" + id); } catch (e) {} }
+  });
+})();

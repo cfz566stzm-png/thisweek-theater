@@ -48,16 +48,20 @@ with open(os.path.join(DATA, "specials.json"), encoding="utf-8") as f:
     SPECIALS = json.load(f)
 with open(os.path.join(DATA, "trailers.json"), encoding="utf-8") as f:
     TRAILERS = json.load(f)
+with open(os.path.join(DATA, "card_motifs.json"), encoding="utf-8") as f:
+    MOTIFS = json.load(f)
 
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v3";
+const CACHE = "ibk-shell-v4";
 const CORE = [
   "./index.html",
   "./assets/style.css",
   "./assets/app.js",
   "./assets/site.js",
+  "./assets/search.js",
+  "./assets/motion.js",
   "./assets/calendar.js",
   "./assets/logo.svg",
   "./assets/icons/icon-192.png",
@@ -398,16 +402,83 @@ def trailer_player_html(m, root):
 
 
 # ---------------------------------------------------------------------------
+# Movie search index (영시미식 검색: 제목·영문명·감독·장르·초성 — 모든 페이지에 주입)
+# ---------------------------------------------------------------------------
+def art_of(code):
+    return MOTIFS.get(code) or {
+        "pattern": "stage", "palette": ["#1b2a4a", "#3a2b5c", "#0f1626"],
+        "accent": "#a5b4fc", "motif": "영화", "hook": "", "keys": [],
+    }
+
+
+def search_data_json():
+    rows = []
+    for m in MOVIES_ORDERED:
+        art = art_of(m["code"])
+        t = TRAILERS.get(m["code"]) or {}
+        rows.append({
+            "c": m["code"], "s": m["slug"], "t": m["title"], "e": m["titleEn"],
+            "g": m["genre"], "d": re.sub(r"\s*,\s*", ", ", (m.get("director") or "").strip()),
+            "r": rating_display(m["rating"]), "rt": runtime_display(m["runtime"]),
+            "f": (m.get("formats") or [])[:5], "tg": m["tag"],
+            "rk": m.get("dailyRank"), "yr": m["year"],
+            "mo": art["motif"], "hk": art["hook"], "kw": art["keys"],
+            "p": art["palette"][0], "a": art["accent"],
+            "v": t.get("videoId", ""), "vd": t.get("title", ""), "vc": t.get("channel", ""),
+            "cu": t.get("channelUrl", ""),
+        })
+    return json.dumps({"movies": rows}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def search_overlay_html(root):
+    return f"""
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="so-bg" data-search-close></div>
+  <div class="so-sheet" role="dialog" aria-modal="true" aria-labelledby="soTitle">
+    <div class="so-search" data-msearch data-ms-uid="overlaySearch">
+      <div class="so-bar">
+        <span class="so-ico" aria-hidden="true">{SEARCH_ICON}</span>
+        <input id="searchOverlayInput" class="so-input ms-input" type="search" inputmode="search" autocomplete="off" placeholder="영화 제목·감독·장르·초성 (예: 어벤져스, ㅇㅂㅈㅅ, 듄)" aria-label="영화 검색" aria-controls="searchOverlayList" aria-expanded="false" aria-autocomplete="list"/>
+        <button class="so-close" type="button" data-search-close aria-label="검색 닫기">✕</button>
+      </div>
+      <div class="so-meta">
+        <h2 class="sr-only" id="soTitle">영화 검색</h2>
+        <p class="so-hint" id="searchOverlayHint">영화 {len(MOVIES)}편 — 제목·영문명·감독·장르·초성으로 바로 찾습니다.</p>
+        <p class="so-keys"><kbd>↑</kbd><kbd>↓</kbd> 이동 <kbd>Enter</kbd> 열기 <kbd>Esc</kbd> 닫기</p>
+      </div>
+      <div class="so-list ms-list" id="searchOverlayList" data-ms-list role="listbox" aria-label="검색 결과" hidden></div>
+    </div>
+    <p class="so-foot tiny muted">선택하면 영화 상세·공식 예고편·캘린더 담기로 바로 이어집니다. 검색은 이 기기에서만 돌아가고 아무것도 전송하지 않습니다.</p>
+  </div>
+</div>"""
+
+
+# ---------------------------------------------------------------------------
 # Shared layout
 # ---------------------------------------------------------------------------
 NAV = [
-    ("week", "이번 주 캘린더", "week/2026-w51/"),
-    ("calendar", "내 캘린더", "calendar/"),
-    ("movies", "영화", "movies/"),
-    ("theaters", "극장", "theaters/"),
-    ("cards", "관람 카드", "cards/"),
-    ("about", "소개", "about/"),
+    ("week", "이번 주 캘린더"),
+    ("calendar", "내 캘린더"),
+    ("movies", "영화"),
+    ("theaters", "극장"),
+    ("cards", "관람 카드"),
+    ("about", "소개"),
 ]
+
+# 섹션별 실제 페이지 (통합 뷰에서 ‘이 영역만 크게 보기’로 이어짐)
+SECTION_PAGE = {
+    "week": lambda root: week_url(root),
+    "calendar": lambda root: calendar_url(root),
+    "movies": lambda root: movies_index_url(root),
+    "theaters": lambda root: theaters_index_url(root),
+    "cards": lambda root: cards_url(root),
+    "about": lambda root: about_url(root),
+}
+
+SEARCH_ICON = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    'stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>'
+)
 
 LOGO_SVG = (
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">'
@@ -417,19 +488,25 @@ LOGO_SVG = (
 )
 
 
-def header_html(root, active):
+def header_html(root, active, hub=False):
     links = []
-    for key, label, path in NAV:
+    for key, label in NAV:
         cur = ' aria-current="page"' if key == active else ""
-        links.append(f'<a href="{root}{path}"{cur}>{e(label)}</a>')
+        links.append(
+            f'<a class="nav-link" href="{root}#{key}" data-nav="{key}"{cur}>{e(label)}</a>'
+        )
+    ink = '<span class="nav-ink" aria-hidden="true" hidden></span>' if hub else ""
     return f"""
-<header class="site-header">
+<header class="site-header" id="siteHeader" data-hub="{'1' if hub else '0'}">
   <div class="wrap header-in">
     <a class="brand" href="{root}index.html" aria-label="{SITE} 홈">
       <span class="brand-mark">{LOGO_SVG}</span>
       <span class="brand-name">{SITE}</span>
     </a>
-    <nav class="nav" aria-label="주 메뉴">{''.join(links)}</nav>
+    <nav class="nav" aria-label="주 메뉴" id="siteNav">{ink}{''.join(links)}</nav>
+    <button class="icon-btn search-open" type="button" data-search-open aria-label="영화 검색 열기" title="영화 검색 (제목·감독·장르·초성)">
+      {SEARCH_ICON}
+    </button>
     <button class="theme-btn" id="themeToggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.6 8.6 0 1 0 10.9 10.9Z"/></svg>
     </button>
@@ -472,7 +549,7 @@ def footer_html(root):
 </footer>"""
 
 
-def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class="", og_type="website", head_extra="", cal=False):
+def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class="", og_type="website", head_extra="", cal=False, hub=False):
     canonical = BASE + path
     full_title = title if SITE in title else f"{title} — {SITE}"
     ld = ""
@@ -514,19 +591,22 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin/>
 <link rel="stylesheet" href="{root}assets/style.css"/>
-{head_extra}{ld}</head>
-<body{(' class="' + body_class + '"') if body_class else ''}>
+{head_extra}{ld}<script type="application/json" id="searchData">{search_data_json()}</script></head>
+<body{(' class="' + body_class + '"') if body_class else ''}{' data-hub="1"' if hub else ''}>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-{header_html(root, active)}
+{header_html(root, active, hub=hub)}
 <main id="main">
 {body}
 </main>
 {footer_html(root)}
 {cal_html}
 {trailer_modal_html()}
+{search_overlay_html(root)}
 {install_bar_html()}
 <script src="{root}assets/app.js" defer></script>
-<script src="{root}assets/site.js" defer></script>{cal_script}
+<script src="{root}assets/site.js" defer></script>
+<script src="{root}assets/search.js" defer></script>
+<script src="{root}assets/motion.js" defer></script>{cal_script}
 </body>
 </html>"""
 
@@ -851,156 +931,261 @@ def calendar_page_widget(root):
 
 
 # ---------------------------------------------------------------------------
-# HOME
+# HUB — 통합 뷰 (이번 주 캘린더 · 내 캘린더 · 영화 · 극장 · 관람 카드 · 소개를 한 화면에서)
 # ---------------------------------------------------------------------------
-def build_home():
+def hub_movie_tile(m, root):
+    art = art_of(m["code"])
+    g1, g2 = art["palette"][0], art["palette"][1]
+    acc = art["accent"]
+    rank = f'<span class="hm-rank">★ {m["dailyRank"]}위</span>' if m.get("dailyRank") else ""
+    text = " ".join([
+        m["title"], m.get("titleEn") or "", m.get("genre") or "", m.get("director") or "",
+        art["motif"], " ".join(art["keys"]), m["tag"],
+    ]).lower()
+    return f"""<a class="hm" href="{movie_url(root, m)}" data-hub-item data-code="{e(m["code"])}"
+   data-tag="{e(m["tag"])}" data-formats="{e("|".join(m.get("formats") or []))}" data-text="{e(text)}"
+   style="--h1:{e(g1)};--h2:{e(g2)};--ha:{e(acc)}">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">{e(art["motif"])}</span>{rank}</span>
+    <b class="hm-title">{e(m["title"])}</b>
+    <span class="hm-meta">{e(m["genre"] or "영화")} · {e(runtime_display(m["runtime"]))} · {e(rating_display(m["rating"]))}</span>
+    <span class="hm-foot">{e(m["releaseDate"] or "개봉일 미정")} · {e(" ".join(m.get("formats") or ["2D"]))}</span>
+  </span>
+</a>"""
+
+
+def hub_theater_tile(t, root):
+    return f"""<a class="ht" href="{theater_url(root, t)}" data-hub-theater data-region="{e(t["regionSlug"])}"
+   data-text="{e((t["name"] + " " + t["district"] + " " + t["address"] + " " + t["region"]).lower())}">
+  <span class="ht-main">
+    <b>{e(t["name"])}</b>
+    <span class="ht-meta">{e(t["district"])} · {e(t["chain"])}</span>
+  </span>
+  <span class="ht-nums"><i>{t["screens"]}관</i><i>{fmt_num(t["seats"])}석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a>"""
+
+
+def hub_search_bar(uid, dropdown=True, root=""):
+    """영시미식 검색창 — 초성·영문·감독·장르 즉시 검색. 같은 마크업을 히어로·영화 섹션에서 함께 쓴다."""
+    drop = f'<div class="ms-list" id="{uid}List" data-ms-list role="listbox" aria-label="검색 결과" hidden></div>' if dropdown else ""
+    ctl = f' aria-controls="{uid}List" aria-expanded="false" aria-autocomplete="list"' if dropdown else ""
+    return f"""<div class="msearch" data-msearch data-ms-uid="{uid}"{'' if dropdown else ' data-ms-nodrop="1"'}>
+  <span class="ms-ico" aria-hidden="true">{SEARCH_ICON}</span>
+  <input class="ms-input" id="{uid}" type="search" inputmode="search" autocomplete="off"
+     placeholder="영화 제목·감독·장르·초성 검색 (예: 어벤져스, ㅇㅂㅈㅅ, 듄)"
+     aria-label="영화 검색"{ctl}/>
+  <button class="ms-clear" type="button" data-ms-clear aria-label="검색어 지우기" hidden>✕</button>
+  {drop}
+</div>"""
+
+
+def build_hub():
     root = ""
     top10 = BO["dailyTop40"][:10]
-    picks_html = ""
-    for i, (code, d1, d2) in enumerate(HOME_PICKS, 1):
-        m = MOVIES[code]
-        picks_html += f"""<a class="pick" href="{movie_url(root, m)}">
-      <span class="no">{i:02d}</span>
-      <span><span class="t">{e(m["title"])}</span><span class="d">{e(d2)}</span><span class="d d2">{e(d1)}</span></span>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>"""
+    art_default = art_of("20250808")
 
-    this_week_cards = grid_fill(
+    # ---- 이번 주 캘린더 ----
+    week_days = [("월", "14", ""), ("화", "15", ""), ("수", "16", "4편 개봉"), ("목", "17", "1편 개봉"),
+                 ("금", "18", "오늘"), ("토", "19", "주말"), ("일", "20", "주말")]
+    strip = "".join(
+        f'<div class="day{" today" if d == "18" else ""}{" sat" if wd in ("토", "일") else ""}">'
+        f'<div class="wd">{"금" if d == "18" else wd}</div><div class="dn">{d}</div>'
+        f'<div class="ev">{e(ev) if ev else "—"}</div></div>'
+        for wd, d, ev in week_days
+    )
+    week_cards = grid_fill(
         [movie_card(m, root) for m in THIS_WEEK_RELEASES], 3,
         lambda sd, st: fill_tile(
-            "이번 주 캘린더", "5편 개봉일과 요일별 회차",
-            "날짜를 누르면 그날 볼 영화를 바로 담을 수 있어요.",
-            week_url(root), "캘린더 열기", sd=sd, st=st, hide_t=(st == 0),
+            "영화 42편", "제목·감독·초성으로 바로 찾기",
+            "검색창에 ‘ㅇㅂㅈㅅ’처럼 초성만 넣어도 찾아 드려요.",
+            "#movies", "영화 찾기", sd=sd, st=st, hide_t=(st == 0),
         ),
     )
-    classics_cards = "".join(movie_card(m, root) for m in CLASSICS[:4])
-    upcoming_cards = "".join(movie_card(m, root) for m in UPCOMING)
-    regions_html = "".join(region_card(r, root) for r in REGIONS)
-    specials_html = "".join(special_card(s, root) for s in SPECIALS[:3])
-    def later_row(d, t, g):
-        return (
-            f'<li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">{e(d)}</span>'
-            f'<span><span class="ti">{e(t)}</span><br/><span class="su">{e(g)}</span></span><span></span></div></li>'
-        )
-    rel = LATER_DEC_RELEASES
-    half = (len(rel) + 1) // 2
-    later_cols = "".join(f'<ol class="rank-list">{ "".join(later_row(*x) for x in chunk) }</ol>' for chunk in (rel[:half], rel[half:]))
+    half = (len(BO["dailyTop40"][:10]) + 1) // 2
+    bo_cols = "".join(
+        rank_list(chunk, root, len(chunk), show_share=True)
+        for chunk in (BO["dailyTop40"][:half], BO["dailyTop40"][half:10])
+    )
+
+    # ---- 영화 ----
+    movie_tiles = "".join(hub_movie_tile(m, root) for m in MOVIES_ORDERED)
+    tag_chips = '<button class="fchip is-on" type="button" data-hub-tag="ALL" aria-pressed="true">전체 <b>%d</b></button>' % len(MOVIES)
+    for tag in TAG_ORDER:
+        n = len([m for m in MOVIES_ORDERED if m["tag"] == tag])
+        if n:
+            tag_chips += f'<button class="fchip" type="button" data-hub-tag="{e(tag)}" aria-pressed="false">{e(tag)} <b>{n}</b></button>'
+
+    # ---- 극장 ----
+    theater_tiles = "".join(hub_theater_tile(t, root) for t in THEATERS)
+    region_chips = f'<button class="fchip is-on" type="button" data-hub-region="ALL" aria-pressed="true">전체 <b>{len(THEATERS)}</b></button>'
+    for r in REGIONS:
+        n = len([t for t in THEATERS if t["regionSlug"] == r["slug"]])
+        region_chips += f'<button class="fchip" type="button" data-hub-region="{e(r["slug"])}" aria-pressed="false">{e(r["label"])} <b>{n}</b></button>'
+    total_seats = sum(t["seats"] for t in THEATERS)
+    total_screens = sum(t["screens"] for t in THEATERS)
+
+    overview = [
+        ("week", "01", "이번 주 캘린더", "개봉 5편 · 12.17 박스오피스 TOP 10", "51주차 · 12.14–12.20"),
+        ("calendar", "02", "내 캘린더", "볼 영화·본 영화를 한 달 달력에", "이 기기에만 저장"),
+        ("movies", "03", "영화", f"{len(MOVIES)}편 · 검색·포맷·태그로 찾기", "KOBIS 기준"),
+        ("theaters", "04", "극장", f"{len(THEATERS)}곳 · 스크린 {total_screens} · 좌석 {fmt_num(total_seats)}", "서울·경기·충남·대전·부산"),
+        ("cards", "05", "관람 카드", "영화별 홀로그래픽 카드 · 내 덱", "로그인·결제 없음"),
+        ("about", "06", "소개", "데이터 출처·저작권·앱 설치", "독립 서비스"),
+    ]
+    overview_html = "".join(
+        f"""<a class="ovc" href="#{key}" data-ovc="{key}">
+      <span class="ovc-no">{no}</span>
+      <b class="ovc-t">{e(title)}</b>
+      <span class="ovc-d">{e(desc)}</span>
+      <span class="ovc-m">{e(meta)}</span>
+    </a>"""
+        for key, no, title, desc, meta in overview
+    )
 
     body = f"""
-<section class="hero wrap">
-  <div class="hero-grid">
-    <div>
+<section class="hub-hero wrap" id="top">
+  <div class="hh-grid">
+    <div class="hh-main">
+      <span class="eyebrow">통합 뷰 · 2026.12.18</span>
       <h1 class="display">이번 주,<br/>극장에서 <em>뭐 볼까</em></h1>
-      <p class="lede">이번 주 개봉작과 다시 상영하는 영화, 전국 60곳 극장을 한눈에 정리했어요. 볼 영화를 고르고, 예매는 각 극장 공식 페이지에서 하세요.</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="{week_url(root)}">이번 주 캘린더 보기</a>
-        <a class="btn btn-ghost" href="{calendar_url(root)}">내 영화 캘린더</a>
-        <a class="btn btn-ghost" href="{cards_url(root)}">관람 카드 만들기</a>
-      </div>
-      <div class="hero-stats">
-        <span><b>42</b>편 영화</span><span><b>60</b>곳 극장</span><span><b>5</b>개 지역</span><span>박스오피스 <b>12.17</b> 기준</span>
+      <p class="lede">이번 주 캘린더·내 캘린더·영화·극장·관람 카드·소개를 한 화면에 모았습니다. 위 탭을 누르거나 아래 검색으로 바로 찾아보세요.</p>
+      {hub_search_bar("hubSearch")}
+      <div class="hh-stats">
+        <span><b>{len(MOVIES)}</b>편 영화</span><span><b>{len(THEATERS)}</b>곳 극장</span><span><b>5</b>개 지역</span><span>박스오피스 <b>12.17</b> 기준</span>
       </div>
     </div>
-    <aside class="decision" aria-label="오늘 인기 영화">
-      <div class="decision-top"><span class="pill pill-accent">오늘의 추천</span><span class="tiny muted">12.17 기준</span></div>
+    <aside class="hh-pick" aria-label="오늘 인기 영화">
+      <div class="hh-pick-top"><span class="pill pill-accent">오늘의 추천</span><span class="tiny muted">12.17 기준</span></div>
       <h2>지금 가장 많이 보는 세 편</h2>
-      <p class="hint">영화를 누르면 자세히 볼 수 있어요.</p>
-      {picks_html}
+      {''.join(f'<a class="pick" href="{movie_url(root, MOVIES[c])}"><span class="no">{i:02d}</span><span><span class="t">{e(MOVIES[c]["title"])}</span><span class="d">{e(d2)}</span><span class="d d2">{e(d1)}</span></span><span class="arrow" aria-hidden="true">→</span></a>' for i, (c, d1, d2) in enumerate(HOME_PICKS, 1))}
     </aside>
   </div>
-</section>
-
-<section class="section wrap" id="new-this-week">
-  <div class="section-head">
-    <div><h2 class="display">이번 주 개봉작 5편</h2>
-      <p>12월 14일부터 20일까지 극장에 새로 걸린 작품입니다. 개봉일·러닝타임·관람등급은 KOBIS 정보 기준입니다.</p></div>
-    <a class="link-arrow" href="{week_url(root)}">이번 주 캘린더 →</a>
-  </div>
-  <div class="grid grid-3">{this_week_cards}</div>
-</section>
-
-<section class="section wrap" id="boxoffice">
-  <div class="section-head">
-    <div><h2 class="display">12월 17일(목) 박스오피스 TOP 10</h2>
-      <p>12월 17일 하루 동안 가장 많은 관객이 본 영화 10편입니다. 영화진흥위원회(KOBIS) 일별 집계 기준이며, 전일 대비 순위 변동을 함께 보여드립니다.</p></div>
-    <a class="link-arrow" href="{week_url(root)}#daily">30위까지 보기 →</a>
-  </div>
-  {rank_list(top10, root, 10, show_share=True)}
-</section>
-
-<section class="section wrap" id="rerelease">
-  <div class="section-head">
-    <div><h2 class="display">재개봉·기념상영</h2>
-      <p>12월 17일 집계에 이름을 올린 재개봉 클래식입니다. 이번 주말 극장에서 다시 만날 수 있어요.</p></div>
-    <a class="link-arrow" href="{special_url(root, 'yearend-classics')}">연말 재개봉 가이드 →</a>
-  </div>
-  <div class="grid grid-4">{classics_cards}</div>
-</section>
-
-<section class="section wrap" id="special">
-  <div class="section-head">
-    <div><h2 class="display">이번 주의 특별전·가이드</h2>
-      <p>영화를 고르는 데 도움이 되는 짧은 가이드와 특별전을 모았습니다.</p></div>
-  </div>
-  <div class="grid grid-3">{specials_html}</div>
-</section>
-
-<section class="section wrap" id="upcoming">
-  <div class="section-head">
-    <div><h2 class="display">다음 주 개봉 예고</h2>
-      <p>12월 23일(수)~24일(목) 개봉작과 12월 말 개봉 예정작입니다. 개봉일은 바뀔 수 있어요.</p></div>
-    <a class="link-arrow" href="{special_url(root, 'new-this-week')}">이번 주 개봉작 가이드 →</a>
-  </div>
-  <div class="grid grid-3">{upcoming_cards}</div>
-  <div class="side-panel later-panel">
-    <h3>12월 남은 개봉 예정작</h3>
-    <div class="rank-cols">{later_cols}</div>
-    <p class="tiny muted" style="margin:10px 0 0;">출처: 영화진흥위원회 개봉 일정 · 12월 18일 기준</p>
+  <div class="hub-map" aria-label="통합 뷰 여섯 영역">
+    <div class="hub-map-head"><b>여섯 영역 한눈에</b><span>누르면 그 영역으로 바로 갑니다</span></div>
+    <div class="ovc-grid">{overview_html}</div>
   </div>
 </section>
 
-<section class="section wrap" id="regions">
-  <div class="section-head">
-    <div><h2 class="display">지역별 극장</h2>
-      <p>서울·경기·충남·대전·부산 60곳. 주소·전화·스크린 수·좌석 수와 공식 페이지를 볼 수 있어요.</p></div>
-    <a class="link-arrow" href="{theaters_index_url(root)}">극장 60곳 전체 →</a>
+<section class="hub-sec" id="week" data-sec="week">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">01</span>
+    <div class="hub-sec-t"><h2 class="display">이번 주 캘린더</h2><p>51주차 · {e(WEEK_RANGE)} · 개봉 5편과 12.17(목) 박스오피스</p></div>
+    <a class="hub-only" href="{week_url(root)}">이 영역만 크게 보기 →</a>
   </div>
-  <div class="grid-fill">{regions_html}</div>
+  <div class="wrap hub-body">
+    <div class="week-strip" aria-label="51주차 날짜">{strip}</div>
+    <div class="sub-head"><h3>이번 주 개봉 5편</h3><a class="link-arrow" href="#movies">영화 전체 →</a></div>
+    <div class="grid grid-3 rv">{week_cards}</div>
+    <div class="sub-head"><h3>12.17(목) 일별 박스오피스 TOP 10</h3><a class="link-arrow" href="{week_url(root)}#daily">30위까지 →</a></div>
+    <div class="rank-split">{bo_cols}</div>
+  </div>
 </section>
 
-<section class="section wrap" id="cards-teaser">
-  <div class="teaser-panel">
-    <div>
-      <span class="eyebrow">관람 카드</span>
-      <h2 class="display" style="font-size:clamp(28px,4vw,42px);margin-top:14px;">본 영화를,<br/>관람 카드로 남겨 보세요.</h2>
-      <p class="lede" style="margin-top:12px;">영화·날짜·극장·포맷·한 줄 기록으로 나만의 관람 카드를 만들고, 링크 하나로 친구와 주고받아요. 로그인도 결제도 필요 없습니다.</p>
-      <div class="btn-row" style="margin-top:20px;">
-        <a class="btn btn-primary" href="{cards_url(root)}">관람 카드 만들기</a>
-        <a class="btn btn-ghost" href="{week_url(root)}">이번 주 영화 고르기</a>
+<section class="hub-sec" id="calendar" data-sec="calendar">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">02</span>
+    <div class="hub-sec-t"><h2 class="display">내 캘린더</h2><p>볼 영화는 날짜·시간·극장으로, 본 영화는 한 줄 기록으로. 아이폰·구글 캘린더로 내보낼 수 있어요.</p></div>
+    <a class="hub-only" href="{calendar_url(root)}">이 영역만 크게 보기 →</a>
+  </div>
+  <div class="wrap hub-body">
+    <div class="hub-tools">
+      <button class="btn btn-primary" type="button" data-cal-open>＋ 영화 담기</button>
+      <button class="btn btn-ghost" type="button" id="calExportAll">내 일정 전체 내보내기 (.ics)</button>
+      <span class="tiny muted">일정은 이 브라우저에만 저장됩니다.</span>
+    </div>
+    {calendar_page_widget(root)}
+  </div>
+</section>
+
+<section class="hub-sec" id="movies" data-sec="movies">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">03</span>
+    <div class="hub-sec-t"><h2 class="display">영화</h2><p>{len(MOVIES)}편 — 제목·영문명·감독·장르·초성으로 즉시 찾고, 포맷·태그로 좁혀 보세요.</p></div>
+    <a class="hub-only" href="{movies_index_url(root)}">이 영역만 크게 보기 →</a>
+  </div>
+  <div class="wrap hub-body">
+    <div class="hub-finder">
+      {hub_search_bar("moviesSearch", dropdown=False)}
+      <div class="hub-filters">
+        <div class="filter-line"><span class="ff-label">구분</span><div class="format-chips" id="hubTagChips">{tag_chips}</div></div>
+        <div class="filter-line"><span class="ff-label">상영 포맷</span>{format_filter_html("hubFormatChips")}</div>
+      </div>
+      <div class="hub-count"><b id="hubMovieCount">{len(MOVIES)}</b>편 <span class="tiny muted" id="hubMovieNote">42편 전체</span></div>
+    </div>
+    <div class="hm-grid rv" id="hubMovieGrid">{movie_tiles}</div>
+    <div class="hub-empty" id="hubMovieEmpty" hidden>
+      <b>조건에 맞는 영화가 없습니다.</b>
+      <span>초성(ㅇㅂㅈㅅ)·감독·장르로 다시 찾거나 필터를 풀어 보세요.</span>
+      <button class="btn btn-ghost btn-small" type="button" data-hub-reset>검색·필터 초기화</button>
+    </div>
+  </div>
+</section>
+
+<section class="hub-sec" id="theaters" data-sec="theaters">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">04</span>
+    <div class="hub-sec-t"><h2 class="display">극장</h2><p>{len(THEATERS)}곳 · 스크린 {total_screens} · 좌석 {fmt_num(total_seats)} — 주소·전화·공식 예매 페이지까지.</p></div>
+    <a class="hub-only" href="{theaters_index_url(root)}">이 영역만 크게 보기 →</a>
+  </div>
+  <div class="wrap hub-body">
+    <div class="hub-filters">
+      <div class="filter-line"><span class="ff-label">지역</span><div class="format-chips" id="hubRegionChips">{region_chips}</div></div>
+    </div>
+    <div class="ht-grid rv" id="hubTheaterGrid">{theater_tiles}</div>
+  </div>
+</section>
+
+<section class="hub-sec" id="cards" data-sec="cards">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">05</span>
+    <div class="hub-sec-t"><h2 class="display">관람 카드</h2><p>영화마다 장면·색·키워드가 다른 카드. 등급을 뽑아 내 덱에 담고 링크로 주고받아요.</p></div>
+    <a class="hub-only" href="{cards_url(root)}">이 영역만 크게 보기 →</a>
+  </div>
+  <div class="wrap hub-body">
+    {cards_app_html(root)}
+  </div>
+</section>
+
+<section class="hub-sec" id="about" data-sec="about">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">06</span>
+    <div class="hub-sec-t"><h2 class="display">소개</h2><p>이번주극장은 공공데이터로 만든 독립 서비스입니다. 예매·결제를 대행하지 않고, 포스터·스틸·극장 로고를 쓰지 않습니다.</p></div>
+    <a class="hub-only" href="{about_url(root)}">이 영역만 크게 보기 →</a>
+  </div>
+  <div class="wrap hub-body">
+    <div class="grid grid-3">
+      <div class="side-panel">
+        <h3>데이터</h3>
+        <ul class="note-list">
+          <li>영화 정보·박스오피스·개봉 일정 — 영화진흥위원회 KOBIS (12.17 집계, 12.18 조회)</li>
+          <li>극장 정보 — KOFIC 영화상영관정보 · 행정안전부 공공데이터</li>
+          <li>수집률: 영화 {len(MOVIES)}편 · 극장 {len(THEATERS)}곳 · 지역 5</li>
+        </ul>
+      </div>
+      <div class="side-panel">
+        <h3>관람 카드</h3>
+        <ul class="note-list">
+          <li>영화·날짜·극장·포맷·한 줄 기록으로 카드를 만들고 <b>내 덱</b>에 저장합니다.</li>
+          <li>카드는 영화의 장르·분위기·모티프를 도형과 색으로 그립니다. 포스터·스틸 이미지는 쓰지 않습니다.</li>
+          <li>C는 매트, R은 메탈릭 보더, SR·SSR은 포일 홀로그램 카드입니다.</li>
+          <li>기록은 이 브라우저에만 저장되고 로그인·결제가 없습니다.</li>
+        </ul>
+      </div>
+      <div class="side-panel">
+        <h3>예고편·앱</h3>
+        <ul class="note-list">
+          <li>공식 채널이 퍼가기를 허용한 예고편만 youtube-nocookie로 재생합니다.</li>
+          <li>휴대폰은 홈 화면에 추가하면 앱처럼 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</li>
+          <li>의견·정정은 GitHub 이슈로 받습니다.</li>
+        </ul>
       </div>
     </div>
-    <ul class="teaser-legend">
-      <li><b>First Edition</b> 이번 주 개봉작</li>
-      <li><b>Holographic Edition</b> 재개봉·기념상영</li>
-      <li><b>Screening Edition</b> 상영 중인 작품</li>
-      <li><b>Preview Edition</b> 개봉 예정작</li>
-      <li class="teaser-legend-note">링크 하나로 친구와 카드를 주고받아요</li>
-    </ul>
+    <div class="notice-box" style="margin-top:18px;">
+      <strong>예매·결제를 대행하지 않습니다.</strong> 상영시간표·회차·잔여 좌석은 각 극장 공식 페이지에서 확인해 주세요. 영화명·극장명은 각 권리자의 상표이며, 이번주극장은 특정 극장사와 무관한 독립 서비스입니다.
+    </div>
   </div>
-</section>
-
-<section class="section wrap" id="discount">
-  <div class="section-head">
-    <div><h2 class="display">관람료 아끼는 체크리스트</h2>
-      <p>조조·심야, 문화가 있는 날, 통신사·카드 혜택까지. 결제 전에 확인할 다섯 가지를 정리했습니다.</p></div>
-    <a class="link-arrow" href="{special_url(root, 'booking-discounts')}">체크리스트 전체 →</a>
-  </div>
-  <div class="grid grid-3">
-    <div class="card" style="padding:18px"><h3>조조 · 심야</h3><p class="small muted" style="margin:8px 0 0;">이른 오전과 늦은 밤 회차가 가장 저렴한 경우가 많습니다. 기준 시간은 극장마다 달라요.</p></div>
-    <div class="card" style="padding:18px"><h3>문화가 있는 날</h3><p class="small muted" style="margin:8px 0 0;">12월은 30일(수)입니다. 참여 극장과 할인 범위는 공식 안내를 보세요.</p></div>
-    <div class="card" style="padding:18px"><h3>공식 할인권 · 제휴 카드</h3><p class="small muted" style="margin:8px 0 0;">KOFIC 할인권과 통신사·카드 혜택은 조건이 자주 바뀝니다. 예매 직전에 확인하세요.</p></div>
-  </div>
-  <p class="tiny muted" style="margin-top:14px;">이번주극장은 할인권을 판매하지 않아요. 할인 조건은 예매 전에 공식 안내를 확인해 주세요.</p>
 </section>
 """
 
@@ -1010,13 +1195,8 @@ def build_home():
             "@type": "WebSite",
             "name": SITE,
             "url": BASE,
-            "description": "이번 주 개봉작·재개봉·전국 극장을 공공데이터로 정리한 주간 영화 캘린더와 홀로그래픽 관람 카드 덱.",
+            "description": "이번 주 개봉작·재개봉·전국 극장을 공공데이터로 정리한 주간 영화 캘린더와 영화별 홀로그래픽 관람 카드 덱.",
             "inLanguage": "ko",
-            "potentialAction": {
-                "@type": "SearchAction",
-                "target": BASE + "movies/?q={search_term_string}",
-                "query-input": "required name=search_term_string",
-            },
         },
         {
             "@context": "https://schema.org",
@@ -1030,8 +1210,8 @@ def build_home():
     return page_shell(
         path="",
         title=f"{SITE} — 이번 주, 극장에서 뭐 볼까",
-        desc="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 본 영화는 홀로그래픽 관람 카드로 남기고 친구와 나눠요. 예매는 각 극장 공식 페이지에서.",
-        body=body, root=root, active="home", jsonld=ld, cal=True,
+        desc="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 영화 검색과 영화별 홀로그래픽 관람 카드 덱을 한 화면에서. 예매는 각 극장 공식 페이지에서.",
+        body=body, root=root, active="week", jsonld=ld, cal=True, hub=True,
     )
 
 
@@ -1955,8 +2135,8 @@ def build_about():
       <h3>관람 카드</h3>
       <ul class="note-list">
         <li>영화·날짜·극장·포맷·한 줄 기록으로 <strong>나만의 관람 카드</strong>를 만들 수 있습니다.</li>
-        <li>영화 포맷을 고르면 그 포맷을 지원하는 영화만 골라 볼 수 있고, 카드는 장르·관람등급·상영 포맷·박스오피스·러닝타임·감독 같은 영화 특징으로 꾸며집니다.</li>
-        <li>영화를 고르고 <strong>카드 뽑기</strong>를 누르면 C 55% · R 28% · SR 13% · SSR 4% 확률로 등급이 정해집니다(무료, 결제 없음).</li>
+        <li>카드는 영화의 장르·분위기·모티프(사막·재즈·눈보라·스타디움 등)를 도형과 색으로 그려 영화마다 다르게 만들어집니다.</li>
+        <li>영화를 고르고 <strong>카드 뽑기</strong>를 누르면 C·R·SR·SSR 등급이 정해집니다(무료, 결제 없음).</li>
         <li>C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 카드를 기울이면 빛이 따라오는 포일 홀로그램 카드입니다.</li>
         <li>링크 하나로 뽑은 등급까지 그대로 친구와 카드를 주고받습니다.</li>
         <li>기록은 내 브라우저에만 저장되고, 로그인이나 결제가 필요 없습니다.</li>
@@ -2037,15 +2217,15 @@ TAG_ORDER = ["이번 주 개봉", "재개봉·기념상영", "최근 개봉", "�
 
 
 GRADES = [
-    ("C", "일반", 55, "홀로그램 없는 매트 카드"),
-    ("R", "레어", 28, "은은한 메탈릭 보더"),
-    ("SR", "슈퍼레어", 13, "프리즘 포일 홀로그램"),
-    ("SSR", "울트라레어", 4, "골드·무지개 홀로그램"),
+    ("C", "일반", "홀로그램 없는 매트 카드"),
+    ("R", "레어", "은은한 메탈릭 보더"),
+    ("SR", "슈퍼레어", "프리즘 포일 홀로그램"),
+    ("SSR", "울트라레어", "골드·무지개 홀로그램"),
 ]
 
 
-def build_cards_page():
-    root = "../"
+def cards_app_html(root):
+    """관람 카드 앱 전체(고르기 · 카드 · 만들기 · 내 덱). /cards/ 와 통합 뷰가 함께 쓴다."""
     movie_opts = ""
     for tag in TAG_ORDER:
         ms = [m for m in MOVIES_ORDERED if m["tag"] == tag]
@@ -2068,6 +2248,7 @@ def build_cards_page():
 
     default_m = MOVIES["20250808"]
     default_t = TH_BY_CODE["005064"]
+    default_art = art_of(default_m["code"])
     default_fmts = default_m.get("formats") or ["2D"]
     format_opts = "".join(
         f'<option value="{e(f)}"{" selected" if f==default_fmts[0] else ""}>{e(f)}</option>' for f in default_fmts
@@ -2075,14 +2256,16 @@ def build_cards_page():
 
     def card_movie(m):
         director = re.sub(r"\s*,\s*", ", ", (m.get("director") or "").strip())
+        art = art_of(m["code"])
         return {
             "code": m["code"], "title": m["title"], "titleEn": m["titleEn"], "genre": m["genre"],
             "rating": m["rating"], "runtime": runtime_display(m["runtime"]), "tag": m["tag"],
             "formats": m.get("formats") or [], "year": m["year"], "releaseDate": m["releaseDate"],
-            "director": director,
+            "director": director, "synopsis": tidy_ko(m.get("synopsis") or ""),
             "dailyRank": m.get("dailyRank"), "dailyAudience": m.get("dailyAudience"),
             "dailyCumAudience": m.get("dailyCumAudience"),
             "weeklyRank": m.get("weeklyRank"), "weeklyAudience": m.get("weeklyAudience"),
+            "art": art,
         }
 
     card_data = {
@@ -2091,38 +2274,20 @@ def build_cards_page():
             {"code": t["code"], "name": t["name"], "region": t["region"], "district": t["district"], "chain": t["chain"]}
             for t in THEATERS
         ],
-        "grades": [{"key": g, "name": n, "p": p, "desc": d} for g, n, p, d in GRADES],
+        "grades": [{"key": g, "name": n, "desc": d} for g, n, d in GRADES],
     }
     data_json = json.dumps(card_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     default_fmts_html = "".join(
         f'<span class="fmt-chip{" is-current" if f==default_fmts[0] else ""}">{e(f)}</span>' for f in default_fmts
     )
-    odds_html = "".join(
-        f'<li data-grade="{g}" title="{e(desc)}"><span class="og">{g}</span><span class="on">{e(name)}</span><span class="op">{p}%</span></li>'
-        for g, name, p, desc in GRADES
+    guide_html = "".join(
+        f'<li data-grade="{g}"><span class="gg">{g}</span><span class="gn">{e(n)}</span><span class="gd">{e(d)}</span></li>'
+        for g, n, d in GRADES
     )
-    odds_bar = "".join(f'<i data-grade="{g}" style="width:{p}%"></i>' for g, _n, p, _d in GRADES)
     default_director = re.sub(r"\s*,\s*", ", ", (default_m.get("director") or "").strip())
-    emblem_svg = (
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
-        '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9.5h8M8 14.5h5"/></svg>'
-    )
 
-    body = f"""
-{crumbs(root, [("홈", root + "index.html"), ("관람 카드 덱", None)])}
-<section class="cards-hero wrap">
-  <span class="eyebrow">관람 카드</span>
-  <h1 class="display" style="margin-top:16px;font-size:clamp(40px,7vw,72px)">관람 카드 덱</h1>
-  <p class="lede" style="margin-top:16px;max-width:60ch;">영화를 고르고 카드를 뽑으면 <b>C · R · SR · SSR</b> 등급이 붙어요. 등급이 높을수록 포일 홀로그램이 화려해지고, 링크 하나로 친구와 주고받을 수 있어요.</p>
-  <div class="chips" style="margin-top:18px;">
-    <span class="chip chip-accent">로그인 없음</span>
-    <span class="chip chip-accent">결제 없음</span>
-    <span class="chip">등급 확률 공개</span>
-    <span class="chip">기록은 이 브라우저에만</span>
-  </div>
-</section>
-
+    return f"""
 <section class="wrap" id="cardApp">
   <div id="receivedBanner" class="received-banner" hidden>
     <span id="receivedText">친구가 보낸 관람 카드입니다.</span>
@@ -2131,7 +2296,7 @@ def build_cards_page():
 
   <section class="picker" id="moviePicker" aria-labelledby="pickerTitle">
     <div class="picker-head">
-      <div class="picker-head-l"><h2 id="pickerTitle">영화 카드 고르기</h2><span class="pill pill-accent" id="pickerFilterLabel">전체</span></div>
+      <div class="picker-head-l"><h2 id="pickerTitle">영화 고르기</h2><span class="pill pill-accent" id="pickerFilterLabel">전체</span></div>
       <span class="tiny muted" id="pickerCount">전체 42편</span>
     </div>
     <div class="picker-filter">
@@ -2143,7 +2308,7 @@ def build_cards_page():
 
   <div class="cards-layout" style="margin-top:18px;">
     <div class="card-stage">
-      <article class="viewing-card" id="viewingCard" data-grade="none" tabindex="0" role="button" aria-label="관람 카드. 마우스나 손가락으로 기울이고, 누르면 뒷면이 보입니다.">
+      <article class="viewing-card" id="viewingCard" data-grade="none" data-motif="{e(default_art['pattern'])}" tabindex="0" role="button" aria-label="관람 카드. 마우스나 손가락으로 기울이고, 누르면 뒷면이 보입니다.">
         <div class="v-face front">
           <div class="v-holo" id="vHolo" aria-hidden="true"></div>
           <div class="v-rays" aria-hidden="true"></div>
@@ -2158,25 +2323,33 @@ def build_cards_page():
             </span>
           </div>
           <div class="v-title">
-            <div class="v-kicker"><span id="vKicker">{e(default_m["genre"])}</span><span class="v-rating" id="vRating" data-rating="12">{e(rating_display(default_m["rating"]))}</span></div>
+            <div class="v-kicker">
+              <span class="v-motif" id="vMotif">{e(default_art['motif'])}</span>
+              <span class="v-genre" id="vKicker">{e(default_m["genre"])}</span>
+              <span class="v-rating" id="vRating" data-rating="12">{e(rating_display(default_m["rating"]))}</span>
+            </div>
             <h2 id="vTitle">{e(default_m["title"])}</h2>
             <div class="v-en" id="vEn">{e(default_m["titleEn"])}</div>
           </div>
           <div class="v-art" id="vArt">
-            <div class="v-emblem" id="vEmblem" aria-hidden="true">{emblem_svg}</div>
+            <div class="v-scene" id="vScene" aria-hidden="true"></div>
+            <div class="v-art-top">
+              <span class="v-emblem" id="vEmblem" aria-hidden="true"></span>
+              <span class="v-facts" id="vFacts"></span>
+            </div>
             <div class="v-art-body">
+              <p class="v-hook" id="vHook">{e(default_art['hook'])}</p>
+              <div class="v-keys" id="vKeys">{''.join(f'<span>{e(k)}</span>' for k in default_art['keys'])}</div>
               <div class="v-fmts" id="vFormats">{default_fmts_html}</div>
-              <div class="v-facts" id="vFacts"><span class="hot">12.17 박스오피스 1위</span><span>누적 105.3만명</span><span>149분</span></div>
-              <div class="v-dir" id="vDirector">감독 {e(default_director)}</div>
             </div>
           </div>
           <div class="v-meta">
             <div class="cell"><div class="k">관람일</div><div class="val" id="vDate">2026-12-18</div></div>
             <div class="cell"><div class="k">포맷</div><div class="val" id="vFormat">2D</div></div>
-            <div class="cell" style="grid-column:1 / -1;"><div class="k">극장</div><div class="val" id="vTheater">{e(default_t["name"])}</div></div>
+            <div class="cell wide"><div class="k">극장</div><div class="val" id="vTheater">{e(default_t["name"])}</div></div>
           </div>
           <div class="v-note" id="vNote">“한 줄 기록을 남겨 보세요.”</div>
-          <div class="v-foot"><span>이번주극장 · 관람 카드</span><span>눌러서 뒤집기 ↻</span></div>
+          <div class="v-foot"><span id="vDirector">감독 {e(default_director)}</span><span>눌러서 뒤집기 ↻</span></div>
         </div>
         <div class="v-face back">
           <div class="v-top">
@@ -2189,15 +2362,16 @@ def build_cards_page():
             <div class="field"><div class="k">관람 정보</div><div class="v" id="bMeta">2026-12-18 · {e(default_t["name"])} · 2D</div></div>
             <div class="field"><div class="k">영화 정보</div><div class="v" id="bMovie">—</div></div>
             <div class="field"><div class="k">등급</div><div class="v" id="bGrade">아직 뽑지 않았어요</div></div>
-            <div class="tip">이 카드는 기록용이며 실제 티켓이 아닙니다. 좌석 정보·포스터 이미지 없이, 내가 본 사실만 담았습니다.</div>
+            <div class="tip">이 카드는 기록용이며 실제 티켓이 아닙니다. 포스터·스틸 이미지 없이 영화의 분위기만 도형과 색으로 그렸습니다.</div>
           </div>
           <div class="v-foot"><span>기록은 이 브라우저에만 저장</span><span>다시 누르면 앞면 ↻</span></div>
         </div>
       </article>
       <div class="card-controls">
         <button class="btn btn-ghost btn-small" type="button" id="btnFlip">카드 뒤집기</button>
+        <button class="btn btn-ghost btn-small" type="button" id="btnNextMovie">다음 영화 카드 →</button>
       </div>
-      <p class="card-hint">마우스나 손가락으로 카드를 기울이면 등급에 따라 홀로그램 빛이 따라옵니다. 누르면 앞·뒷면이 뒤집힙니다.</p>
+      <p class="card-hint">영화마다 장면·색·키워드가 다른 카드가 만들어집니다. 마우스나 손가락으로 기울이면 등급에 따라 홀로그램 빛이 따라오고, 누르면 앞·뒷면이 뒤집힙니다.</p>
       <ol class="stage-steps">
         <li><b>포맷·영화</b>를 고르고</li>
         <li><b>카드 뽑기</b>로 등급을 받고</li>
@@ -2250,14 +2424,13 @@ def build_cards_page():
           </div>
           <button class="btn btn-primary btn-draw" type="button" id="btnDraw">카드 뽑기</button>
         </div>
-        <ul class="grade-odds" id="gradeOdds" aria-label="등급별 확률 (합계 100%)">{odds_html}</ul>
-        <div class="odds-bar" aria-hidden="true">{odds_bar}</div>
-        <p class="tiny muted draw-note">무료 · 결제·로그인 없음. 표시된 확률로 실제 뽑히며, 등급은 카드·내 덱·공유 링크에 함께 저장됩니다. C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 포일 홀로그램 카드입니다.</p>
+        <ul class="grade-guide" id="gradeGuide" aria-label="등급별 카드 재질">{guide_html}</ul>
+        <p class="tiny muted draw-note">무료 · 결제·로그인 없음. 등급은 카드·내 덱·공유 링크에 함께 저장됩니다. C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 카드를 기울이면 빛이 따라오는 포일 홀로그램 카드입니다.</p>
       </div>
 
       <div class="form-actions">
         <button class="btn btn-primary" type="button" id="btnSave">내 덱에 담기</button>
-        <a class="btn btn-ghost" href="{week_url(root)}">이번 주 영화 보기</a>
+        <a class="btn btn-ghost" href="{root}#week">이번 주 영화 보기</a>
       </div>
 
       <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
@@ -2288,20 +2461,45 @@ def build_cards_page():
 
 <script type="application/json" id="cardData">{data_json}</script>
 """
+
+
+HUB_CARDS_INTRO = """
+<p class="lede hub-lede">영화를 고르고 카드를 뽑으면 등급이 붙어요. 영화마다 사막·재즈·눈보라·스타디움처럼 장면과 색이 다른 카드가 만들어지고, 등급이 높을수록 포일 홀로그램이 화려해집니다. 링크 하나로 친구와 주고받아요.</p>
+"""
+
+
+def build_cards_page():
+    root = "../"
+    body = f"""
+{crumbs(root, [("홈", root + "index.html"), ("관람 카드 덱", None)])}
+<section class="cards-hero wrap">
+  <span class="eyebrow">관람 카드</span>
+  <h1 class="display" style="margin-top:16px;font-size:clamp(40px,7vw,72px)">관람 카드 덱</h1>
+  <p class="lede" style="margin-top:16px;max-width:60ch;">영화를 고르고 카드를 뽑으면 <b>C · R · SR · SSR</b> 등급이 붙어요. 영화마다 다른 장면·색·키워드로 카드가 만들어지고, 등급이 높을수록 포일 홀로그램이 화려해져요. 링크 하나로 친구와 주고받을 수 있습니다.</p>
+  <div class="chips" style="margin-top:18px;">
+    <span class="chip chip-accent">로그인 없음</span>
+    <span class="chip chip-accent">결제 없음</span>
+    <span class="chip">영화별 디자인</span>
+    <span class="chip">기록은 이 브라우저에만</span>
+  </div>
+</section>
+{cards_app_html(root)}
+"""
     ld = {
         "@context": "https://schema.org", "@type": "WebApplication",
         "name": "이번주극장 관람 카드 덱", "url": BASE + "cards/", "inLanguage": "ko",
         "applicationCategory": "EntertainmentApplication",
-        "description": "영화를 고르고 카드를 뽑아 C·R·SR·SSR 등급의 홀로그래픽 관람 카드를 만들고 내 덱에 담아 친구와 링크로 주고받는 무료 도구. 로그인·결제 없음, 등급 확률 공개.",
+        "description": "영화를 고르고 카드를 뽑아 C·R·SR·SSR 등급의 홀로그래픽 관람 카드를 만들고 내 덱에 담아 친구와 링크로 주고받는 무료 도구. 영화마다 다른 장면·색·키워드로 카드가 만들어집니다. 로그인·결제 없음.",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
     }
     return page_shell(
-        path="cards/", title="관람 카드 덱 — 영화 등급 뽑기 · 홀로그래픽 관람 카드",
-        desc="영화를 고르고 카드를 뽑으면 C 55%·R 28%·SR 13%·SSR 4% 등급이 붙는 홀로그래픽 관람 카드. 포맷 필터로 지원 영화만 골라 담고, 내 덱에 모아 링크 하나로 친구와 주고받으세요. 로그인·결제 없음.",
+        path="cards/", title="관람 카드 덱 — 영화별로 다른 홀로그래픽 관람 카드",
+        desc="영화를 고르고 카드를 뽑으면 C·R·SR·SSR 등급이 붙는 홀로그래픽 관람 카드. 사막·재즈·눈보라·스타디움처럼 영화마다 다른 장면·색·키워드로 만들어지고, 포맷 필터로 지원 영화만 골라 내 덱에 모아 링크 하나로 친구와 주고받으세요. 로그인·결제 없음.",
         body=body, root=root, active="cards", jsonld=ld,
     )
 
 
+# ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
 # 404, robots, sitemap, main
 # ---------------------------------------------------------------------------
@@ -2335,7 +2533,7 @@ def main():
 
     # assets
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    for fn in ["style.css", "app.js", "calendar.js", "site.js", "logo.svg"]:
+    for fn in ["style.css", "app.js", "calendar.js", "site.js", "search.js", "motion.js", "logo.svg"]:
         shutil.copyfile(os.path.join(ASSETS, fn), os.path.join(OUT, "assets", fn))
     os.makedirs(os.path.join(OUT, "assets", "icons"), exist_ok=True)
     for fn in os.listdir(os.path.join(ASSETS, "icons")):
@@ -2377,7 +2575,7 @@ def main():
     urls = []  # (path, priority, changefreq)
 
     # home
-    write("index.html", build_home()); urls.append(("", "1.0", "daily"))
+    write("index.html", build_hub()); urls.append(("", "1.0", "daily"))
 
     # week
     write(f"week/{WEEK_SLUG}/index.html", build_week()); urls.append((f"week/{WEEK_SLUG}/", "0.9", "daily"))

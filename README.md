@@ -5,7 +5,7 @@
 - 라이브: https://cfz566stzm-png.github.io/thisweek-theater/
 - 저장소: https://github.com/cfz566stzm-png/thisweek-theater
 - 빌드: `python3 build.py` → `docs/` (GitHub Pages `/docs`, main 브랜치)
-- 운영: 무료 정적 사이트 · 광고·결제·로그인 없음 · 등급 뽑기는 무료·확률 공개
+- 운영: 무료 정적 사이트 · 광고·결제·로그인 없음 · 등급 뽑기는 무료(확률 수치는 화면에 표시하지 않음)
 
 ---
 
@@ -16,8 +16,11 @@ CJ CGV·롯데시네마·메가박스의 좌석 배치도·3D 시야·상영시�
 
 - **데이터**: 영화진흥위원회 KOBIS(영화정보·영화 상세정보·일별/주간 박스오피스·개봉스케줄) + KOFIC 영화상영관정보 + 행정안전부_문화_영화상영관 인허가 파일데이터(공공데이터포털 15045008) + 자체 UGC(관람 카드, localStorage)
 - **송객**: 회차·잔여 좌석은 공공데이터에 없고 크롤링하지 않으므로, 각 영화/극장 페이지에서 **각 체인 공식 예매 페이지로 이동**만 합니다. 팝업·자동 리디렉션·반복 배너 없음.
+- **통합 뷰(2026-12-18)**: `/` 한 장에 여섯 영역(이번 주 캘린더 · 내 캘린더 · 영화 · 극장 · 관람 카드 · 소개)을 모두 담고, 상단 탭(스크롤 스파이 + 부드러운 이동)으로 바로 오갑니다. 각 영역은 ‘이 영역만 크게 보기’로 기존 개별 페이지와 이어집니다.
+- **영화 검색엔진(영시미식)**: 제목·영문명·감독·장르·키워드 + **한글 초성**(`ㅇㅂㅈㅅ` → 어벤져스) 즉시 검색. 히어로·영화 섹션 검색창은 42편 카드 목록을 그대로 거르고, 모든 페이지 헤더의 돋보기는 같은 엔진을 시트로 띄웁니다. 결과에서 상세·공식 예고편·캘린더 담기로 바로 이어집니다.
+- **모션(영시미 톤)**: 스크롤 등장(`IntersectionObserver`), 탭 인디케이터 슬라이드, 카드 호버/누름, 검색 시트 스프링 전환, sticky 헤더 그림자. `prefers-reduced-motion`에서 모두 꺼집니다.
 - **1 Service = 1 Page**: 빌드 스크립트가 실제 개별 HTML 파일 121장을 생성합니다.
-  - `/` 홈(10초 결정)
+  - `/` 통합 뷰(여섯 영역 + 검색)
   - `/week/2026-w51/` 51주차 극장 캘린더 + 이번 주 내 일정 요약
   - `/calendar/` 내 영화 캘린더 (월간 달력 · 볼 영화/본 영화 · .ics/Google 캘린더 내보내기)
   - `/movies/{slug}/` 영화 42편 (개별 페이지)
@@ -40,7 +43,9 @@ work/new-movie-site/
 │   └── specials.json   # 특별전·가이드 7편 정의
 ├── assets/
 │   ├── style.css       # 에디토리얼 매거진 + Apple HIG, 라이트/다크, 카드 3D/홀로그램
-│   ├── app.js          # 테마 토글 + 관람 카드 덱 (틸트·플립·localStorage·URL 공유)
+│   ├── app.js          # 테마 토글 + 관람 카드 덱 (장면 SVG·틸트·플립·localStorage·URL 공유)
+│   ├── search.js       # 영화 검색엔진 (초성·영문·감독·장르) + 통합 뷰 필터 + 검색 시트
+│   ├── motion.js       # 스크롤 등장·탭 인디케이터·스크롤 스파이
 │   ├── calendar.js     # 내 영화 캘린더 (월간 달력·일정 저장·.ics/Google 내보내기)
 │   └── logo.svg
 ├── docs/               # GitHub Pages 배포 루트 (build.py 산출물)
@@ -72,7 +77,7 @@ work/new-movie-site/
 - 예고편 임베드 없음 → YouTube 검색 링크만
 - 극장 로고·BI·브랜드 색상 없음 → 극장명은 사실적 텍스트 언급
 - 좌석 배치도·시야·상영시간표 크롤링 없음
-- 예매·결제 대행 없음, 로그인·회원가입 없음, 유료 확률형 요소 없음(관람 카드 등급 뽑기는 무료이며 확률 C 55%·R 28%·SR 13%·SSR 4%를 공개)
+- 예매·결제 대행 없음, 로그인·회원가입 없음, 유료 확률형 요소 없음(관람 카드 등급 뽑기는 무료이며 확률 수치를 화면에 표시하지 않음)
 - 전 페이지 푸터에 독립 서비스 고지·공공데이터 출처·기준일 명시
 - UGC(관람 카드)는 사용자 브라우저 localStorage에만 저장, 서버 전송 없음
 
@@ -82,15 +87,16 @@ work/new-movie-site/
 - **06 Holographic(효과)**: 드롭 섀도, 이너 섀도, 그라데이션, backdrop-filter 글래스 헤더, 포인터·터치 기울기에 반응하는 홀로그램 포일(`color-dodge`+radial/ repeating-linear gradient)
 - **07 Deck Builder**: `localStorage` 내 덱(최대 60장), 미니 카드 그리드, 불러오기·삭제, URL 파라미터 기반 친구 카드 공유·맞교환, 앞/뒷면 3D 플립
 - 에디션은 행동으로만 결정: 이번 주 개봉=First Edition, 재개봉·기념상영=Holographic Edition, 상영 중=Screening Edition, 개봉 예정=Preview Edition
-- **영화 특징 반영(2026-12-18)**: 장르별 컬러 그라데이션·전용 아이콘, 관람등급 컬러 칩, 상영 포맷 배지, 12.17 박스오피스 순위·누적 관객, 러닝타임·개봉연도·감독을 카드 앞면과 카드 목록 타일에 표시
+- **영화별 장면(2026-12-18 개편)**: 장르 색만 쓰던 카드를 영화 42편 각각의 분위기·모티프로 다시 그렸습니다. `data/card_motifs.json`이 영화마다 **장면(23종: 사막·재개봉 누아르·재즈 네온·스타디움 조명·눈보라·바닷속 거품·여름밤 등불·궤도·숲 안개 등) + 팔레트 + 모티프 이름 + 한 줄 훅 + 키워드**를 정의하고, `assets/app.js`의 `SCENES`가 SVG로 그립니다. 포스터·스틸 이미지 없이 도형과 색만 씁니다.
+- 카드 앞면: 모티프 칩 · 장르 · 관람등급 · 제목/영문명 · **장면 패널(엠블럼 + 12.17 박스오피스·누적 관객·러닝타임 + 한 줄 훅 + 키워드 + 상영 포맷 배지)** · 관람일/포맷/극장 · 한 줄 기록 · 감독
+- **등급 뽑기(2026-12-18 정정)**: 영화를 고르고 ‘카드 뽑기’를 누르면 암호학적 난수로 등급이 정해집니다. **확률 수치·확률표·비율 막대는 화면에서 모두 제거**(가중치는 `assets/app.js`의 `GRADE_WEIGHT`로 추첨 계산에만 사용). C는 홀로그램 없는 매트 카드, R은 은은한 메탈릭 보더, SR은 프리즘 포일 홀로그램+스파클, SSR은 골드·무지개 테두리+광선+스파클. 등급은 localStorage 덱·공유 URL(`g`)에 함께 저장됩니다.
 - **포맷 필터(2026-12-18)**: `/cards/`의 영화 카드 목록·영화 선택지·내 덱과 `/movies/`의 영화 목록에서 2D·4D·DOLBYCINEMA·IMAX·필름·ScreenX 등 데이터에 있는 포맷을 고르면 해당 포맷을 지원하는 영화만 표시
-- **등급 뽑기(2026-12-18)**: 영화를 고르고 ‘카드 뽑기’를 누르면 암호학적 난수로 등급 결정 — C 일반 55% · R 레어 28% · SR 슈퍼레어 13% · SSR 울트라레어 4%(합계 100%). C는 홀로그램 없는 매트 카드, R은 은은한 메탈릭 보더, SR은 프리즘 포일 홀로그램+스파클, SSR은 골드·무지개 테두리+광선+스파클. 등급은 localStorage 덱·공유 URL(`g`)에 함께 저장되어 덱에서 등급별로 구분됨
-- 좌석·시야·결제·포스터 없음(등급 뽑기는 결제·현금 거래가 없는 무료 재미 요소)
+- 좌석·시야·결제·포스터 없음(등급 뽑기는 결제·현금 거래가 없는 무료 재미 요소이며, 확률 숫자를 알려 주지 않습니다)
 
 ## 6. 기존 서비스와의 관계 (2026-12-18 확인)
 
 - 이미 충분한 것: 통합 상영시간표·최저가(마티네, 무비바라), 박스오피스·개봉 요약(잇츠무비, 무비차트), 개봉일 캘린더(쿨스, 무비픽, filmcalendar.app), 관람 기록·컬렉션(왓챠피디아, Letterboxd, 키노라이츠), 티켓·포토카드 기록(Flicit, 티킵, PocketStubs, CGV 포토플레이), 좌석 시야(씨네스팟).
-- 이번주극장의 차별점: 체인 횡단 ‘이번 주 극장 캘린더’의 **1서비스=1페이지 정적 HTML**, 포스터·로고 없는 편집형 타이포그래피, **영화 특징으로 꾸민 등급형 홀로그래픽 관람 카드 + URL 맞교환(로그인·결제 없음, 등급 확률 공개)** 결합. 상세 비교는 `/about/` 참고.
+- 이번주극장의 차별점: 체인 횡단 ‘이번 주 극장 캘린더’의 **1서비스=1페이지 정적 HTML**, 포스터·로고 없는 편집형 타이포그래피, **영화마다 장면이 다른 등급형 홀로그래픽 관람 카드 + URL 맞교환(로그인·결제 없음)** 결합. 상세 비교는 `/about/` 참고.
 
 ## 7. 로컬 빌드
 
@@ -113,26 +119,11 @@ python3 build.py            # docs/ 생성 (121 URL)
 - 관람 카드: 영화 변경 시 HOLOGRAPHIC EDITION 전환, 카드 플립(데스크톱 클릭·모바일 탭), 틸트 홀로그램 `--mx` 추적, 내 덱 저장(장수 1), 공유 URL 재열기 시 받은 카드 배너·불러오기 확인
 - 스크린샷: `screenshots/` — 데스크톱 1280×900 (`desktop-*.png`) 9장 + 모바일 390×844 (`mobile-*.png`) 9장
 
-## 7-2. GitHub 배포 상태 (차단됨 — 2026-12-18)
+## 7-2. GitHub 배포 상태 (배포 완료 — 2026-12-18)
 
-`gh repo create thisweek-theater --public ...` 는 GitHub App(Pickle) 권한 문제로 거절되었습니다.
-
-- `gh repo create`: `GraphQL: Resource not accessible by integration (createRepository)`
-- `gh api -X POST user/repos`: HTTP 403 `{"message":"Resource not accessible by integration","status":"403"}`
-- `gh api installation/repositories`: HTTP 403 `GitHub request address is not permitted for credential use.`
-- 기존 저장소(`-cgv-chungnam-seat-view`, PRIVATE)는 수정하지 않았고, 브라우저는 GitHub에 로그인되어 있지 않았습니다.
-
-로컬 `main` 브랜치에 전체 커밋이 완성되어 있습니다. 쓰기 권한이 있는 계정/토큰으로 아래를 실행하면 즉시 배포됩니다.
-
-```bash
-cd work/new-movie-site
-gh repo create thisweek-theater --public --source=. --remote=origin --push \
-  --description "이번 주, 극장에서 뭐 볼까 — 공공데이터 기반 주간 영화 캘린더 + 홀로그래픽 관람 카드 덱"
-gh api -X POST repos/cfz566stzm-png/thisweek-theater/pages \
-  -f "source[branch]=main" -f "source[path]=/docs"
-```
-
-배포 후 라이브 URL: https://cfz566stzm-png.github.io/thisweek-theater/ (현재 404 확인).
+- 저장소: https://github.com/cfz566stzm-png/thisweek-theater (public)
+- GitHub Pages: `main` 브랜치 `/docs` → https://cfz566stzm-png.github.io/thisweek-theater/ (200)
+- 배포: `git add -A && git commit && git push origin main` → Pages 자동 빌드
 
 ## 8. 한계와 미확인
 

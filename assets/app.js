@@ -49,11 +49,13 @@
 
   var DECK_KEY = "ibk_deck_v2";
   var GRADES = (data.grades && data.grades.length) ? data.grades : [
-    { key: "C", name: "일반", p: 55, desc: "홀로그램 없는 매트 카드" },
-    { key: "R", name: "레어", p: 28, desc: "은은한 메탈릭 보더" },
-    { key: "SR", name: "슈퍼레어", p: 13, desc: "프리즘 포일 홀로그램" },
-    { key: "SSR", name: "울트라레어", p: 4, desc: "골드·무지개 홀로그램" }
+    { key: "C", name: "일반", desc: "홀로그램 없는 매트 카드" },
+    { key: "R", name: "레어", desc: "은은한 메탈릭 보더" },
+    { key: "SR", name: "슈퍼레어", desc: "프리즘 포일 홀로그램" },
+    { key: "SSR", name: "울트라레어", desc: "골드·무지개 홀로그램" }
   ];
+  /* 추첨 가중치 — 화면에는 숫자를 보여 주지 않고, 뽑기 계산에만 쓴다 */
+  var GRADE_WEIGHT = { C: 55, R: 28, SR: 13, SSR: 4 };
   var GRADE_BY_KEY = {};
   GRADES.forEach(function (g) { GRADE_BY_KEY[g.key] = g; });
   var TAG_ORDER = ["이번 주 개봉", "재개봉·기념상영", "최근 개봉", "상영 중", "개봉 예정"];
@@ -81,6 +83,10 @@
     en: document.getElementById("vEn"),
     kicker: document.getElementById("vKicker"),
     rating: document.getElementById("vRating"),
+    motif: document.getElementById("vMotif"),
+    scene: document.getElementById("vScene"),
+    hook: document.getElementById("vHook"),
+    keys: document.getElementById("vKeys"),
     emblem: document.getElementById("vEmblem"),
     formats: document.getElementById("vFormats"),
     facts: document.getElementById("vFacts"),
@@ -117,7 +123,8 @@
     live: document.getElementById("cardLive"),
     drawBtn: document.getElementById("btnDraw"),
     drawResult: document.getElementById("drawResult"),
-    gradeOdds: document.getElementById("gradeOdds"),
+    guide: document.getElementById("gradeGuide"),
+    nextBtn: document.getElementById("btnNextMovie"),
     pickerRow: document.getElementById("pickerRow"),
     pickerCount: document.getElementById("pickerCount"),
     pickerFilterLabel: document.getElementById("pickerFilterLabel"),
@@ -152,6 +159,14 @@
     film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9.5h8M8 14.5h5"/></svg>'
   };
   var THEME_DEFAULT = { colors: ["#1b2a4a", "#3a2b5c", "#0f1626"], accent: "#a5b4fc", icon: "film" };
+  var ART_DEFAULT = {
+    pattern: "stage", palette: ["#1b2a4a", "#3a2b5c", "#0f1626"], accent: "#a5b4fc",
+    motif: "영화", hook: "", keys: []
+  };
+  function artOf(m) {
+    var a = m && m.art;
+    return (a && a.palette && a.palette.length === 3) ? a : ART_DEFAULT;
+  }
   var GENRE_THEMES = [
     { re: /액션|어드벤처/, colors: ["#0f2c44", "#1d4a63", "#08131f"], accent: "#7dd3fc", icon: "bolt" },
     { re: /SF/, colors: ["#102a4a", "#1d4b73", "#071325"], accent: "#67e8f9", icon: "orbit" },
@@ -177,6 +192,318 @@
     }
     return THEME_DEFAULT;
   }
+  function iconFor(m) {
+    return themeFor(m).icon || "film";
+  }
+
+  /* ------------------------------------------------------------------
+     장면(SCENE) — 영화의 분위기·모티프를 코드로 그린다. 포스터·스틸 없음.
+     모든 도형은 카드의 팔레트(--acc)와 검정/흰색 반투명만 쓴다.
+     ------------------------------------------------------------------ */
+  function sc(inner) {
+    return '<svg class="scene-svg" viewBox="0 0 340 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">' + inner + '</svg>';
+  }
+  var A = "var(--acc)";
+  function stars(n, seed) {
+    var out = "";
+    for (var i = 0; i < n; i++) {
+      var x = ((seed * (i + 7) * 37) % 330) + 5;
+      var y = ((seed * (i + 3) * 53) % 130) + 6;
+      var r = (i % 4 === 0) ? 1.7 : 1.1;
+      out += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity="' + (i % 3 ? ".5" : ".85") + '"/>';
+    }
+    return out;
+  }
+  var SCENES = {
+    /* 멀티버스 포털 — 동심원 게이트 + 파편 + 도시 실루엣 */
+    portal: function () {
+      return sc(
+        stars(9, 3) +
+        '<circle cx="170" cy="92" r="56" fill="none" stroke="' + A + '" stroke-opacity=".28" stroke-width="1.4"/>' +
+        '<circle cx="170" cy="92" r="38" fill="none" stroke="' + A + '" stroke-opacity=".5" stroke-width="1.6"/>' +
+        '<circle cx="170" cy="92" r="19" fill="' + A + '" opacity=".22"/>' +
+        '<circle cx="170" cy="92" r="7" fill="' + A + '" opacity=".6"/>' +
+        '<path d="M0 92h108M232 92h108" stroke="' + A + '" stroke-opacity=".45" stroke-width="1.2"/>' +
+        '<path d="M247 40l16 12-13 15z" fill="' + A + '" opacity=".4"/>' +
+        '<path d="M86 122l13 9-11 12z" fill="' + A + '" opacity=".3"/>' +
+        '<path d="M0 200V152l26-13 21 11 17-16 24 12 15-8 22 12 19-15 23 14 18-9 25 13 22-11 24 12 20-8 25 12 20-9v53z" fill="rgba(3,7,14,.62)"/>'
+      );
+    },
+    /* 사막 · 스파이스 — 모래 언덕 + 태양 + 입자 */
+    dune: function () {
+      return sc(
+        '<circle cx="252" cy="54" r="42" fill="' + A + '" opacity=".1"/>' +
+        '<circle cx="252" cy="54" r="24" fill="' + A + '" opacity=".55"/>' +
+        '<path d="M0 132c52-30 86 4 138-14 46-16 74 8 118-8 30-11 58-2 84 8v82H0z" fill="rgba(10,6,1,.38)"/>' +
+        '<path d="M0 156c48-24 92 6 142-10 52-17 82 10 128-4 26-8 50-1 70 6v52H0z" fill="rgba(8,5,1,.6)"/>' +
+        '<path d="M0 178c56-18 96 8 150-4 54-12 82 8 126-2 22-5 44 0 64 4v24H0z" fill="rgba(5,3,0,.8)"/>' +
+        '<circle cx="74" cy="120" r="1.6" fill="' + A + '" opacity=".7"/>' +
+        '<circle cx="132" cy="108" r="1.2" fill="' + A + '" opacity=".5"/>' +
+        '<circle cx="196" cy="126" r="1.8" fill="' + A + '" opacity=".6"/>' +
+        '<circle cx="286" cy="116" r="1.3" fill="' + A + '" opacity=".45"/>'
+      );
+    },
+    /* 도시의 밤 — 스카이라인 + 창문 불빛 */
+    skyline: function () {
+      return sc(
+        '<circle cx="260" cy="52" r="30" fill="' + A + '" opacity=".16"/>' +
+        stars(6, 5) +
+        '<path d="M0 200V144h18v-22h20v34h16v-46h22v40h16v-26h24v30h18v-52h24v52h18v-30h22v26h18v-40h26v40h20v-22h20v30h18v34z" fill="rgba(6,8,13,.78)"/>' +
+        '<g fill="' + A + '" opacity=".55">' +
+        '<rect x="26" y="150" width="4" height="6"/><rect x="36" y="162" width="4" height="6"/>' +
+        '<rect x="78" y="140" width="4" height="6"/><rect x="92" y="156" width="4" height="6"/>' +
+        '<rect x="146" y="128" width="4" height="6"/><rect x="158" y="146" width="4" height="6"/>' +
+        '<rect x="204" y="150" width="4" height="6"/><rect x="240" y="172" width="4" height="6"/>' +
+        '<rect x="286" y="160" width="4" height="6"/></g>'
+      );
+    },
+    /* 궤도 · 별 — 행성과 궤도 */
+    orbit: function () {
+      return sc(
+        stars(14, 7) +
+        '<ellipse cx="170" cy="104" rx="136" ry="58" transform="rotate(-13 170 104)" fill="none" stroke="' + A + '" stroke-opacity=".28" stroke-width="1" stroke-dasharray="2 7"/>' +
+        '<circle cx="84" cy="148" r="38" fill="rgba(255,255,255,.1)" stroke="' + A + '" stroke-opacity=".45"/>' +
+        '<ellipse cx="84" cy="148" rx="66" ry="17" transform="rotate(-16 84 148)" fill="none" stroke="' + A + '" stroke-opacity=".6" stroke-width="1.4"/>' +
+        '<circle cx="272" cy="62" r="13" fill="' + A + '" opacity=".75"/>' +
+        '<circle cx="272" cy="62" r="24" fill="' + A + '" opacity=".12"/>'
+      );
+    },
+    /* 야간 작전 — 네온 간판 + 젖은 거리 */
+    neon: function () {
+      return sc(
+        '<path d="M0 200l120-74h100l120 74z" fill="rgba(0,0,0,.42)"/>' +
+        '<path d="M140 200l30-74M200 200l-30-74" stroke="' + A + '" stroke-opacity=".28" stroke-width="1.4"/>' +
+        '<rect x="34" y="44" width="66" height="7" rx="3.5" fill="' + A + '" opacity=".85"/>' +
+        '<rect x="34" y="60" width="40" height="5" rx="2.5" fill="' + A + '" opacity=".42"/>' +
+        '<rect x="236" y="36" width="8" height="58" rx="4" fill="' + A + '" opacity=".7"/>' +
+        '<rect x="254" y="52" width="46" height="6" rx="3" fill="' + A + '" opacity=".34"/>' +
+        '<g stroke="#fff" stroke-opacity=".16"><path d="M20 20l-8 26M64 6l-10 32M300 14l-12 34M180 8l-8 24"/></g>' +
+        '<ellipse cx="170" cy="196" rx="120" ry="10" fill="' + A + '" opacity=".16"/>'
+      );
+    },
+    /* 섬 — 바다 + 섬 + 새 */
+    island: function () {
+      return sc(
+        '<circle cx="256" cy="50" r="22" fill="' + A + '" opacity=".5"/>' +
+        '<path d="M226 50a30 30 0 0 0 60 0" fill="none" stroke="' + A + '" stroke-opacity=".25"/>' +
+        '<path d="M96 150c14-26 34-40 62-38 26 2 40 18 50 38z" fill="rgba(3,20,26,.62)"/>' +
+        '<path d="M0 158c30-10 54 6 84-2s52 8 82 0 52 6 88-2 56 4 86-4v52H0z" fill="rgba(2,16,22,.5)"/>' +
+        '<path d="M0 176c34-8 58 8 90 0s56 6 88 0 54 8 88 0 50 4 74-2v28H0z" fill="rgba(1,12,18,.7)"/>' +
+        '<g stroke="' + A + '" stroke-opacity=".6" fill="none" stroke-width="1.3"><path d="M40 54q8-8 16 0"/><path d="M60 44q7-7 14 0"/></g>'
+      );
+    },
+    /* 안개 · 숲 */
+    mist: function () {
+      return sc(
+        '<circle cx="238" cy="58" r="26" fill="' + A + '" opacity=".22"/>' +
+        '<path d="M0 200V120l16-2 10 12 8-16 12 4v82z" fill="rgba(4,10,6,.6)"/>' +
+        '<path d="M300 200V110l14 4 10-14 12 8 4 10v82z" fill="rgba(4,10,6,.55)"/>' +
+        '<path d="M120 200v-34l8-4 8 6v32z" fill="rgba(4,10,6,.5)"/>' +
+        '<path d="M196 200v-24l7-3 7 5v22z" fill="rgba(4,10,6,.45)"/>' +
+        '<rect x="0" y="92" width="340" height="14" fill="#fff" opacity=".07"/>' +
+        '<rect x="0" y="118" width="340" height="18" fill="#fff" opacity=".06"/>' +
+        '<rect x="0" y="150" width="340" height="24" fill="#fff" opacity=".05"/>'
+      );
+    },
+    /* 물결 — 잔물결과 달 */
+    waves: function () {
+      return sc(
+        '<circle cx="264" cy="48" r="18" fill="#fff" opacity=".22"/>' +
+        '<circle cx="264" cy="48" r="30" fill="#fff" opacity=".06"/>' +
+        '<path d="M0 120c30-12 58 12 90 0s58 12 90 0 58 12 90 0 46 10 70 0" fill="none" stroke="' + A + '" stroke-opacity=".45" stroke-width="1.6"/>' +
+        '<path d="M0 146c34-12 62 12 96 0s62 12 96 0 56 12 88 0 42 8 60 0" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.3"/>' +
+        '<path d="M0 200v-38c38-10 66 10 102 0s62 10 96 0 58 10 90 0 42 6 52 2v36z" fill="rgba(3,12,18,.55)"/>' +
+        '<path d="M0 200v-20c40-8 70 8 108 0s64 8 100 0 60 8 88 0 32 4 44 2v18z" fill="rgba(2,8,12,.75)"/>'
+      );
+    },
+    /* 항해 · 별 — 배 + 바다 + 별 */
+    voyage: function () {
+      return sc(
+        stars(16, 11) +
+        '<circle cx="70" cy="46" r="16" fill="#fff" opacity=".25"/>' +
+        '<path d="M0 138c34-10 60 10 96 0s64 10 100 0 62 10 96 0 36 4 48 2v60H0z" fill="rgba(2,10,18,.6)"/>' +
+        '<g fill="rgba(4,12,20,.9)"><path d="M150 138h56l-8-12h-40z"/><path d="M178 126V78"/><path d="M180 80l26 34h-26z" fill="#fff" opacity=".82"/><path d="M176 86l-18 28h18z" fill="#fff" opacity=".55"/></g>' +
+        '<path d="M0 166c36-8 62 8 98 0s64 8 102 0 60 8 94 0 30 4 46 2v32H0z" fill="rgba(2,8,14,.85)"/>'
+      );
+    },
+    /* 궁 · 달빛 — 전통 지붕 + 등불 */
+    palace: function () {
+      return sc(
+        '<circle cx="252" cy="44" r="20" fill="' + A + '" opacity=".35"/>' +
+        '<path d="M54 150h232l-26-16H80z" fill="rgba(6,4,10,.7)"/>' +
+        '<path d="M70 134h200l-22-14H92z" fill="rgba(6,4,10,.66)"/>' +
+        '<path d="M88 120h164l-18-12H106z" fill="rgba(6,4,10,.62)"/>' +
+        '<path d="M128 108c14-16 70-16 84 0z" fill="rgba(6,4,10,.58)"/>' +
+        '<path d="M104 150v50M236 150v50" stroke="rgba(6,4,10,.8)" stroke-width="7"/>' +
+        '<path d="M0 200v-18h340v18z" fill="rgba(4,3,7,.9)"/>' +
+        '<g fill="' + A + '"><circle cx="78" cy="150" r="4" opacity=".85"/><circle cx="170" cy="156" r="4" opacity=".7"/><circle cx="262" cy="150" r="4" opacity=".85"/></g>' +
+        '<g fill="' + A + '" opacity=".18"><circle cx="78" cy="150" r="11"/><circle cx="262" cy="150" r="11"/></g>'
+      );
+    },
+    /* 장난감 — 블록·구슬 */
+    toy: function () {
+      return sc(
+        '<rect x="30" y="112" width="58" height="58" rx="10" fill="' + A + '" opacity=".7"/>' +
+        '<rect x="96" y="132" width="42" height="38" rx="8" fill="#fff" opacity=".24"/>' +
+        '<circle cx="196" cy="140" r="27" fill="' + A + '" opacity=".35"/>' +
+        '<circle cx="196" cy="140" r="27" fill="none" stroke="#fff" stroke-opacity=".35"/>' +
+        '<rect x="236" y="108" width="34" height="34" rx="9" transform="rotate(16 253 125)" fill="#fff" opacity=".2"/>' +
+        '<path d="M148 96l12 22h-24z" fill="' + A + '" opacity=".55"/>' +
+        '<g fill="#fff" opacity=".4"><circle cx="60" cy="82" r="3"/><circle cx="288" cy="70" r="4"/><circle cx="124" cy="60" r="2.5"/><circle cx="222" cy="64" r="2.5"/></g>' +
+        '<path d="M0 200v-22h340v22z" fill="rgba(0,0,0,.42)"/>'
+      );
+    },
+    /* 재즈 · 네온 — 스포트라이트 + 피아노 건반 + 달 */
+    jazz: function () {
+      return sc(
+        '<path d="M60 200L150 24h40L130 200z" fill="' + A + '" opacity=".12"/>' +
+        '<path d="M280 200L190 24h-30l60 176z" fill="#fff" opacity=".06"/>' +
+        '<circle cx="170" cy="66" r="30" fill="' + A + '" opacity=".2"/>' +
+        '<circle cx="170" cy="66" r="30" fill="none" stroke="' + A + '" stroke-opacity=".45"/>' +
+        '<path d="M0 200v-34h340v34z" fill="rgba(4,2,10,.82)"/>' +
+        '<g stroke="#fff" stroke-opacity=".22" stroke-width="1">' +
+        '<path d="M12 166v34M40 166v34M68 166v34M96 166v34M124 166v34M152 166v34M180 166v34M208 166v34M236 166v34M264 166v34M292 166v34M320 166v34"/></g>' +
+        '<g fill="' + A + '" opacity=".75"><circle cx="102" cy="150" r="3"/><circle cx="170" cy="144" r="3"/><circle cx="238" cy="150" r="3"/></g>'
+      );
+    },
+    /* 크리스마스 — 눈 + 전나무 + 별 */
+    festive: function () {
+      return sc(
+        '<g fill="#fff" opacity=".65"><circle cx="40" cy="40" r="2.2"/><circle cx="96" cy="24" r="1.6"/><circle cx="160" cy="44" r="2"/><circle cx="220" cy="26" r="1.6"/><circle cx="286" cy="46" r="2.2"/><circle cx="64" cy="92" r="1.5"/><circle cx="252" cy="92" r="1.8"/><circle cx="304" cy="110" r="1.5"/><circle cx="120" cy="76" r="1.4"/><circle cx="196" cy="104" r="1.6"/></g>' +
+        '<path d="M170 40l22 38h-44z" fill="rgba(4,16,10,.72)"/>' +
+        '<path d="M170 74l32 52h-64z" fill="rgba(4,16,10,.8)"/>' +
+        '<path d="M170 112l40 62h-80z" fill="rgba(3,12,7,.9)"/>' +
+        '<path d="M170 144v56" stroke="rgba(3,12,7,.95)" stroke-width="7"/>' +
+        '<g fill="' + A + '"><circle cx="170" cy="36" r="5"/><circle cx="146" cy="96" r="3.4" opacity=".9"/><circle cx="194" cy="120" r="3.4" opacity=".9"/><circle cx="152" cy="150" r="3" opacity=".75"/></g>' +
+        '<path d="M0 200v-16h340v16z" fill="rgba(2,8,5,.9)"/>'
+      );
+    },
+    /* 천사 — 빛줄기 + 날개 */
+    angel: function () {
+      return sc(
+        '<path d="M120 0h100l60 200H60z" fill="#fff" opacity=".07"/>' +
+        '<path d="M170 22c-26 22-40 52-40 84 0 22 14 34 40 34s40-12 40-34c0-32-14-62-40-84z" fill="#fff" opacity=".14"/>' +
+        '<path d="M132 96c-30-16-52-8-64 18 26 4 48 0 64-18z" fill="#fff" opacity=".2"/>' +
+        '<path d="M208 96c30-16 52-8 64 18-26 4-48 0-64-18z" fill="#fff" opacity=".2"/>' +
+        '<path d="M0 200v-62h18v-18h22v30h18v-24h20v46h16v-30h24v30h18v-42h22v42h18v-26h24v26h18v-38h22v38h20v-22h20v22h22v-30h20v30z" fill="rgba(5,8,12,.8)"/>' +
+        '<circle cx="170" cy="60" r="6" fill="' + A + '" opacity=".8"/>'
+      );
+    },
+    /* 꽃잎 — 로맨스 */
+    blossom: function () {
+      return sc(
+        '<circle cx="84" cy="52" r="34" fill="#fff" opacity=".06"/>' +
+        '<circle cx="240" cy="120" r="44" fill="#fff" opacity=".05"/>' +
+        '<path d="M0 62c60 14 96-16 160-4s120-10 180 6" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="3"/>' +
+        '<g fill="' + A + '" opacity=".65">' +
+        '<ellipse cx="72" cy="78" rx="7" ry="4" transform="rotate(-24 72 78)"/>' +
+        '<ellipse cx="126" cy="52" rx="6" ry="3.6" transform="rotate(18 126 52)"/>' +
+        '<ellipse cx="188" cy="86" rx="8" ry="4.4" transform="rotate(-12 188 86)"/>' +
+        '<ellipse cx="246" cy="58" rx="6" ry="3.6" transform="rotate(26 246 58)"/>' +
+        '<ellipse cx="296" cy="96" rx="7" ry="4" transform="rotate(-30 296 96)"/>' +
+        '<ellipse cx="40" cy="124" rx="6" ry="3.4" transform="rotate(12 40 124)"/>' +
+        '<ellipse cx="160" cy="128" rx="5" ry="3" transform="rotate(-20 160 128)"/>' +
+        '</g>' +
+        '<path d="M0 200v-24c48-8 90 8 140 0s108 6 200-4v28z" fill="rgba(10,4,10,.5)"/>'
+      );
+    },
+    /* 무대 — 커튼 + 조명 */
+    stage: function () {
+      return sc(
+        '<path d="M0 0h340v200H0z" fill="none"/>' +
+        '<path d="M0 0h48c-10 44-6 96 6 200H0z" fill="rgba(0,0,0,.55)"/>' +
+        '<path d="M340 0h-48c10 44 6 96-6 200h54z" fill="rgba(0,0,0,.55)"/>' +
+        '<path d="M170 8l-70 150h26l60-128 60 128h26z" fill="' + A + '" opacity=".13"/>' +
+        '<ellipse cx="170" cy="172" rx="86" ry="16" fill="' + A + '" opacity=".18"/>' +
+        '<path d="M0 172h340" stroke="rgba(0,0,0,.5)" stroke-width="2"/>' +
+        '<path d="M170 172V96" stroke="rgba(255,255,255,.5)" stroke-width="2"/>' +
+        '<circle cx="170" cy="92" r="5" fill="#fff" opacity=".75"/>' +
+        '<circle cx="170" cy="140" r="12" fill="' + A + '" opacity=".16"/>'
+      );
+    },
+    /* 등불 · 요괴 — 매달린 등불 + 소용돌이 */
+    lantern: function () {
+      return sc(
+        '<path d="M0 26c60 16 100-8 160 4s120 0 180 10" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="2"/>' +
+        '<g stroke="rgba(0,0,0,.5)" stroke-width="1.4"><path d="M62 30v16M150 34v14M238 32v18M300 38v14"/></g>' +
+        '<g fill="' + A + '"><rect x="52" y="46" width="20" height="26" rx="9" opacity=".85"/><rect x="140" y="48" width="20" height="26" rx="9" opacity=".7"/><rect x="228" y="50" width="20" height="26" rx="9" opacity=".85"/><rect x="290" y="52" width="18" height="24" rx="8" opacity=".6"/></g>' +
+        '<g fill="' + A + '" opacity=".16"><circle cx="62" cy="60" r="24"/><circle cx="238" cy="64" r="24"/></g>' +
+        '<path d="M40 150c50-34 104 28 152-4s88-30 114 4" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>' +
+        '<path d="M0 200v-30c56-10 96 10 148 2s110 10 192-2v30z" fill="rgba(6,3,12,.72)"/>'
+      );
+    },
+    /* 열기 — 불꽃 + 불티 */
+    fire: function () {
+      return sc(
+        '<path d="M0 0h340v200H0z" fill="rgba(20,4,2,.16)"/>' +
+        '<path d="M170 176c-40 0-66-26-66-58 0-26 18-44 30-70 4 18 12 26 22 32 2-22 10-40 24-56 4 26 14 40 26 56 14 18 30 34 30 58 0 26-26 38-66 38z" fill="' + A + '" opacity=".45"/>' +
+        '<path d="M170 168c-24 0-40-16-40-36 0-16 12-26 20-42 3 12 8 18 14 22 2-14 7-24 15-34 3 16 9 26 17 36 8 10 14 20 14 32 0 14-16 22-40 22z" fill="#fff" opacity=".3"/>' +
+        '<g fill="' + A + '"><circle cx="88" cy="70" r="2.4" opacity=".8"/><circle cx="120" cy="44" r="1.8" opacity=".6"/><circle cx="246" cy="60" r="2.2" opacity=".8"/><circle cx="276" cy="96" r="1.6" opacity=".55"/><circle cx="58" cy="112" r="1.6" opacity=".5"/></g>' +
+        '<path d="M0 200v-26h340v26z" fill="rgba(0,0,0,.55)"/>'
+      );
+    },
+    /* 바닷속 — 거품 + 산호 */
+    bubble: function () {
+      return sc(
+        '<g fill="none" stroke="#fff" stroke-opacity=".3"><circle cx="74" cy="70" r="16"/><circle cx="108" cy="44" r="8"/><circle cx="252" cy="60" r="22"/><circle cx="292" cy="100" r="9"/><circle cx="196" cy="34" r="6"/><circle cx="40" cy="118" r="6"/><circle cx="150" cy="82" r="10"/></g>' +
+        '<circle cx="252" cy="60" r="22" fill="' + A + '" opacity=".16"/>' +
+        '<path d="M0 164c30-12 56 8 88 0s56 10 90 0 54 8 84 0 48 6 78-2v40H0z" fill="rgba(1,14,22,.6)"/>' +
+        '<path d="M46 200v-26c0-8 10-8 10 0v-8c0-8 10-8 10 0v34z" fill="' + A + '" opacity=".45"/>' +
+        '<path d="M268 200v-34c0-8 10-8 10 0v-6c0-8 10-8 10 0v40z" fill="' + A + '" opacity=".35"/>' +
+        '<path d="M0 186c40-8 70 8 104 0s60 8 96 0 56 6 140-4v18H0z" fill="rgba(1,10,16,.8)"/>'
+      );
+    },
+    /* 관찰 — 지평선 + 렌즈 격자 */
+    horizon: function () {
+      return sc(
+        '<circle cx="170" cy="126" r="46" fill="' + A + '" opacity=".16"/>' +
+        '<path d="M0 126h340" stroke="' + A + '" stroke-opacity=".55" stroke-width="1.5"/>' +
+        '<path d="M0 148c40-10 74 6 112-2s70 8 108 0 76 8 120-2v56H0z" fill="rgba(4,10,8,.55)"/>' +
+        '<g stroke="#fff" stroke-opacity=".18" stroke-width="1"><path d="M60 0v126M120 0v126M180 0v126M240 0v126M300 0v126M0 40h340M0 80h340"/></g>' +
+        '<circle cx="170" cy="126" r="6" fill="#fff" opacity=".7"/>' +
+        '<path d="M0 200v-24h340v24z" fill="rgba(2,6,5,.85)"/>'
+      );
+    },
+    /* 눈보라 — 설산 + 눈 + 램프 */
+    snow: function () {
+      return sc(
+        '<path d="M0 200V120l58-56 44 46 40-40 46 52 52-44 60 62 40-30v90z" fill="rgba(6,14,22,.6)"/>' +
+        '<path d="M0 200v-44l70-40 58 44 60-30 66 40 46-24 40 30v24z" fill="rgba(4,10,16,.85)"/>' +
+        '<g fill="#fff" opacity=".78"><circle cx="36" cy="38" r="2"/><circle cx="86" cy="22" r="1.6"/><circle cx="130" cy="52" r="2.2"/><circle cx="176" cy="28" r="1.5"/><circle cx="222" cy="56" r="2"/><circle cx="268" cy="30" r="1.7"/><circle cx="310" cy="64" r="2.1"/><circle cx="58" cy="86" r="1.6"/><circle cx="204" cy="92" r="1.5"/><circle cx="288" cy="104" r="1.6"/><circle cx="110" cy="80" r="1.4"/></g>' +
+        '<path d="M246 66v46" stroke="rgba(8,16,22,.9)" stroke-width="3"/>' +
+        '<circle cx="246" cy="64" r="5" fill="' + A + '"/>' +
+        '<circle cx="246" cy="64" r="16" fill="' + A + '" opacity=".22"/>'
+      );
+    },
+    /* 스타디움 — 무대 조명 + 응원봉 */
+    concert: function () {
+      return sc(
+        '<path d="M170 0L60 120h20L170 34l90 86h20z" fill="' + A + '" opacity=".14"/>' +
+        '<path d="M170 0L96 120h14L170 40l60 80h14z" fill="#fff" opacity=".07"/>' +
+        '<path d="M0 200v-52c40-16 78 8 118-2s80 8 118-4 70 6 104-2v60z" fill="rgba(3,2,0,.78)"/>' +
+        '<g stroke="' + A + '" stroke-width="2" opacity=".85"><path d="M46 118v54M82 104v66M118 120v48M154 96v72M196 100v68M232 118v50M268 106v62M304 120v46"/></g>' +
+        '<g fill="' + A + '" opacity=".3"><circle cx="46" cy="116" r="7"/><circle cx="154" cy="94" r="8"/><circle cx="232" cy="116" r="7"/><circle cx="304" cy="118" r="7"/></g>' +
+        '<ellipse cx="170" cy="150" rx="96" ry="18" fill="' + A + '" opacity=".12"/>'
+      );
+    },
+    /* 누아르 — 가로등 + 비 */
+    noir: function () {
+      return sc(
+        '<g stroke="#fff" stroke-opacity=".14" stroke-width="1"><path d="M14 8l-10 40M58 0l-14 52M104 14l-12 46M150 2l-12 50M206 12l-14 48M262 0l-12 52M310 16l-10 40M34 60l-10 40M96 70l-10 40M170 64l-10 40M240 72l-10 40M300 66l-10 40"/></g>' +
+        '<path d="M74 96v96" stroke="rgba(2,3,5,.85)" stroke-width="4"/>' +
+        '<path d="M58 96h32" stroke="rgba(2,3,5,.85)" stroke-width="4"/>' +
+        '<circle cx="74" cy="100" r="5" fill="' + A + '"/>' +
+        '<path d="M74 100l42 96H30z" fill="' + A + '" opacity=".12"/>' +
+        '<circle cx="74" cy="100" r="15" fill="' + A + '" opacity=".18"/>' +
+        '<path d="M0 200v-22c46-8 84 6 128-2s98 8 212-4v28z" fill="rgba(2,3,5,.85)"/>'
+      );
+    }
+  };
+  function sceneFor(m) {
+    var a = artOf(m);
+    var fn = SCENES[a.pattern] || SCENES.stage;
+    return fn();
+  }
   function ratingMeta(r) {
     var s = r || "";
     if (/청소년/.test(s)) return { short: "청불", key: "19" };
@@ -196,13 +523,14 @@
   function factsFor(m) {
     var out = [];
     if (m.dailyRank) {
-      out.push('<span class="hot">★ 12.17 박스오피스 ' + esc(m.dailyRank) + "위</span>");
+      out.push('<span class="hot">★ 12.17 ' + esc(m.dailyRank) + "위</span>");
       if (m.dailyCumAudience != null) out.push("<span>누적 " + esc(fmtAud(m.dailyCumAudience)) + "</span>");
     } else if (m.weeklyRank && m.weeklyRank <= 20) {
-      out.push('<span class="hot">50주차 주간 ' + esc(m.weeklyRank) + "위</span>");
+      out.push('<span class="hot">50주차 ' + esc(m.weeklyRank) + "위</span>");
+    } else if (m.tag === "개봉 예정") {
+      out.push("<span>개봉 예정</span>");
     }
-    if (m.runtime) out.push("<span>러닝타임 " + esc(m.runtime) + "</span>");
-    if (m.year) out.push("<span>" + esc(m.year) + "</span>");
+    if (m.runtime) out.push("<span>" + esc(m.runtime) + "</span>");
     return out.join("");
   }
   function editionFor(m) {
@@ -225,7 +553,7 @@
     var g = state.grade && GRADE_BY_KEY[state.grade] ? state.grade : null;
     if (el.drawResult) {
       if (g) {
-        el.drawResult.textContent = g + " · " + GRADE_BY_KEY[g].name + " (" + GRADE_BY_KEY[g].p + "%)";
+        el.drawResult.textContent = g + " · " + GRADE_BY_KEY[g].name;
         el.drawResult.setAttribute("data-grade", g);
       } else {
         el.drawResult.textContent = "아직 뽑지 않았어요";
@@ -233,13 +561,13 @@
       }
     }
     if (el.drawBtn) el.drawBtn.textContent = g ? "다시 뽑기" : "카드 뽑기";
-    if (el.gradeOdds) {
-      Array.prototype.forEach.call(el.gradeOdds.querySelectorAll("li"), function (li) {
+    if (el.guide) {
+      Array.prototype.forEach.call(el.guide.querySelectorAll("li"), function (li) {
         li.classList.toggle("is-hit", !!g && li.getAttribute("data-grade") === g);
       });
     }
     if (el.backGrade) {
-      el.backGrade.textContent = g ? g + " · " + GRADE_BY_KEY[g].name + " (" + GRADE_BY_KEY[g].p + "%)" : "아직 뽑지 않았어요";
+      el.backGrade.textContent = g ? g + " · " + GRADE_BY_KEY[g].name : "아직 뽑지 않았어요";
     }
   }
 
@@ -247,23 +575,33 @@
     var m = currentMovie();
     var t = currentTheater();
     if (!m) return;
-    var th = themeFor(m);
+    var art = artOf(m);
     var angle = 128 + (hashStr(m.code) % 48);
-    el.card.style.setProperty("--g1", th.colors[0]);
-    el.card.style.setProperty("--g2", th.colors[1]);
-    el.card.style.setProperty("--g3", th.colors[2]);
-    el.card.style.setProperty("--acc", th.accent);
+    el.card.style.setProperty("--g1", art.palette[0]);
+    el.card.style.setProperty("--g2", art.palette[1]);
+    el.card.style.setProperty("--g3", art.palette[2]);
+    el.card.style.setProperty("--acc", art.accent);
     el.card.style.setProperty("--g-angle", angle + "deg");
+    el.card.setAttribute("data-motif", art.pattern);
 
     el.edition.textContent = editionFor(m);
     var serial = 1000 + (hashStr(m.code + state.date + state.theater) % 9000);
     el.serial.textContent = "NO. " + serial + " / " + (state.date || "2026").slice(0, 4);
     el.title.textContent = m.title;
+    el.title.classList.toggle("is-long", (m.title || "").length > 15);
     el.en.textContent = m.titleEn || "";
     el.kicker.textContent = m.genre || "영화";
+    if (el.motif) el.motif.textContent = art.motif || "영화";
+    if (el.scene) el.scene.innerHTML = sceneFor(m);
+    if (el.hook) el.hook.textContent = art.hook || "";
+    if (el.keys) {
+      el.keys.innerHTML = (art.keys || []).map(function (k) {
+        return '<span>' + esc(k) + '</span>';
+      }).join("");
+    }
     var rm = ratingMeta(m.rating);
     if (el.rating) { el.rating.textContent = rm.short; el.rating.setAttribute("data-rating", rm.key); }
-    if (el.emblem) el.emblem.innerHTML = ICON[th.icon] || ICON.film;
+    if (el.emblem) el.emblem.innerHTML = ICON[iconFor(m)] || ICON.film;
     if (el.formats) {
       var fmts = (m.formats && m.formats.length) ? m.formats : ["2D"];
       el.formats.innerHTML = fmts.map(function (f) {
@@ -279,7 +617,7 @@
       el.grade.textContent = g === "none" ? "?" : g;
       el.grade.setAttribute("data-grade", g);
       el.grade.setAttribute("aria-label", g === "none" ? "등급 미정" : ("등급 " + g + " " + GRADE_BY_KEY[g].name));
-      el.grade.title = g === "none" ? "아직 뽑지 않았어요" : (GRADE_BY_KEY[g].name + " · " + GRADE_BY_KEY[g].p + "%");
+      el.grade.title = g === "none" ? "아직 뽑지 않았어요" : GRADE_BY_KEY[g].name;
     }
 
     el.date.textContent = state.date || "-";
@@ -450,22 +788,23 @@
     el.pickerRow.innerHTML = "";
     pickerTiles = {};
     list.forEach(function (m) {
-      var th = themeFor(m);
+      var art = artOf(m);
       var b = document.createElement("button");
       b.type = "button";
       b.className = "pick-card" + (m.code === state.movie ? " is-on" : "");
       b.setAttribute("role", "option");
       b.setAttribute("aria-selected", m.code === state.movie ? "true" : "false");
       b.setAttribute("data-code", m.code);
-      b.style.setProperty("--g1", th.colors[0]);
-      b.style.setProperty("--g2", th.colors[1]);
-      b.style.setProperty("--g3", th.colors[2]);
-      b.style.setProperty("--acc", th.accent);
-      var em = document.createElement("span"); em.className = "pc-emblem"; em.innerHTML = ICON[th.icon] || ICON.film; b.appendChild(em);
+      b.style.setProperty("--g1", art.palette[0]);
+      b.style.setProperty("--g2", art.palette[1]);
+      b.style.setProperty("--g3", art.palette[2]);
+      b.style.setProperty("--acc", art.accent);
+      var em = document.createElement("span"); em.className = "pc-emblem"; em.innerHTML = ICON[iconFor(m)] || ICON.film; b.appendChild(em);
       if (m.dailyRank) {
         var rk = document.createElement("span"); rk.className = "pc-rank"; rk.textContent = "★ " + m.dailyRank + "위"; b.appendChild(rk);
       }
       var tt = document.createElement("span"); tt.className = "pc-title"; tt.textContent = m.title; b.appendChild(tt);
+      var mo = document.createElement("span"); mo.className = "pc-motif"; mo.textContent = art.motif || ""; b.appendChild(mo);
       var mt = document.createElement("span"); mt.className = "pc-meta"; mt.textContent = (m.formats || ["2D"]).join(" · "); b.appendChild(mt);
       b.addEventListener("click", function () { selectMovie(m.code); });
       el.pickerRow.appendChild(b);
@@ -526,7 +865,7 @@
     });
   }
 
-  /* ---------- 카드 뽑기: 등급 확률 (C 55 · R 28 · SR 13 · SSR 4 = 100%) ---------- */
+  /* ---------- 카드 뽑기: 등급 결정 (가중치 추첨, 화면에 확률을 표시하지 않는다) ---------- */
   function randomUnit() {
     try {
       var arr = new Uint32Array(1);
@@ -535,9 +874,12 @@
     } catch (e) { return Math.random(); }
   }
   function drawGrade() {
-    var r = randomUnit() * 100, acc = 0;
-    for (var i = 0; i < GRADES.length; i++) {
-      acc += GRADES[i].p;
+    var total = 0, i;
+    for (i = 0; i < GRADES.length; i++) total += (GRADE_WEIGHT[GRADES[i].key] || 0);
+    if (total <= 0) return GRADES[0].key;
+    var r = randomUnit() * total, acc = 0;
+    for (i = 0; i < GRADES.length; i++) {
+      acc += (GRADE_WEIGHT[GRADES[i].key] || 0);
       if (r < acc) return GRADES[i].key;
     }
     return GRADES[GRADES.length - 1].key;
@@ -558,12 +900,23 @@
     }
     if (el.live) {
       var info = GRADE_BY_KEY[g];
-      el.live.textContent = g + " 등급을 뽑았습니다. " + info.name + ", 확률 " + info.p + "%.";
+      el.live.textContent = g + " 등급을 뽑았습니다. " + info.name + " 카드.";
     }
     refreshShare();
     return g;
   }
   if (el.drawBtn) el.drawBtn.addEventListener("click", function () { doDraw(); });
+  /* 다음 영화 카드 — 지금 필터에서 다음 영화로 넘기며 카드를 새로 그린다 */
+  if (el.nextBtn) el.nextBtn.addEventListener("click", function () {
+    var list = filteredMovies();
+    if (!list.length) return;
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) { if (list[i].code === state.movie) { idx = i; break; } }
+    var next = list[(idx + 1) % list.length];
+    selectMovie(next.code);
+    setFlipped(false);
+    resetTilt();
+  });
 
   /* Deck storage */
   function loadDeck() {
@@ -619,24 +972,26 @@
     visible.forEach(function (c) {
       var m = movieByCode[c.movie] || { title: c.title || "관람 카드", genre: "", formats: [] };
       var t = theaterByCode[c.theater];
-      var th = themeFor(m);
+      var art = artOf(m);
       var g = (c.grade && GRADE_BY_KEY[c.grade]) ? c.grade : "none";
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "deck-mini";
       btn.setAttribute("data-grade", g);
       btn.setAttribute("data-code", c.movie || "");
-      btn.style.setProperty("--g1", th.colors[0]);
-      btn.style.setProperty("--g2", th.colors[1]);
-      btn.style.setProperty("--g3", th.colors[2]);
-      btn.style.setProperty("--acc", th.accent);
+      btn.style.setProperty("--g1", art.palette[0]);
+      btn.style.setProperty("--g2", art.palette[1]);
+      btn.style.setProperty("--g3", art.palette[2]);
+      btn.style.setProperty("--acc", art.accent);
+      btn.setAttribute("data-motif", art.pattern);
       btn.setAttribute("aria-label", (m.title || "카드") + (g !== "none" ? " " + g + " 등급" : "") + " " + (c.date || "") + " 불러오기. 오른쪽 위 ×로 삭제");
 
       var ed = document.createElement("span"); ed.className = "ed"; ed.textContent = editionFor(m);
       var tt = document.createElement("span"); tt.className = "tt"; tt.textContent = m.title || "관람 카드";
+      var mo = document.createElement("span"); mo.className = "mo"; mo.textContent = art.motif || "";
       var mm = document.createElement("span"); mm.className = "mm";
       mm.textContent = (c.date || "") + " · " + (t ? t.name : "극장 미지정") + " · " + (c.format || "2D");
-      btn.appendChild(ed); btn.appendChild(tt); btn.appendChild(mm);
+      btn.appendChild(ed); btn.appendChild(tt); btn.appendChild(mo); btn.appendChild(mm);
       if (g !== "none") {
         var dg = document.createElement("span"); dg.className = "dg"; dg.setAttribute("data-grade", g); dg.textContent = g; btn.appendChild(dg);
       }

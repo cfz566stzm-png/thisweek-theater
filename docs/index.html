@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>이번주극장 — 이번 주, 극장에서 뭐 볼까</title>
-<meta name="description" content="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 본 영화는 홀로그래픽 관람 카드로 남기고 친구와 나눠요. 예매는 각 극장 공식 페이지에서."/>
+<meta name="description" content="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 영화 검색과 영화별 홀로그래픽 관람 카드 덱을 한 화면에서. 예매는 각 극장 공식 페이지에서."/>
 <link rel="canonical" href="https://cfz566stzm-png.github.io/thisweek-theater/"/>
 <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)"/>
 <meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)"/>
@@ -12,11 +12,11 @@
 <meta property="og:locale" content="ko_KR"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="이번주극장 — 이번 주, 극장에서 뭐 볼까"/>
-<meta property="og:description" content="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 본 영화는 홀로그래픽 관람 카드로 남기고 친구와 나눠요. 예매는 각 극장 공식 페이지에서."/>
+<meta property="og:description" content="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 영화 검색과 영화별 홀로그래픽 관람 카드 덱을 한 화면에서. 예매는 각 극장 공식 페이지에서."/>
 <meta property="og:url" content="https://cfz566stzm-png.github.io/thisweek-theater/"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="이번주극장 — 이번 주, 극장에서 뭐 볼까"/>
-<meta name="twitter:description" content="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 본 영화는 홀로그래픽 관람 카드로 남기고 친구와 나눠요. 예매는 각 극장 공식 페이지에서."/>
+<meta name="twitter:description" content="이번 주 개봉작·재개봉·박스오피스·전국 60곳 극장을 공공데이터로 정리한 주간 영화 캘린더. 영화 검색과 영화별 홀로그래픽 관람 카드 덱을 한 화면에서. 예매는 각 극장 공식 페이지에서."/>
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg"/>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png"/>
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"/>
@@ -30,19 +30,22 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin/>
 <link rel="stylesheet" href="assets/style.css"/>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"이번주극장","url":"https://cfz566stzm-png.github.io/thisweek-theater/","description":"이번 주 개봉작·재개봉·전국 극장을 공공데이터로 정리한 주간 영화 캘린더와 홀로그래픽 관람 카드 덱.","inLanguage":"ko","potentialAction":{"@type":"SearchAction","target":"https://cfz566stzm-png.github.io/thisweek-theater/movies/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"이번주극장","url":"https://cfz566stzm-png.github.io/thisweek-theater/","description":"이번 주 개봉작·재개봉·전국 극장을 공공데이터로 정리한 주간 영화 캘린더와 영화별 홀로그래픽 관람 카드 덱.","inLanguage":"ko"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"2026-12-17 KOBIS 일별 박스오피스 TOP 10","itemListElement":[{"@type":"ListItem","position":1,"name":"어벤져스: 둠스데이"},{"@type":"ListItem","position":2,"name":"듄: 파트 3"},{"@type":"ListItem","position":3,"name":"극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스"},{"@type":"ListItem","position":4,"name":"폭설"},{"@type":"ListItem","position":5,"name":"헥스: 마녀왕국"},{"@type":"ListItem","position":6,"name":"유 캔 씨 에브리씽"},{"@type":"ListItem","position":7,"name":"오늘 밤, 세계에서 이 사랑이 사라진다 해도"},{"@type":"ListItem","position":8,"name":"아기상어 크리스마스 스페셜: 산타 선발 대회"},{"@type":"ListItem","position":9,"name":"임영웅ㅣ아임 히어로 더 스타디움 2"},{"@type":"ListItem","position":10,"name":"극장판 치이카와: 인어 섬의 비밀"}]}</script>
-</head>
-<body>
+<script type="application/json" id="searchData">{"movies":[{"c":"20250808","s":"avengers-doomsday-20250808","t":"어벤져스: 둠스데이","e":"Avengers: Doomsday","g":"액션, 어드벤처, SF","d":"안소니 루소, 조 루소","r":"12세 관람가","rt":"149분","f":["2D","4D","ScreenX","DOLBYCINEMA"],"tg":"이번 주 개봉","rk":1,"yr":"2026","mo":"멀티버스 포털","hk":"여러 세계가 하나의 전장으로 모인다","kw":["SF 블록버스터","히어로","IMAX"],"p":"#0b1f3a","a":"#7dd3fc","v":"Oae1ZnQ15gQ","vd":"[어벤져스: 둠스데이] 메인 예고편","vc":"MarvelKorea","cu":"https://www.youtube.com/@MarvelKorea"},{"c":"20262701","s":"dune-part-three-20262701","t":"듄: 파트 3","e":"Dune: Part Three","g":"액션","d":"드니 빌뇌브","r":"12세 관람가","rt":"150분","f":["2D","4D","IMAX","DOLBYCINEMA"],"tg":"이번 주 개봉","rk":2,"yr":"2026","mo":"사막 · 스파이스","hk":"모래바람이 마지막 전쟁을 부른다","kw":["스페이스 오페라","IMAX","사막"],"p":"#3a2410","a":"#fbbf24","v":"TZONHjWv5XQ","vd":"[듄: 파트 3] 1차 예고편","vc":"Warner Bros. Korea","cu":"https://www.youtube.com/@WarnerbrosKorea"},{"c":"20268441","s":"crayon-shin-chan-the-movie-spooky-my-yokai-vacation-20268441","t":"극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스","e":"Crayon Shin-chan the Movie: Spooky! My Yokai Vacation","g":"애니메이션","d":"와타나베 마사키","r":"전체 관람가","rt":"100분","f":["2D"],"tg":"최근 개봉","rk":3,"yr":"2026","mo":"여름밤 요괴","hk":"낯선 여름밤의 요괴 소동","kw":["애니메이션","가족","판타지"],"p":"#241436","a":"#fdba74","v":"1PlABXle2PA","vd":"[극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스] 메인 예고편｜12월 3일 극장 대개봉","vc":"Tooniverse-투니버스","cu":"https://www.youtube.com/@enmtooniverse"},{"c":"20247221","s":"white-blast-20247221","t":"폭설","e":"White Blast","g":"미스터리, 드라마","d":"홍의정, 박선우","r":"15세 관람가","rt":"88분","f":["2D","4D"],"tg":"최근 개봉","rk":4,"yr":"2024","mo":"눈보라","hk":"모든 건 눈 때문이었다","kw":["미스터리","드라마","4D"],"p":"#1a2b3a","a":"#bae6fd","v":"UFMBTPqJ5Hk","vd":"[폭설] 메인 예고편 | 모든 건 눈 때문이었다","vc":"쇼박스 SHOWBOX","cu":"https://www.youtube.com/@SHOWBOXmovie"},{"c":"20264608","s":"hexed-20264608","t":"헥스: 마녀왕국","e":"HEXED","g":"애니메이션","d":"제이슨 핸드, 조시 트리니다드, 폰 비라선손","r":"전체 관람가","rt":"109분","f":["2D","4D","DOLBYCINEMA"],"tg":"최근 개봉","rk":5,"yr":"2026","mo":"마녀의 주문","hk":"주문이 깨어지는 왕국","kw":["애니메이션","판타지","4D"],"p":"#1b1030","a":"#c4b5fd","v":"TfgeA9uUneg","vd":"[헥스: 마녀왕국] 메인 예고편","vc":"Disney Korea","cu":"https://www.youtube.com/@DisneyMovieKr"},{"c":"20268451","s":"you-can-see-everything-20268451","t":"유 캔 씨 에브리씽","e":"You Can See Everything","g":"다큐멘터리","d":"네이선 필더, 랜스 오펜하임","r":"15세 관람가","rt":"174분","f":["2D"],"tg":"최근 개봉","rk":6,"yr":"2026","mo":"관찰의 시선","hk":"세상을 오래 바라보는 일","kw":["다큐멘터리","자연","장편"],"p":"#1a2422","a":"#a7f3d0","v":"8mTw_XhJHvk","vd":"[유 캔 씨 에브리씽] 메인 예고편","vc":"소니픽쳐스코리아","cu":"https://www.youtube.com/@sonypictureskr"},{"c":"20228313","s":"even-if-this-love-disappears-from-the-world-tonight-20228313","t":"오늘 밤, 세계에서 이 사랑이 사라진다 해도","e":"Even If This Love Disappears from the World Tonight","g":"멜로/로맨스","d":"미키 타카히로","r":"12세 관람가","rt":"121분","f":["2D"],"tg":"재개봉·기념상영","rk":7,"yr":"2022","mo":"한밤의 사랑","hk":"세계가 사라지기 전의 사랑","kw":["멜로","판타지","일본"],"p":"#2a1430","a":"#f9a8d4","v":"dKWbgcKkn20","vd":"[오늘 밤, 세계에서 이 사랑이 사라진다 해도] 메인 예고편","vc":"미디어캐슬","cu":"https://www.youtube.com/@mediacastle"},{"c":"20267848","s":"movie-20267848","t":"아기상어 크리스마스 스페셜: 산타 선발 대회","e":"","g":"애니메이션","d":"변희선","r":"전체 관람가","rt":"50분","f":["2D"],"tg":"최근 개봉","rk":8,"yr":"2026","mo":"바닷속 크리스마스","hk":"바다에서도 산타를 뽑는다","kw":["애니메이션","가족","크리스마스"],"p":"#062a44","a":"#67e8f9","v":"-bNUVMv51i4","vd":"🎄크리스마스를 구할 산타가 필요해!🚨 | 아기상어 크리스마스 스페셜: 산타 선발 대회 | 30초 예고편 | 🎬12월 5일 CGV 대개봉","vc":"핑크퐁! 아기상어 (인기 동요・놀이)","cu":"https://www.youtube.com/@BabyShark_Korean"},{"c":"20268264","s":"lim-young-woong-im-hero-the-stadium-2-20268264","t":"임영웅ㅣ아임 히어로 더 스타디움 2","e":"LIM YOUNG WOONGㅣIM HERO THE STADIUM 2","g":"공연","d":"오윤동, 송두선","r":"전체 관람가","rt":"144분","f":["2D","IMAX","ScreenX"],"tg":"최근 개봉","rk":9,"yr":"2026","mo":"스타디움 골드","hk":"스타디움을 채운 노래","kw":["공연","실황","IMAX"],"p":"#2a1c06","a":"#fbbf24","v":"U6cGSBne2Gs","vd":"[임영웅 | 아임 히어로 더 스타디움 2] IMHERO THE STADIUM 2 메인 예고편","vc":"임영웅","cu":"https://www.youtube.com/@LYW_official"},{"c":"20261807","s":"chiikawa-the-movie-the-secret-of-the-mermaid-island-20261807","t":"극장판 치이카와: 인어 섬의 비밀","e":"Chiikawa the Movie: The Secret of the Mermaid Island","g":"애니메이션","d":"오이카와 케이","r":"전체 관람가","rt":"98분","f":["2D","4D"],"tg":"상영 중","rk":10,"yr":"2026","mo":"인어 섬","hk":"작고 귀여운 모험의 섬","kw":["애니메이션","가족","4D"],"p":"#0d3b45","a":"#5eead4","v":"-DjykB2XImc","vd":"[극장판 치이카와: 인어 섬의 비밀] 메인 예고편","vc":"CJ ENM Movie","cu":"https://www.youtube.com/@CJENMMOVIE"},{"c":"20268569","s":"mission-santa-yoyo-to-the-resuce-20268569","t":"미션산타","e":"Mission Santa: Yoyo To The Resuce","g":"애니메이션","d":"리카르드 쿠소","r":"전체 관람가","rt":"70분","f":["2D"],"tg":"최근 개봉","rk":11,"yr":"2026","mo":"산타 미션","hk":"산타의 가장 바쁜 밤","kw":["애니메이션","크리스마스","가족"],"p":"#2a0a10","a":"#fef08a","v":"AlQq_lAiceQ","vd":"MISSION SANTA: YOYO TO THE RESCUE | Trailer","vc":"Sola Media","cu":"https://www.youtube.com/@SolaMedia"},{"c":"20050314","s":"wings-of-desire-20050314","t":"베를린 천사의 시","e":"Wings Of Desire","g":"드라마, 멜로/로맨스, 판타지","d":"빔 벤더스","r":"12세 관람가","rt":"129분","f":["필름","2D"],"tg":"재개봉·기념상영","rk":12,"yr":"1987","mo":"도시의 천사","hk":"도시를 내려다보는 두 천사","kw":["판타지","멜로","필름"],"p":"#1c232e","a":"#dbeafe","v":"t-2UqxZ20YE","vd":"[베를린 천사의 시] 메인 예고편","vc":"복합문화공간 에무 / emu artspace","cu":"https://www.youtube.com/@emuartspace9775"},{"c":"20266189","s":"still-shining-20266189","t":"여전히 찬란하게","e":"STILL SHINING","g":"드라마","d":"송일곤","r":"12세 관람가","rt":"117분","f":["2D"],"tg":"상영 중","rk":12,"yr":"2026","mo":"빛의 잔상","hk":"찬란했던 날들의 잔상","kw":["드라마","청춘","12세"],"p":"#3a1f2e","a":"#fca5a5","v":"KDyXvQb1YpU","vd":"[여전히 찬란하게] 메인 예고편","vc":"플러스엠 엔터테인먼트","cu":"https://www.youtube.com/@plusm_entertainment"},{"c":"20265420","s":"ebenezer-a-christmas-carol-20265420","t":"스크루지: 크리스마스 캐럴","e":"Ebenezer: A Christmas Carol","g":"드라마, 판타지, 스릴러","d":"티 웨스트","r":"12세 관람가","rt":"115분","f":["2D"],"tg":"최근 개봉","rk":14,"yr":"2026","mo":"캐럴의 밤","hk":"지난밤의 유령이 찾아온다","kw":["판타지","크리스마스","드라마"],"p":"#12200f","a":"#fcd34d","v":"eJgqarAfZq0","vd":"[스크루지: 크리스마스 캐럴] 1차 예고편","vc":"롯데엔터테인먼트","cu":"https://www.youtube.com/@lotteent"},{"c":"20080071","s":"no-country-for-old-men-20080071","t":"노인을 위한 나라는 없다","e":"No Country For Old Men","g":"스릴러, 드라마, 범죄","d":"조엘 코엔, 에단 코엔","r":"청소년 관람 불가","rt":"122분","f":["필름","2D"],"tg":"재개봉·기념상영","rk":15,"yr":"2007","mo":"사막 누아르","hk":"총성 없는 추격이 사막을 가른다","kw":["범죄","스릴러","필름"],"p":"#3a3122","a":"#fbbf24","v":"PDzGXC5lyHw","vd":"〈노인을 위한 나라는 없다〉메인 예고편","vc":"LOTTE CINEMA - 롯데시네마","cu":"https://www.youtube.com/@LOTTECINEMA"},{"c":"20265201","s":"mouse-20265201","t":"마우스","e":"Mouse","g":"드라마","d":"켈리 오설리반, 알렉스 톰프슨","r":"12세 관람가","rt":"120분","f":["2D"],"tg":"이번 주 개봉","rk":16,"yr":"2026","mo":"도시의 밤","hk":"이름 없는 도시의 작은 목소리","kw":["드라마","도시","앤상블"],"p":"#20242e","a":"#f0abfc","v":"IeRlFTh8938","vd":"〈마우스〉 메인 예고편 | 12월 16일 극장 대개봉","vc":"영화가 좋아MnMFilm","cu":"https://www.youtube.com/@mnmfilm"},{"c":"20050082","s":"eternal-sunshine-20050082","t":"이터널 선샤인","e":"Eternal Sunshine","g":"멜로/로맨스","d":"미셸 공드리","r":"15세관람가","rt":"107분","f":["필름","2D"],"tg":"재개봉·기념상영","rk":17,"yr":"2004","mo":"기억의 얼음","hk":"지우고 싶지 않은 기억","kw":["멜로","SF","필름"],"p":"#122a3a","a":"#a5f3fc","v":"jZImRrZuigA","vd":"〈이터널 선샤인〉메인 예고편","vc":"LOTTE CINEMA - 롯데시네마","cu":"https://www.youtube.com/@LOTTECINEMA"},{"c":"20167904","s":"la-la-land-20167904","t":"라라랜드","e":"LA LA LAND","g":"드라마, 뮤지컬, 멜로/로맨스","d":"데이미언 셔젤","r":"12세 관람가","rt":"127분","f":["2D","IMAX","DOLBYCINEMA"],"tg":"재개봉·기념상영","rk":20,"yr":"2016","mo":"재즈 · 네온","hk":"노을 진 도시에서 춤추는 두 사람","kw":["뮤지컬","재즈","IMAX"],"p":"#1b1440","a":"#f0abfc","v":"0pdqf4P9MB8","vd":"La La Land (2016 Movie) Official Trailer – 'Dreamers'","vc":"Lionsgate Movies","cu":"https://www.youtube.com/@LionsgateMovies"},{"c":"20264944","s":"the-angry-birds-movie-3-20264944","t":"앵그리버드 3: 버드 아일랜드를 지켜라!","e":"The Angry Birds Movie 3","g":"애니메이션","d":"존 라이스","r":"전체 관람가","rt":"97분","f":["2D"],"tg":"개봉 예정","rk":21,"yr":"2026","mo":"버드 아일랜드","hk":"새들의 섬을 지켜라","kw":["애니메이션","가족","개봉 예정"],"p":"#0f2b1c","a":"#fde047","v":"JlYAhxruOH8","vd":"[앵그리버드 3: 버드 아일랜드를 지켜라!] 1차 예고편","vc":"롯데엔터테인먼트","cu":"https://www.youtube.com/@lotteent"},{"c":"20156759","s":"tangerine-20156759","t":"탠저린","e":"Tangerine","g":"코미디, 드라마","d":"션 베이커","r":"청소년 관람 불가","rt":"87분","f":["2D"],"tg":"재개봉·기념상영","rk":25,"yr":"2015","mo":"LA 노을","hk":"햇빛과 장난이 섞인 하루","kw":["코미디","드라마","인디"],"p":"#3a1a08","a":"#fdba74","v":"aA6r2jbzEMI","vd":"Tangerine - Green Band Trailer","vc":"Magnolia Pictures & Magnet Releasing","cu":"https://www.youtube.com/@magnoliapics"},{"c":"20267586","s":"nuremburg-20267586","t":"뉘른베르크","e":"Nuremburg","g":"드라마, 스릴러","d":"제임스 밴더빌트","r":"15세 관람가","rt":"148분","f":["2D"],"tg":"최근 개봉","rk":26,"yr":"2025","mo":"법정의 빛","hk":"기록과 증언이 남는 방","kw":["드라마","재판","역사"],"p":"#1f1f24","a":"#fcd34d","v":"WvAy9C-bipY","vd":"NUREMBERG | Official Trailer #1 (2025)","vc":"Sony Pictures Classics","cu":"https://www.youtube.com/@SonyPicturesClassics"},{"c":"20261782","s":"project-hail-mary-20261782","t":"프로젝트 헤일메리","e":"PROJECT HAIL MARY","g":"SF","d":"필 로드","r":"12세 관람가","rt":"156분","f":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"tg":"상영 중","rk":29,"yr":"2026","mo":"우주 실험실","hk":"우주에서 혼자 남은 실험","kw":["SF","IMAX","생존"],"p":"#0a1830","a":"#fbbf24","v":"CZOp5TLaVY8","vd":"[프로젝트 헤일메리] 메인 예고편","vc":"소니픽쳐스코리아","cu":"https://www.youtube.com/@sonypictureskr"},{"c":"20136511","s":"picnic-at-hanging-rock-director-s-cut-4k-restoration-20136511","t":"행잉록에서의 소풍: 디렉터스 컷","e":"Picnic at Hanging Rock(Director’s Cut, 4K Restoration)","g":"드라마, 미스터리","d":"피터 위어","r":"12세 관람가","rt":"107분","f":["필름","2D"],"tg":"재개봉·기념상영","rk":30,"yr":"1975","mo":"숲의 소풍","hk":"영원히 끝나지 않을 듯한 소풍","kw":["드라마","미스터리","필름"],"p":"#182a20","a":"#bef264","v":"o1lGdv2REh4","vd":"'행잉록에서의 소풍: 디렉터스 컷' 메인 예고편","vc":"영화사 위너리즘","cu":"https://www.youtube.com/@winnerismfilm"},{"c":"20070670","s":"tokyo-godfathers-20070670","t":"크리스마스에 기적을 만날 확률","e":"Tokyo Godfathers","g":"애니메이션, 드라마, 액션","d":"곤 사토시","r":"12세 관람가","rt":"91분","f":["필름","2D"],"tg":"재개봉·기념상영","rk":31,"yr":"2003","mo":"크리스마스 이브","hk":"기적을 기다리는 밤","kw":["애니메이션","크리스마스","필름"],"p":"#0e2418","a":"#fde68a","v":"SV_cHJFHSUQ","vd":"[크리스마스에 기적을 만날 확률] 메인 예고편 (2026.12.09 개봉)","vc":"영화수입배급투자 I POP+OSSAK Entertainment Inc.","cu":"https://www.youtube.com/@popent_movie"},{"c":"20242837","s":"the-king-s-warden-20242837","t":"왕과 사는 남자","e":"The King's Warden","g":"사극, 드라마","d":"장항준","r":"12세 관람가","rt":"116분","f":["필름","2D"],"tg":"상영 중","rk":32,"yr":"2025","mo":"궁 · 달빛","hk":"궁 안의 밤은 길다","kw":["사극","드라마","필름"],"p":"#231c26","a":"#e7c07a","v":"9sxEZuJskvM","vd":"[왕과 사는 남자] 공식 예고편","vc":"쇼박스 SHOWBOX","cu":"https://www.youtube.com/@SHOWBOXmovie"},{"c":"20268126","s":"blue-fish-20268126","t":"청어","e":"Blue Fish","g":"액션, 드라마","d":"이상훈","r":"15세 관람가","rt":"111분","f":["2D"],"tg":"최근 개봉","rk":32,"yr":"2026","mo":"항구 느와르","hk":"부두에서 시작되는 액션","kw":["액션","드라마","한국"],"p":"#14232c","a":"#94a3b8","v":"OfFGi4ZqJyE","vd":"[청어] 메인 예고편","vc":"[주]삼백상회 300&Co.","cu":"https://www.youtube.com/@300company"},{"c":"20218904","s":"coda-20218904","t":"코다","e":"CODA","g":"드라마","d":"션 헤이더","r":"12세 관람가","rt":"111분","f":["2D"],"tg":"재개봉·기념상영","rk":35,"yr":"2021","mo":"바다 마을","hk":"소리가 없는 바다, 들리는 노래","kw":["드라마","가족","성장"],"p":"#0b2b2a","a":"#5eead4","v":"Vz0b0wA7G78","vd":"[코다] 메인 예고편","vc":"판씨네마","cu":"https://www.youtube.com/@PANCINEMA"},{"c":"20268911","s":"nighthawks-20268911","t":"밤을 기다리는 사람들","e":"NIGHTHAWKS","g":"SF, 드라마","d":"윤유경, 조성환","r":"15세 관람가","rt":"60분","f":["2D"],"tg":"이번 주 개봉","rk":36,"yr":"2023","mo":"밤과 궤도","hk":"밤이 오면 시작되는 이야기","kw":["SF","옴니버스","단편"],"p":"#171a3c","a":"#a5b4fc","v":"Avy8MrToIX4","vd":"[밤을 기다리는 사람들] 메인 예고편 | 𝟐𝟎𝟐𝟔.𝟏𝟐.𝟏𝟔 𝐂𝐎𝐌𝐈𝐍𝐆 𝐒𝐎𝐎𝐍 🍎🔪","vc":"엣나인필름ATNINEFILM","cu":"https://www.youtube.com/@atninefilm7654"},{"c":"20259781","s":"toy-story-5-20259781","t":"토이 스토리 5","e":"Toy Story 5","g":"애니메이션, 어드벤처, 코미디","d":"앤드류 스탠튼","r":"전체 관람가","rt":"101분","f":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"tg":"상영 중","rk":37,"yr":"2026","mo":"장난감 상자","hk":"장난감에게도 다음 장면이 있다","kw":["애니메이션","가족","4D"],"p":"#0f2f5c","a":"#fbbf24","v":"xZmN1QPwE9s","vd":"[토이 스토리 5] 메인 예고편","vc":"Disney Korea","cu":"https://www.youtube.com/@DisneyMovieKr"},{"c":"20244970","s":"tristes-tropiques-20244970","t":"슬픈 열대","e":"Tristes Tropiques","g":"액션","d":"박훈정","r":"청소년 관람 불가","rt":"107분","f":["2D","4D"],"tg":"최근 개봉","rk":38,"yr":"2025","mo":"격투의 열기","hk":"주먹과 상처의 시간","kw":["액션","누아르","4D"],"p":"#2a0d0d","a":"#fb7185","v":"Ej97lubBViM","vd":"[슬픈 열대] 메인 예고편","vc":"마인드마크","cu":"https://www.youtube.com/@mindmark.official"},{"c":"20133585","s":"inside-lewyn-davis-20133585","t":"인사이드 르윈","e":"Inside Lewyn Davis","g":"드라마","d":"조엘 코엔, 에단 코엔","r":"15세 관람가","rt":"104분","f":["필름","2D"],"tg":"재개봉·기념상영","rk":39,"yr":"2013","mo":"포크 클럽 무대","hk":"무대 위의 노래가 실패를 버틴다","kw":["드라마","음악","필름"],"p":"#241a12","a":"#d6b370","v":"uOHmCX9_tVs","vd":"[인사이드 르윈] 메인 예고편","vc":"안다미로 필름","cu":"https://www.youtube.com/@%EC%95%88%EB%8B%A4%EB%AF%B8%EB%A1%9C%ED%95%84%EB%A6%84"},{"c":"20030404","s":"love-actually-20030404","t":"러브 액츄얼리","e":"Love Actually","g":"멜로/로맨스, 드라마, 코미디","d":"리차드 커티스","r":"15세 관람가","rt":"130분","f":["필름","2D"],"tg":"재개봉·기념상영","rk":41,"yr":"2003","mo":"크리스마스 로맨스","hk":"겨울 런던, 아홉 개의 사랑","kw":["로맨스","크리스마스","필름"],"p":"#2a0f18","a":"#fda4af","v":"uSttzNkWIlE","vd":"[러브 액츄얼리] 메인 예고편","vc":"제이앤씨미디어그룹","cu":"https://www.youtube.com/@jncmovie"},{"c":"20269386","s":"knightfall-20269386","t":"작전명 나이트폴","e":"Knightfall","g":"액션","d":"정보 없음","r":"15세 관람가","rt":"82분","f":["2D"],"tg":"이번 주 개봉","rk":43,"yr":"2026","mo":"야간 작전","hk":"해가 지면 작전이 시작된다","kw":["액션","추격","느와르"],"p":"#141821","a":"#f87171","v":"5iIIEH1i7Dc","vd":"[작전명 나이트폴] 메인 예고편ㅣ테러리스트의 표적이 된 딸, 은퇴한 전설의 요원이 돌아온다! 첩보 액션 #영화추천","vc":"키노라이츠","cu":"https://www.youtube.com/@kinolights"},{"c":"20267121","s":"the-hunger-games-sunrise-on-the-reaping-20267121","t":"헝거게임 50번째 추첨의 날","e":"The Hunger Games: Sunrise on the Reaping","g":"액션, 스릴러, 어드벤처","d":"프란시스 로렌스","r":"15세 관람가","rt":"158분","f":["2D","4D","DOLBYCINEMA"],"tg":"최근 개봉","rk":44,"yr":"2025","mo":"추첨의 날","hk":"추첨이 운명을 가른다","kw":["액션","디스토피아","DOLBY"],"p":"#241206","a":"#f59e0b","v":"fS35YSjopjE","vd":"The Hunger Games: Sunrise on the Reaping (2026) Official Trailer – Joseph Zada","vc":"Lionsgate Movies","cu":"https://www.youtube.com/@LionsgateMovies"},{"c":"20250654","s":"the-odyssey-20250654","t":"오디세이","e":"The Odyssey","g":"액션, 드라마, 어드벤처","d":"크리스토퍼 놀란","r":"15세 관람가","rt":"172분","f":["2D","4D","IMAX","DOLBYCINEMA"],"tg":"상영 중","rk":48,"yr":"2026","mo":"항해 · 별","hk":"긴 항해 끝에 만나는 것","kw":["어드벤처","IMAX","대서사"],"p":"#081b2c","a":"#67e8f9","v":"_n2UiOqW0ZQ","vd":"[오디세이] 1차 예고편","vc":"유니버설 픽쳐스","cu":"https://www.youtube.com/@UniversalpicturesKR"},{"c":"20265062","s":"look-back-20265062","t":"룩백","e":"Look Back","g":"드라마","d":"고레에다 히로카즈","r":"전체 관람가","rt":"100분","f":["2D","DOLBYCINEMA"],"tg":"상영 중","rk":72,"yr":"2026","mo":"돌아보는 빛","hk":"지나온 시간을 천천히 돌아본다","kw":["드라마","회고","돌비시네마"],"p":"#2a2620","a":"#fcd34d","v":"NzelK9NftBE","vd":"【 룩백 】 메인 예고편","vc":"MEGABOX메가박스","cu":"https://www.youtube.com/@MEGABOXON"},{"c":"20264836","s":"until-we-meet-again-20264836","t":"머지않아, 이별입니다","e":"Until We Meet Again","g":"드라마","d":"미키 타카히로","r":"12세 관람가","rt":"124분","f":["2D"],"tg":"최근 개봉","rk":97,"yr":"2026","mo":"이별의 계절","hk":"머지않아, 안녕","kw":["드라마","이별","일본"],"p":"#2a2028","a":"#fbcfe8","v":"8Cq04ZjNg7o","vd":"[머지않아, 이별입니다] 메인 예고편","vc":"미디어캐슬","cu":"https://www.youtube.com/@mediacastle"},{"c":"20264957","s":"fall-2-deadpoint-20264957","t":"폴2: 데드포인트","e":"Fall 2: Deadpoint","g":"스릴러, 액션","d":"마이클 스피어리그, 피터 스피어이그","r":"15세 관람가","rt":"98분","f":["2D","4D"],"tg":"최근 개봉","rk":128,"yr":"2026","mo":"추격의 불꽃","hk":"데드포인트를 넘는 추격","kw":["스릴러","액션","4D"],"p":"#1a1414","a":"#f97316","v":"mOJdHxjTXY0","vd":"[폴2: 데드포인트] 1차 예고편 공개⛰️","vc":"바이포엠스튜디오 BY4M STUDIO","cu":"https://www.youtube.com/@BY4MSTUDIO"},{"c":"20236295","s":"dune-part-two-20236295","t":"듄: 파트2","e":"Dune: Part Two","g":"액션","d":"드니 빌뇌브","r":"12세 관람가","rt":"165분","f":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"tg":"재개봉·기념상영","rk":null,"yr":"2024","mo":"사막 · 스파이스","hk":"모래 행성의 서막","kw":["액션","IMAX","4D"],"p":"#3a2410","a":"#f59e0b","v":"4JElrZ1WB40","vd":"[듄: 파트2] 2차 예고편","vc":"Warner Bros. Korea","cu":"https://www.youtube.com/@WarnerbrosKorea"},{"c":"20269088","s":"dune-part-two-20269088","t":"듄: 파트 2 특별판","e":"Dune: Part Two","g":"액션","d":"드니 빌뇌브","r":"12세 관람가","rt":"175분","f":["2D","IMAX"],"tg":"재개봉·기념상영","rk":null,"yr":"2024","mo":"사막 · 스파이스","hk":"모래와 운명이 겹치는 시간","kw":["액션","특별판","IMAX"],"p":"#33230f","a":"#fcd34d","v":"4JElrZ1WB40","vd":"[듄: 파트2] 2차 예고편","vc":"Warner Bros. Korea","cu":"https://www.youtube.com/@WarnerbrosKorea"},{"c":"20249832","s":"classroom-delusions-20249832","t":"미망교실","e":"Classroom Delusions","g":"미스터리, 드라마","d":"서은영","r":"15세 관람가","rt":"102분","f":["2D"],"tg":"개봉 예정","rk":null,"yr":"2025","mo":"교실의 그림자","hk":"닫힌 교실의 미스터리","kw":["미스터리","드라마","개봉 예정"],"p":"#1a1a2a","a":"#a5b4fc","v":"MZz_43_tlGU","vd":"[미망교실] 메인 예고편 (2026.12.23 극장 대개봉)","vc":"퍼레이드픽쳐스","cu":"https://www.youtube.com/@%ED%8D%BC%EB%A0%88%EC%9D%B4%EB%93%9C%ED%94%BD%EC%B3%90%EC%8A%A4"},{"c":"20268588","s":"fatherland-20268588","t":"파더랜드","e":"Fatherland","g":"드라마","d":"파벨 파블리코프스키","r":"15세 관람가","rt":"82분","f":["2D"],"tg":"개봉 예정","rk":null,"yr":"2026","mo":"안개의 땅","hk":"안개 너머의 조용한 풍경","kw":["드라마","유럽","개봉 예정"],"p":"#1c2226","a":"#cbd5e1","v":"za631KgDMOw","vd":"[파더랜드] 메인 예고편","vc":"challanfilm","cu":"https://www.youtube.com/@challanfilm"}]}</script></head>
+<body data-hub="1">
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 
-<header class="site-header">
+<header class="site-header" id="siteHeader" data-hub="1">
   <div class="wrap header-in">
     <a class="brand" href="index.html" aria-label="이번주극장 홈">
       <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.6" y="4.6" width="18.8" height="14.8" rx="3.6" stroke="currentColor" stroke-width="2"/><path d="M6.6 10h10.8M8.8 14h6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
       <span class="brand-name">이번주극장</span>
     </a>
-    <nav class="nav" aria-label="주 메뉴"><a href="week/2026-w51/">이번 주 캘린더</a><a href="calendar/">내 캘린더</a><a href="movies/">영화</a><a href="theaters/">극장</a><a href="cards/">관람 카드</a><a href="about/">소개</a></nav>
+    <nav class="nav" aria-label="주 메뉴" id="siteNav"><span class="nav-ink" aria-hidden="true" hidden></span><a class="nav-link" href="#week" data-nav="week" aria-current="page">이번 주 캘린더</a><a class="nav-link" href="#calendar" data-nav="calendar">내 캘린더</a><a class="nav-link" href="#movies" data-nav="movies">영화</a><a class="nav-link" href="#theaters" data-nav="theaters">극장</a><a class="nav-link" href="#cards" data-nav="cards">관람 카드</a><a class="nav-link" href="#about" data-nav="about">소개</a></nav>
+    <button class="icon-btn search-open" type="button" data-search-open aria-label="영화 검색 열기" title="영화 검색 (제목·감독·장르·초성)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+    </button>
     <button class="theme-btn" id="themeToggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.6 8.6 0 1 0 10.9 10.9Z"/></svg>
     </button>
@@ -50,48 +53,76 @@
 </header>
 <main id="main">
 
-<section class="hero wrap">
-  <div class="hero-grid">
-    <div>
+<section class="hub-hero wrap" id="top">
+  <div class="hh-grid">
+    <div class="hh-main">
+      <span class="eyebrow">통합 뷰 · 2026.12.18</span>
       <h1 class="display">이번 주,<br/>극장에서 <em>뭐 볼까</em></h1>
-      <p class="lede">이번 주 개봉작과 다시 상영하는 영화, 전국 60곳 극장을 한눈에 정리했어요. 볼 영화를 고르고, 예매는 각 극장 공식 페이지에서 하세요.</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="week/2026-w51/">이번 주 캘린더 보기</a>
-        <a class="btn btn-ghost" href="calendar/">내 영화 캘린더</a>
-        <a class="btn btn-ghost" href="cards/">관람 카드 만들기</a>
-      </div>
-      <div class="hero-stats">
+      <p class="lede">이번 주 캘린더·내 캘린더·영화·극장·관람 카드·소개를 한 화면에 모았습니다. 위 탭을 누르거나 아래 검색으로 바로 찾아보세요.</p>
+      <div class="msearch" data-msearch data-ms-uid="hubSearch">
+  <span class="ms-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg></span>
+  <input class="ms-input" id="hubSearch" type="search" inputmode="search" autocomplete="off"
+     placeholder="영화 제목·감독·장르·초성 검색 (예: 어벤져스, ㅇㅂㅈㅅ, 듄)"
+     aria-label="영화 검색" aria-controls="hubSearchList" aria-expanded="false" aria-autocomplete="list"/>
+  <button class="ms-clear" type="button" data-ms-clear aria-label="검색어 지우기" hidden>✕</button>
+  <div class="ms-list" id="hubSearchList" data-ms-list role="listbox" aria-label="검색 결과" hidden></div>
+</div>
+      <div class="hh-stats">
         <span><b>42</b>편 영화</span><span><b>60</b>곳 극장</span><span><b>5</b>개 지역</span><span>박스오피스 <b>12.17</b> 기준</span>
       </div>
     </div>
-    <aside class="decision" aria-label="오늘 인기 영화">
-      <div class="decision-top"><span class="pill pill-accent">오늘의 추천</span><span class="tiny muted">12.17 기준</span></div>
+    <aside class="hh-pick" aria-label="오늘 인기 영화">
+      <div class="hh-pick-top"><span class="pill pill-accent">오늘의 추천</span><span class="tiny muted">12.17 기준</span></div>
       <h2>지금 가장 많이 보는 세 편</h2>
-      <p class="hint">영화를 누르면 자세히 볼 수 있어요.</p>
-      <a class="pick" href="movies/avengers-doomsday-20250808/">
-      <span class="no">01</span>
-      <span><span class="t">어벤져스: 둠스데이</span><span class="d">12.16 개봉 · 149분 · IMAX·4D</span><span class="d d2">일별 1위 · 37만 5,506명</span></span>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a><a class="pick" href="movies/dune-part-three-20262701/">
-      <span class="no">02</span>
-      <span><span class="t">듄: 파트 3</span><span class="d">12.16 개봉 · 150분 · IMAX 포함</span><span class="d d2">일별 2위 · 7만 3,536명</span></span>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a><a class="pick" href="movies/eternal-sunshine-20050082/">
-      <span class="no">03</span>
-      <span><span class="t">이터널 선샤인</span><span class="d">미셸 공드리 · 107분 · 15세</span><span class="d d2">재개봉 클래식 · 337명</span></span>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
+      <a class="pick" href="movies/avengers-doomsday-20250808/"><span class="no">01</span><span><span class="t">어벤져스: 둠스데이</span><span class="d">12.16 개봉 · 149분 · IMAX·4D</span><span class="d d2">일별 1위 · 37만 5,506명</span></span><span class="arrow" aria-hidden="true">→</span></a><a class="pick" href="movies/dune-part-three-20262701/"><span class="no">02</span><span><span class="t">듄: 파트 3</span><span class="d">12.16 개봉 · 150분 · IMAX 포함</span><span class="d d2">일별 2위 · 7만 3,536명</span></span><span class="arrow" aria-hidden="true">→</span></a><a class="pick" href="movies/eternal-sunshine-20050082/"><span class="no">03</span><span><span class="t">이터널 선샤인</span><span class="d">미셸 공드리 · 107분 · 15세</span><span class="d d2">재개봉 클래식 · 337명</span></span><span class="arrow" aria-hidden="true">→</span></a>
     </aside>
+  </div>
+  <div class="hub-map" aria-label="통합 뷰 여섯 영역">
+    <div class="hub-map-head"><b>여섯 영역 한눈에</b><span>누르면 그 영역으로 바로 갑니다</span></div>
+    <div class="ovc-grid"><a class="ovc" href="#week" data-ovc="week">
+      <span class="ovc-no">01</span>
+      <b class="ovc-t">이번 주 캘린더</b>
+      <span class="ovc-d">개봉 5편 · 12.17 박스오피스 TOP 10</span>
+      <span class="ovc-m">51주차 · 12.14–12.20</span>
+    </a><a class="ovc" href="#calendar" data-ovc="calendar">
+      <span class="ovc-no">02</span>
+      <b class="ovc-t">내 캘린더</b>
+      <span class="ovc-d">볼 영화·본 영화를 한 달 달력에</span>
+      <span class="ovc-m">이 기기에만 저장</span>
+    </a><a class="ovc" href="#movies" data-ovc="movies">
+      <span class="ovc-no">03</span>
+      <b class="ovc-t">영화</b>
+      <span class="ovc-d">42편 · 검색·포맷·태그로 찾기</span>
+      <span class="ovc-m">KOBIS 기준</span>
+    </a><a class="ovc" href="#theaters" data-ovc="theaters">
+      <span class="ovc-no">04</span>
+      <b class="ovc-t">극장</b>
+      <span class="ovc-d">60곳 · 스크린 529 · 좌석 83,448</span>
+      <span class="ovc-m">서울·경기·충남·대전·부산</span>
+    </a><a class="ovc" href="#cards" data-ovc="cards">
+      <span class="ovc-no">05</span>
+      <b class="ovc-t">관람 카드</b>
+      <span class="ovc-d">영화별 홀로그래픽 카드 · 내 덱</span>
+      <span class="ovc-m">로그인·결제 없음</span>
+    </a><a class="ovc" href="#about" data-ovc="about">
+      <span class="ovc-no">06</span>
+      <b class="ovc-t">소개</b>
+      <span class="ovc-d">데이터 출처·저작권·앱 설치</span>
+      <span class="ovc-m">독립 서비스</span>
+    </a></div>
   </div>
 </section>
 
-<section class="section wrap" id="new-this-week">
-  <div class="section-head">
-    <div><h2 class="display">이번 주 개봉작 5편</h2>
-      <p>12월 14일부터 20일까지 극장에 새로 걸린 작품입니다. 개봉일·러닝타임·관람등급은 KOBIS 정보 기준입니다.</p></div>
-    <a class="link-arrow" href="week/2026-w51/">이번 주 캘린더 →</a>
+<section class="hub-sec" id="week" data-sec="week">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">01</span>
+    <div class="hub-sec-t"><h2 class="display">이번 주 캘린더</h2><p>51주차 · 2026.12.14 – 12.20 · 개봉 5편과 12.17(목) 박스오피스</p></div>
+    <a class="hub-only" href="week/2026-w51/">이 영역만 크게 보기 →</a>
   </div>
-  <div class="grid grid-3"><div class="movie-item" data-formats="2D|4D|ScreenX|DOLBYCINEMA" data-code="20250808"><a class="card movie-card card-interactive" href="movies/avengers-doomsday-20250808/" data-formats="2D|4D|ScreenX|DOLBYCINEMA" data-code="20250808">
+  <div class="wrap hub-body">
+    <div class="week-strip" aria-label="51주차 날짜"><div class="day"><div class="wd">월</div><div class="dn">14</div><div class="ev">—</div></div><div class="day"><div class="wd">화</div><div class="dn">15</div><div class="ev">—</div></div><div class="day"><div class="wd">수</div><div class="dn">16</div><div class="ev">4편 개봉</div></div><div class="day"><div class="wd">목</div><div class="dn">17</div><div class="ev">1편 개봉</div></div><div class="day today"><div class="wd">금</div><div class="dn">18</div><div class="ev">오늘</div></div><div class="day sat"><div class="wd">토</div><div class="dn">19</div><div class="ev">주말</div></div><div class="day sat"><div class="wd">일</div><div class="dn">20</div><div class="ev">주말</div></div></div>
+    <div class="sub-head"><h3>이번 주 개봉 5편</h3><a class="link-arrow" href="#movies">영화 전체 →</a></div>
+    <div class="grid grid-3 rv"><div class="movie-item" data-formats="2D|4D|ScreenX|DOLBYCINEMA" data-code="20250808"><a class="card movie-card card-interactive" href="movies/avengers-doomsday-20250808/" data-formats="2D|4D|ScreenX|DOLBYCINEMA" data-code="20250808">
   <div class="top"><span class="pill pill-accent">이번 주 개봉</span><span class="genre">액션, 어드벤처, SF</span></div>
   <h3>어벤져스: 둠스데이</h3>
   <div class="en">Avengers: Doomsday</div>
@@ -136,16 +167,9 @@
   <div class="foot"><span>12.17 43위 · 73명</span><span class="link-arrow" aria-hidden="true">보기 →</span></div>
 </a>
   <div class="card-actions"><button class="trailer-btn" type="button" data-trailer="5iIIEH1i7Dc" data-trailer-movie="작전명 나이트폴" data-trailer-video="[작전명 나이트폴] 메인 예고편ㅣ테러리스트의 표적이 된 딸, 은퇴한 전설의 요원이 돌아온다! 첩보 액션 #영화추천" data-trailer-channel="키노라이츠" data-trailer-channel-url="https://www.youtube.com/@kinolights" aria-label="작전명 나이트폴 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button><button class="cal-add-btn" type="button" data-cal-movie="20269386" aria-label="작전명 나이트폴 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
-</div><a class="card fill-tile" href="week/2026-w51/" style="--sd:1;--st:1"><span class="ft-k">이번 주 캘린더</span><span class="ft-t">5편 개봉일과 요일별 회차</span><span class="ft-d">날짜를 누르면 그날 볼 영화를 바로 담을 수 있어요.</span><span class="link-arrow">캘린더 열기 →</span></a></div>
-</section>
-
-<section class="section wrap" id="boxoffice">
-  <div class="section-head">
-    <div><h2 class="display">12월 17일(목) 박스오피스 TOP 10</h2>
-      <p>12월 17일 하루 동안 가장 많은 관객이 본 영화 10편입니다. 영화진흥위원회(KOBIS) 일별 집계 기준이며, 전일 대비 순위 변동을 함께 보여드립니다.</p></div>
-    <a class="link-arrow" href="week/2026-w51/#daily">30위까지 보기 →</a>
-  </div>
-  <ol class="rank-list"><li><a class="rank-row top" href="movies/avengers-doomsday-20250808/"><span class="rk">01</span>
+</div><a class="card fill-tile" href="#movies" style="--sd:1;--st:1"><span class="ft-k">영화 42편</span><span class="ft-t">제목·감독·초성으로 바로 찾기</span><span class="ft-d">검색창에 ‘ㅇㅂㅈㅅ’처럼 초성만 넣어도 찾아 드려요.</span><span class="link-arrow">영화 찾기 →</span></a></div>
+    <div class="sub-head"><h3>12.17(목) 일별 박스오피스 TOP 10</h3><a class="link-arrow" href="week/2026-w51/#daily">30위까지 →</a></div>
+    <div class="rank-split"><ol class="rank-list"><li><a class="rank-row top" href="movies/avengers-doomsday-20250808/"><span class="rk">01</span>
     <span><span class="ti">어벤져스: 둠스데이</span><br/><span class="su">2026-12-16</span></span>
     <span class="aud"><b>375,506명</b><span>누적 1,052,900 · 77.2%</span></span></a></li><li><a class="rank-row top" href="movies/dune-part-three-20262701/"><span class="rk">02</span>
     <span><span class="ti">듄: 파트 3</span><br/><span class="su">2026-12-16</span></span>
@@ -155,7 +179,7 @@
     <span><span class="ti">폭설</span><br/><span class="su">2026-11-18 · 1하락</span></span>
     <span class="aud"><b>4,337명</b><span>누적 1,360,662 · 0.8%</span></span></a></li><li><a class="rank-row " href="movies/hexed-20264608/"><span class="rk">05</span>
     <span><span class="ti">헥스: 마녀왕국</span><br/><span class="su">2026-11-25</span></span>
-    <span class="aud"><b>3,684명</b><span>누적 358,809 · 0.5%</span></span></a></li><li><a class="rank-row " href="movies/you-can-see-everything-20268451/"><span class="rk">06</span>
+    <span class="aud"><b>3,684명</b><span>누적 358,809 · 0.5%</span></span></a></li></ol><ol class="rank-list"><li><a class="rank-row " href="movies/you-can-see-everything-20268451/"><span class="rk">06</span>
     <span><span class="ti">유 캔 씨 에브리씽</span><br/><span class="su">2026-12-09</span></span>
     <span class="aud"><b>1,723명</b><span>누적 64,846 · 0.3%</span></span></a></li><li><a class="rank-row " href="movies/even-if-this-love-disappears-from-the-world-tonight-20228313/"><span class="rk">07</span>
     <span><span class="ti">오늘 밤, 세계에서 이 사랑이 사라진다 해도</span><br/><span class="su">2022-11-30 · 3상승</span></span>
@@ -165,189 +189,1238 @@
     <span><span class="ti">임영웅ㅣ아임 히어로 더 스타디움 2</span><br/><span class="su">2026-11-18</span></span>
     <span class="aud"><b>765명</b><span>누적 141,446 · 0.4%</span></span></a></li><li><a class="rank-row " href="movies/chiikawa-the-movie-the-secret-of-the-mermaid-island-20261807/"><span class="rk">10</span>
     <span><span class="ti">극장판 치이카와: 인어 섬의 비밀</span><br/><span class="su">2026-09-30 · 2하락</span></span>
-    <span class="aud"><b>711명</b><span>누적 3,300,715 · 0.1%</span></span></a></li></ol>
+    <span class="aud"><b>711명</b><span>누적 3,300,715 · 0.1%</span></span></a></li></ol></div>
+  </div>
 </section>
 
-<section class="section wrap" id="rerelease">
-  <div class="section-head">
-    <div><h2 class="display">재개봉·기념상영</h2>
-      <p>12월 17일 집계에 이름을 올린 재개봉 클래식입니다. 이번 주말 극장에서 다시 만날 수 있어요.</p></div>
-    <a class="link-arrow" href="specials/yearend-classics/">연말 재개봉 가이드 →</a>
+<section class="hub-sec" id="calendar" data-sec="calendar">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">02</span>
+    <div class="hub-sec-t"><h2 class="display">내 캘린더</h2><p>볼 영화는 날짜·시간·극장으로, 본 영화는 한 줄 기록으로. 아이폰·구글 캘린더로 내보낼 수 있어요.</p></div>
+    <a class="hub-only" href="calendar/">이 영역만 크게 보기 →</a>
   </div>
-  <div class="grid grid-4"><div class="movie-item" data-formats="필름|2D" data-code="20050082"><a class="card movie-card card-interactive" href="movies/eternal-sunshine-20050082/" data-formats="필름|2D" data-code="20050082">
-  <div class="top"><span class="pill pill-green">재개봉·기념상영</span><span class="genre">멜로/로맨스</span></div>
-  <h3>이터널 선샤인</h3>
-  <div class="en">Eternal Sunshine</div>
-  <div class="meta"><span>2005-11-10</span><span>107분</span><span>15세관람가</span></div>
-  
-  <div class="foot"><span>12.17 17위 · 337명</span><span class="link-arrow" aria-hidden="true">보기 →</span></div>
-</a>
-  <div class="card-actions"><button class="trailer-btn" type="button" data-trailer="jZImRrZuigA" data-trailer-movie="이터널 선샤인" data-trailer-video="〈이터널 선샤인〉메인 예고편" data-trailer-channel="LOTTE CINEMA - 롯데시네마" data-trailer-channel-url="https://www.youtube.com/@LOTTECINEMA" aria-label="이터널 선샤인 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button><button class="cal-add-btn" type="button" data-cal-movie="20050082" aria-label="이터널 선샤인 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
-</div><div class="movie-item" data-formats="필름|2D" data-code="20050314"><a class="card movie-card card-interactive" href="movies/wings-of-desire-20050314/" data-formats="필름|2D" data-code="20050314">
-  <div class="top"><span class="pill pill-green">재개봉·기념상영</span><span class="genre">드라마, 멜로/로맨스, 판타지</span></div>
-  <h3>베를린 천사의 시</h3>
-  <div class="en">Wings Of Desire</div>
-  <div class="meta"><span>1993-05-15</span><span>129분</span><span>12세 관람가</span></div>
-  
-  <div class="foot"><span>12.17 12위 · 475명</span><span class="link-arrow" aria-hidden="true">보기 →</span></div>
-</a>
-  <div class="card-actions"><button class="trailer-btn" type="button" data-trailer="t-2UqxZ20YE" data-trailer-movie="베를린 천사의 시" data-trailer-video="[베를린 천사의 시] 메인 예고편" data-trailer-channel="복합문화공간 에무 / emu artspace" data-trailer-channel-url="https://www.youtube.com/@emuartspace9775" aria-label="베를린 천사의 시 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button><button class="cal-add-btn" type="button" data-cal-movie="20050314" aria-label="베를린 천사의 시 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
-</div><div class="movie-item" data-formats="2D|IMAX|DOLBYCINEMA" data-code="20167904"><a class="card movie-card card-interactive" href="movies/la-la-land-20167904/" data-formats="2D|IMAX|DOLBYCINEMA" data-code="20167904">
-  <div class="top"><span class="pill pill-green">재개봉·기념상영</span><span class="genre">드라마, 뮤지컬, 멜로/로맨스</span></div>
-  <h3>라라랜드</h3>
-  <div class="en">LA LA LAND</div>
-  <div class="meta"><span>2016-12-07</span><span>127분</span><span>12세 관람가</span></div>
-  
-  <div class="foot"><span>12.17 20위 · 285명</span><span class="link-arrow" aria-hidden="true">보기 →</span></div>
-</a>
-  <div class="card-actions"><button class="trailer-btn" type="button" data-trailer="0pdqf4P9MB8" data-trailer-movie="라라랜드" data-trailer-video="La La Land (2016 Movie) Official Trailer – &#x27;Dreamers&#x27;" data-trailer-channel="Lionsgate Movies" data-trailer-channel-url="https://www.youtube.com/@LionsgateMovies" aria-label="라라랜드 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button><button class="cal-add-btn" type="button" data-cal-movie="20167904" aria-label="라라랜드 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
-</div><div class="movie-item" data-formats="필름|2D" data-code="20080071"><a class="card movie-card card-interactive" href="movies/no-country-for-old-men-20080071/" data-formats="필름|2D" data-code="20080071">
-  <div class="top"><span class="pill pill-green">재개봉·기념상영</span><span class="genre">스릴러, 드라마, 범죄</span></div>
-  <h3>노인을 위한 나라는 없다</h3>
-  <div class="en">No Country For Old Men</div>
-  <div class="meta"><span>2008-02-21</span><span>122분</span><span>청소년 관람 불가</span></div>
-  
-  <div class="foot"><span>12.17 15위 · 462명</span><span class="link-arrow" aria-hidden="true">보기 →</span></div>
-</a>
-  <div class="card-actions"><button class="trailer-btn" type="button" data-trailer="PDzGXC5lyHw" data-trailer-movie="노인을 위한 나라는 없다" data-trailer-video="〈노인을 위한 나라는 없다〉메인 예고편" data-trailer-channel="LOTTE CINEMA - 롯데시네마" data-trailer-channel-url="https://www.youtube.com/@LOTTECINEMA" aria-label="노인을 위한 나라는 없다 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button><button class="cal-add-btn" type="button" data-cal-movie="20080071" aria-label="노인을 위한 나라는 없다 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
-</div></div>
+  <div class="wrap hub-body">
+    <div class="hub-tools">
+      <button class="btn btn-primary" type="button" data-cal-open>＋ 영화 담기</button>
+      <button class="btn btn-ghost" type="button" id="calExportAll">내 일정 전체 내보내기 (.ics)</button>
+      <span class="tiny muted">일정은 이 브라우저에만 저장됩니다.</span>
+    </div>
+    
+<div class="cal-app" data-calendar>
+  <div class="cal-stats" id="calStats">
+    <span><b id="calStatPlan">0</b> 볼 영화</span>
+    <span><b id="calStatSeen">0</b> 본 영화</span>
+    <span><b id="calStatCard">0</b> 관람 카드</span>
+    <span class="cal-stats-note">이 기기에 저장된 일정</span>
+  </div>
+  <div class="cal-layout">
+    <div class="cal-board">
+      <div class="cal-toolbar">
+        <div class="cal-nav">
+          <button class="cal-icon-btn" type="button" data-cal-prev aria-label="이전 달">‹</button>
+          <h2 id="calMonthTitle" aria-live="polite">2026년 12월</h2>
+          <button class="cal-icon-btn" type="button" data-cal-next aria-label="다음 달">›</button>
+          <button class="cal-today-btn" type="button" data-cal-today>이번 달</button>
+        </div>
+        <p class="cal-legend"><span class="lg lg-plan"></span>볼 영화 <span class="lg lg-seen"></span>본 영화 <span class="lg lg-card"></span>관람 카드</p>
+      </div>
+      <div class="cal-weekdays" aria-hidden="true">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal-grid" id="calGrid" role="group" aria-label="월간 영화 일정"></div>
+      <p class="cal-board-hint tiny muted">날짜를 누르면 그날 일정과 추가 버튼이 오른쪽에 열립니다. 휴대폰에서는 날짜 아래 목록으로 보여요.</p>
+    </div>
+    <aside class="cal-side" aria-live="polite">
+      <div class="cal-day-head">
+        <h2 id="calDayTitle">12월 18일 금요일</h2>
+        <p id="calDaySub" class="tiny muted"></p>
+      </div>
+      <div id="calDayList"></div>
+      <div class="cal-day-actions">
+        <button class="btn btn-primary btn-small" type="button" data-cal-add="plan">＋ 볼 영화 추가</button>
+        <button class="btn btn-ghost btn-small" type="button" data-cal-add="seen">＋ 본 영화 기록</button>
+      </div>
+    </aside>
+  </div>
+  <section class="cal-upcoming" aria-labelledby="calUpTitle">
+    <div class="section-head" style="margin-bottom:10px;">
+      <div><h2 class="display" id="calUpTitle" style="font-size:clamp(22px,3vw,30px);">다가오는 볼 영화</h2>
+      <p class="tiny muted" style="margin-top:4px;">오늘 이후 담아 둔 일정을 시간순으로 보여드려요.</p></div>
+    </div>
+    <div id="calUpcoming"></div>
+  </section>
+  <noscript><p class="notice-box">달력과 일정은 브라우저의 스크립트로 그려집니다. 스크립트를 켜면 내 일정을 볼 수 있어요.</p></noscript>
+</div>
+  </div>
 </section>
 
-<section class="section wrap" id="special">
-  <div class="section-head">
-    <div><h2 class="display">이번 주의 특별전·가이드</h2>
-      <p>영화를 고르는 데 도움이 되는 짧은 가이드와 특별전을 모았습니다.</p></div>
+<section class="hub-sec" id="movies" data-sec="movies">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">03</span>
+    <div class="hub-sec-t"><h2 class="display">영화</h2><p>42편 — 제목·영문명·감독·장르·초성으로 즉시 찾고, 포맷·태그로 좁혀 보세요.</p></div>
+    <a class="hub-only" href="movies/">이 영역만 크게 보기 →</a>
   </div>
-  <div class="grid grid-3"><a class="card special-card card-interactive" href="specials/new-this-week/">
-  <div class="special-band" style="background:linear-gradient(135deg,#dd4a24,#7b2414)"></div>
-  <div class="body">
-    <span class="kick">이번 주 개봉</span>
-    <h3>12월 셋째 주 개봉작 5편</h3>
-    <p>어벤져스: 둠스데이부터 작전명 나이트폴까지, 12월 14–20일 KOBIS 개봉 기록.</p>
-    <div class="foot"><span>5편 큐레이션</span><span class="link-arrow" aria-hidden="true">읽기 →</span></div>
-  </div>
-</a><a class="card special-card card-interactive" href="specials/yearend-classics/">
-  <div class="special-band" style="background:linear-gradient(135deg,#a9802b,#3a2c10)"></div>
-  <div class="body">
-    <span class="kick">재개봉</span>
-    <h3>연말, 다시 극장에서 — 재개봉 클래식</h3>
-    <p>이터널 선샤인, 베를린 천사의 시, 라라랜드까지. 12.17 KOBIS 집계에 잡힌 재개봉·기념상영 9편.</p>
-    <div class="foot"><span>9편 큐레이션</span><span class="link-arrow" aria-hidden="true">읽기 →</span></div>
-  </div>
-</a><a class="card special-card card-interactive" href="specials/christmas-screenings/">
-  <div class="special-band" style="background:linear-gradient(135deg,#1f6049,#0d2b21)"></div>
-  <div class="body">
-    <span class="kick">크리스마스 주간</span>
-    <h3>크리스마스 주간 스크린 — 기적·캐럴·산타</h3>
-    <p>크리스마스에 기적을 만날 확률, 러브 액츄얼리, 스크루지와 아이들을 위한 산타·아기상어.</p>
-    <div class="foot"><span>7편 큐레이션</span><span class="link-arrow" aria-hidden="true">읽기 →</span></div>
-  </div>
+  <div class="wrap hub-body">
+    <div class="hub-finder">
+      <div class="msearch" data-msearch data-ms-uid="moviesSearch" data-ms-nodrop="1">
+  <span class="ms-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg></span>
+  <input class="ms-input" id="moviesSearch" type="search" inputmode="search" autocomplete="off"
+     placeholder="영화 제목·감독·장르·초성 검색 (예: 어벤져스, ㅇㅂㅈㅅ, 듄)"
+     aria-label="영화 검색"/>
+  <button class="ms-clear" type="button" data-ms-clear aria-label="검색어 지우기" hidden>✕</button>
+  
+</div>
+      <div class="hub-filters">
+        <div class="filter-line"><span class="ff-label">구분</span><div class="format-chips" id="hubTagChips"><button class="fchip is-on" type="button" data-hub-tag="ALL" aria-pressed="true">전체 <b>42</b></button><button class="fchip" type="button" data-hub-tag="이번 주 개봉" aria-pressed="false">이번 주 개봉 <b>5</b></button><button class="fchip" type="button" data-hub-tag="재개봉·기념상영" aria-pressed="false">재개봉·기념상영 <b>13</b></button><button class="fchip" type="button" data-hub-tag="최근 개봉" aria-pressed="false">최근 개봉 <b>14</b></button><button class="fchip" type="button" data-hub-tag="상영 중" aria-pressed="false">상영 중 <b>7</b></button><button class="fchip" type="button" data-hub-tag="개봉 예정" aria-pressed="false">개봉 예정 <b>3</b></button></div></div>
+        <div class="filter-line"><span class="ff-label">상영 포맷</span><div class="format-chips" id="hubFormatChips" role="group" aria-label="상영 포맷 필터"><button class="fchip is-on" type="button" data-format="ALL" aria-pressed="true">전체 <b>42</b></button><button class="fchip" type="button" data-format="2D" aria-pressed="false">2D <b>42</b></button><button class="fchip" type="button" data-format="4D" aria-pressed="false">4D <b>12</b></button><button class="fchip" type="button" data-format="DOLBYCINEMA" aria-pressed="false">DOLBYCINEMA <b>10</b></button><button class="fchip" type="button" data-format="IMAX" aria-pressed="false">IMAX <b>8</b></button><button class="fchip" type="button" data-format="필름" aria-pressed="false">필름 <b>8</b></button><button class="fchip" type="button" data-format="ScreenX" aria-pressed="false">ScreenX <b>5</b></button></div></div>
+      </div>
+      <div class="hub-count"><b id="hubMovieCount">42</b>편 <span class="tiny muted" id="hubMovieNote">42편 전체</span></div>
+    </div>
+    <div class="hm-grid rv" id="hubMovieGrid"><a class="hm" href="movies/avengers-doomsday-20250808/" data-hub-item data-code="20250808"
+   data-tag="이번 주 개봉" data-formats="2D|4D|ScreenX|DOLBYCINEMA" data-text="어벤져스: 둠스데이 avengers: doomsday 액션, 어드벤처, sf 안소니 루소 , 조 루소 멀티버스 포털 sf 블록버스터 히어로 imax 이번 주 개봉"
+   style="--h1:#0b1f3a;--h2:#16405f;--ha:#7dd3fc">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">멀티버스 포털</span><span class="hm-rank">★ 1위</span></span>
+    <b class="hm-title">어벤져스: 둠스데이</b>
+    <span class="hm-meta">액션, 어드벤처, SF · 149분 · 12세 관람가</span>
+    <span class="hm-foot">2026-12-16 · 2D 4D ScreenX DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/dune-part-three-20262701/" data-hub-item data-code="20262701"
+   data-tag="이번 주 개봉" data-formats="2D|4D|IMAX|DOLBYCINEMA" data-text="듄: 파트 3 dune: part three 액션 드니 빌뇌브 사막 · 스파이스 스페이스 오페라 imax 사막 이번 주 개봉"
+   style="--h1:#3a2410;--h2:#7a4a1c;--ha:#fbbf24">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">사막 · 스파이스</span><span class="hm-rank">★ 2위</span></span>
+    <b class="hm-title">듄: 파트 3</b>
+    <span class="hm-meta">액션 · 150분 · 12세 관람가</span>
+    <span class="hm-foot">2026-12-16 · 2D 4D IMAX DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/crayon-shin-chan-the-movie-spooky-my-yokai-vacation-20268441/" data-hub-item data-code="20268441"
+   data-tag="최근 개봉" data-formats="2D" data-text="극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스 crayon shin-chan the movie: spooky! my yokai vacation 애니메이션 와타나베 마사키 여름밤 요괴 애니메이션 가족 판타지 최근 개봉"
+   style="--h1:#241436;--h2:#4a2360;--ha:#fdba74">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">여름밤 요괴</span><span class="hm-rank">★ 3위</span></span>
+    <b class="hm-title">극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스</b>
+    <span class="hm-meta">애니메이션 · 100분 · 전체 관람가</span>
+    <span class="hm-foot">2026-12-03 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/white-blast-20247221/" data-hub-item data-code="20247221"
+   data-tag="최근 개봉" data-formats="2D|4D" data-text="폭설 white blast 미스터리, 드라마 홍의정 , 박선우 눈보라 미스터리 드라마 4d 최근 개봉"
+   style="--h1:#1a2b3a;--h2:#3d5a70;--ha:#bae6fd">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">눈보라</span><span class="hm-rank">★ 4위</span></span>
+    <b class="hm-title">폭설</b>
+    <span class="hm-meta">미스터리, 드라마 · 88분 · 15세 관람가</span>
+    <span class="hm-foot">2026-11-18 · 2D 4D</span>
+  </span>
+</a><a class="hm" href="movies/hexed-20264608/" data-hub-item data-code="20264608"
+   data-tag="최근 개봉" data-formats="2D|4D|DOLBYCINEMA" data-text="헥스: 마녀왕국 hexed 애니메이션 제이슨 핸드 , 조시 트리니다드 , 폰 비라선손 마녀의 주문 애니메이션 판타지 4d 최근 개봉"
+   style="--h1:#1b1030;--h2:#3a1f5c;--ha:#c4b5fd">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">마녀의 주문</span><span class="hm-rank">★ 5위</span></span>
+    <b class="hm-title">헥스: 마녀왕국</b>
+    <span class="hm-meta">애니메이션 · 109분 · 전체 관람가</span>
+    <span class="hm-foot">2026-11-25 · 2D 4D DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/you-can-see-everything-20268451/" data-hub-item data-code="20268451"
+   data-tag="최근 개봉" data-formats="2D" data-text="유 캔 씨 에브리씽 you can see everything 다큐멘터리 네이선 필더 , 랜스 오펜하임 관찰의 시선 다큐멘터리 자연 장편 최근 개봉"
+   style="--h1:#1a2422;--h2:#33463f;--ha:#a7f3d0">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">관찰의 시선</span><span class="hm-rank">★ 6위</span></span>
+    <b class="hm-title">유 캔 씨 에브리씽</b>
+    <span class="hm-meta">다큐멘터리 · 174분 · 15세 관람가</span>
+    <span class="hm-foot">2026-12-09 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/even-if-this-love-disappears-from-the-world-tonight-20228313/" data-hub-item data-code="20228313"
+   data-tag="재개봉·기념상영" data-formats="2D" data-text="오늘 밤, 세계에서 이 사랑이 사라진다 해도 even if this love disappears from the world tonight 멜로/로맨스 미키 타카히로 한밤의 사랑 멜로 판타지 일본 재개봉·기념상영"
+   style="--h1:#2a1430;--h2:#5a2c55;--ha:#f9a8d4">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">한밤의 사랑</span><span class="hm-rank">★ 7위</span></span>
+    <b class="hm-title">오늘 밤, 세계에서 이 사랑이 사라진다 해도</b>
+    <span class="hm-meta">멜로/로맨스 · 121분 · 12세 관람가</span>
+    <span class="hm-foot">2022-11-30 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/movie-20267848/" data-hub-item data-code="20267848"
+   data-tag="최근 개봉" data-formats="2D" data-text="아기상어 크리스마스 스페셜: 산타 선발 대회  애니메이션 변희선 바닷속 크리스마스 애니메이션 가족 크리스마스 최근 개봉"
+   style="--h1:#062a44;--h2:#0f5a7a;--ha:#67e8f9">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">바닷속 크리스마스</span><span class="hm-rank">★ 8위</span></span>
+    <b class="hm-title">아기상어 크리스마스 스페셜: 산타 선발 대회</b>
+    <span class="hm-meta">애니메이션 · 50분 · 전체 관람가</span>
+    <span class="hm-foot">2026-12-05 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/lim-young-woong-im-hero-the-stadium-2-20268264/" data-hub-item data-code="20268264"
+   data-tag="최근 개봉" data-formats="2D|IMAX|ScreenX" data-text="임영웅ㅣ아임 히어로 더 스타디움 2 lim young woongㅣim hero the stadium 2 공연 오윤동 , 송두선 스타디움 골드 공연 실황 imax 최근 개봉"
+   style="--h1:#2a1c06;--h2:#6b4409;--ha:#fbbf24">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">스타디움 골드</span><span class="hm-rank">★ 9위</span></span>
+    <b class="hm-title">임영웅ㅣ아임 히어로 더 스타디움 2</b>
+    <span class="hm-meta">공연 · 144분 · 전체 관람가</span>
+    <span class="hm-foot">2026-11-18 · 2D IMAX ScreenX</span>
+  </span>
+</a><a class="hm" href="movies/chiikawa-the-movie-the-secret-of-the-mermaid-island-20261807/" data-hub-item data-code="20261807"
+   data-tag="상영 중" data-formats="2D|4D" data-text="극장판 치이카와: 인어 섬의 비밀 chiikawa the movie: the secret of the mermaid island 애니메이션 오이카와 케이 인어 섬 애니메이션 가족 4d 상영 중"
+   style="--h1:#0d3b45;--h2:#136a6a;--ha:#5eead4">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">인어 섬</span><span class="hm-rank">★ 10위</span></span>
+    <b class="hm-title">극장판 치이카와: 인어 섬의 비밀</b>
+    <span class="hm-meta">애니메이션 · 98분 · 전체 관람가</span>
+    <span class="hm-foot">2026-09-30 · 2D 4D</span>
+  </span>
+</a><a class="hm" href="movies/mission-santa-yoyo-to-the-resuce-20268569/" data-hub-item data-code="20268569"
+   data-tag="최근 개봉" data-formats="2D" data-text="미션산타 mission santa: yoyo to the resuce 애니메이션 리카르드 쿠소 산타 미션 애니메이션 크리스마스 가족 최근 개봉"
+   style="--h1:#2a0a10;--h2:#6b1220;--ha:#fef08a">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">산타 미션</span><span class="hm-rank">★ 11위</span></span>
+    <b class="hm-title">미션산타</b>
+    <span class="hm-meta">애니메이션 · 70분 · 전체 관람가</span>
+    <span class="hm-foot">2026-12-09 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/wings-of-desire-20050314/" data-hub-item data-code="20050314"
+   data-tag="재개봉·기념상영" data-formats="필름|2D" data-text="베를린 천사의 시 wings of desire 드라마, 멜로/로맨스, 판타지 빔 벤더스 도시의 천사 판타지 멜로 필름 재개봉·기념상영"
+   style="--h1:#1c232e;--h2:#3a4a5c;--ha:#dbeafe">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">도시의 천사</span><span class="hm-rank">★ 12위</span></span>
+    <b class="hm-title">베를린 천사의 시</b>
+    <span class="hm-meta">드라마, 멜로/로맨스, 판타지 · 129분 · 12세 관람가</span>
+    <span class="hm-foot">1993-05-15 · 필름 2D</span>
+  </span>
+</a><a class="hm" href="movies/still-shining-20266189/" data-hub-item data-code="20266189"
+   data-tag="상영 중" data-formats="2D" data-text="여전히 찬란하게 still shining 드라마 송일곤 빛의 잔상 드라마 청춘 12세 상영 중"
+   style="--h1:#3a1f2e;--h2:#6b3350;--ha:#fca5a5">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">빛의 잔상</span><span class="hm-rank">★ 12위</span></span>
+    <b class="hm-title">여전히 찬란하게</b>
+    <span class="hm-meta">드라마 · 117분 · 12세 관람가</span>
+    <span class="hm-foot">2026-10-21 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/ebenezer-a-christmas-carol-20265420/" data-hub-item data-code="20265420"
+   data-tag="최근 개봉" data-formats="2D" data-text="스크루지: 크리스마스 캐럴 ebenezer: a christmas carol 드라마, 판타지, 스릴러 티 웨스트 캐럴의 밤 판타지 크리스마스 드라마 최근 개봉"
+   style="--h1:#12200f;--h2:#243d1a;--ha:#fcd34d">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">캐럴의 밤</span><span class="hm-rank">★ 14위</span></span>
+    <b class="hm-title">스크루지: 크리스마스 캐럴</b>
+    <span class="hm-meta">드라마, 판타지, 스릴러 · 115분 · 12세 관람가</span>
+    <span class="hm-foot">2026-11-11 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/no-country-for-old-men-20080071/" data-hub-item data-code="20080071"
+   data-tag="재개봉·기념상영" data-formats="필름|2D" data-text="노인을 위한 나라는 없다 no country for old men 스릴러, 드라마, 범죄 조엘 코엔 , 에단 코엔 사막 누아르 범죄 스릴러 필름 재개봉·기념상영"
+   style="--h1:#3a3122;--h2:#6a5636;--ha:#fbbf24">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">사막 누아르</span><span class="hm-rank">★ 15위</span></span>
+    <b class="hm-title">노인을 위한 나라는 없다</b>
+    <span class="hm-meta">스릴러, 드라마, 범죄 · 122분 · 청소년 관람 불가</span>
+    <span class="hm-foot">2008-02-21 · 필름 2D</span>
+  </span>
+</a><a class="hm" href="movies/mouse-20265201/" data-hub-item data-code="20265201"
+   data-tag="이번 주 개봉" data-formats="2D" data-text="마우스 mouse 드라마 켈리 오설리반 , 알렉스 톰프슨 도시의 밤 드라마 도시 앤상블 이번 주 개봉"
+   style="--h1:#20242e;--h2:#3c4453;--ha:#f0abfc">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">도시의 밤</span><span class="hm-rank">★ 16위</span></span>
+    <b class="hm-title">마우스</b>
+    <span class="hm-meta">드라마 · 120분 · 12세 관람가</span>
+    <span class="hm-foot">2026-12-16 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/eternal-sunshine-20050082/" data-hub-item data-code="20050082"
+   data-tag="재개봉·기념상영" data-formats="필름|2D" data-text="이터널 선샤인 eternal sunshine 멜로/로맨스 미셸 공드리 기억의 얼음 멜로 sf 필름 재개봉·기념상영"
+   style="--h1:#122a3a;--h2:#1f4a63;--ha:#a5f3fc">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">기억의 얼음</span><span class="hm-rank">★ 17위</span></span>
+    <b class="hm-title">이터널 선샤인</b>
+    <span class="hm-meta">멜로/로맨스 · 107분 · 15세관람가</span>
+    <span class="hm-foot">2005-11-10 · 필름 2D</span>
+  </span>
+</a><a class="hm" href="movies/la-la-land-20167904/" data-hub-item data-code="20167904"
+   data-tag="재개봉·기념상영" data-formats="2D|IMAX|DOLBYCINEMA" data-text="라라랜드 la la land 드라마, 뮤지컬, 멜로/로맨스 데이미언 셔젤 재즈 · 네온 뮤지컬 재즈 imax 재개봉·기념상영"
+   style="--h1:#1b1440;--h2:#3c2a6b;--ha:#f0abfc">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">재즈 · 네온</span><span class="hm-rank">★ 20위</span></span>
+    <b class="hm-title">라라랜드</b>
+    <span class="hm-meta">드라마, 뮤지컬, 멜로/로맨스 · 127분 · 12세 관람가</span>
+    <span class="hm-foot">2016-12-07 · 2D IMAX DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/the-angry-birds-movie-3-20264944/" data-hub-item data-code="20264944"
+   data-tag="개봉 예정" data-formats="2D" data-text="앵그리버드 3: 버드 아일랜드를 지켜라! the angry birds movie 3 애니메이션 존 라이스 버드 아일랜드 애니메이션 가족 개봉 예정 개봉 예정"
+   style="--h1:#0f2b1c;--h2:#1c5330;--ha:#fde047">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">버드 아일랜드</span><span class="hm-rank">★ 21위</span></span>
+    <b class="hm-title">앵그리버드 3: 버드 아일랜드를 지켜라!</b>
+    <span class="hm-meta">애니메이션 · 97분 · 전체 관람가</span>
+    <span class="hm-foot">2026-12-24 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/tangerine-20156759/" data-hub-item data-code="20156759"
+   data-tag="재개봉·기념상영" data-formats="2D" data-text="탠저린 tangerine 코미디, 드라마 션 베이커 la 노을 코미디 드라마 인디 재개봉·기념상영"
+   style="--h1:#3a1a08;--h2:#7a3c10;--ha:#fdba74">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">LA 노을</span><span class="hm-rank">★ 25위</span></span>
+    <b class="hm-title">탠저린</b>
+    <span class="hm-meta">코미디, 드라마 · 87분 · 청소년 관람 불가</span>
+    <span class="hm-foot">2018-01-25 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/nuremburg-20267586/" data-hub-item data-code="20267586"
+   data-tag="최근 개봉" data-formats="2D" data-text="뉘른베르크 nuremburg 드라마, 스릴러 제임스 밴더빌트 법정의 빛 드라마 재판 역사 최근 개봉"
+   style="--h1:#1f1f24;--h2:#3a3a42;--ha:#fcd34d">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">법정의 빛</span><span class="hm-rank">★ 26위</span></span>
+    <b class="hm-title">뉘른베르크</b>
+    <span class="hm-meta">드라마, 스릴러 · 148분 · 15세 관람가</span>
+    <span class="hm-foot">2026-12-02 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/project-hail-mary-20261782/" data-hub-item data-code="20261782"
+   data-tag="상영 중" data-formats="2D|4D|IMAX|ScreenX|DOLBYCINEMA" data-text="프로젝트 헤일메리 project hail mary sf 필 로드 우주 실험실 sf imax 생존 상영 중"
+   style="--h1:#0a1830;--h2:#1b3a63;--ha:#fbbf24">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">우주 실험실</span><span class="hm-rank">★ 29위</span></span>
+    <b class="hm-title">프로젝트 헤일메리</b>
+    <span class="hm-meta">SF · 156분 · 12세 관람가</span>
+    <span class="hm-foot">2026-03-18 · 2D 4D IMAX ScreenX DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/picnic-at-hanging-rock-director-s-cut-4k-restoration-20136511/" data-hub-item data-code="20136511"
+   data-tag="재개봉·기념상영" data-formats="필름|2D" data-text="행잉록에서의 소풍: 디렉터스 컷 picnic at hanging rock(director’s cut, 4k restoration) 드라마, 미스터리 피터 위어 숲의 소풍 드라마 미스터리 필름 재개봉·기념상영"
+   style="--h1:#182a20;--h2:#2f4a33;--ha:#bef264">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">숲의 소풍</span><span class="hm-rank">★ 30위</span></span>
+    <b class="hm-title">행잉록에서의 소풍: 디렉터스 컷</b>
+    <span class="hm-meta">드라마, 미스터리 · 107분 · 12세 관람가</span>
+    <span class="hm-foot">2026-12-09 · 필름 2D</span>
+  </span>
+</a><a class="hm" href="movies/tokyo-godfathers-20070670/" data-hub-item data-code="20070670"
+   data-tag="재개봉·기념상영" data-formats="필름|2D" data-text="크리스마스에 기적을 만날 확률 tokyo godfathers 애니메이션, 드라마, 액션 곤 사토시 크리스마스 이브 애니메이션 크리스마스 필름 재개봉·기념상영"
+   style="--h1:#0e2418;--h2:#1c5230;--ha:#fde68a">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">크리스마스 이브</span><span class="hm-rank">★ 31위</span></span>
+    <b class="hm-title">크리스마스에 기적을 만날 확률</b>
+    <span class="hm-meta">애니메이션, 드라마, 액션 · 91분 · 12세 관람가</span>
+    <span class="hm-foot">2007-12-12 · 필름 2D</span>
+  </span>
+</a><a class="hm" href="movies/the-king-s-warden-20242837/" data-hub-item data-code="20242837"
+   data-tag="상영 중" data-formats="필름|2D" data-text="왕과 사는 남자 the king&#x27;s warden 사극, 드라마 장항준 궁 · 달빛 사극 드라마 필름 상영 중"
+   style="--h1:#231c26;--h2:#463149;--ha:#e7c07a">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">궁 · 달빛</span><span class="hm-rank">★ 32위</span></span>
+    <b class="hm-title">왕과 사는 남자</b>
+    <span class="hm-meta">사극, 드라마 · 116분 · 12세 관람가</span>
+    <span class="hm-foot">2026-02-04 · 필름 2D</span>
+  </span>
+</a><a class="hm" href="movies/blue-fish-20268126/" data-hub-item data-code="20268126"
+   data-tag="최근 개봉" data-formats="2D" data-text="청어 blue fish 액션, 드라마 이상훈 항구 느와르 액션 드라마 한국 최근 개봉"
+   style="--h1:#14232c;--h2:#244252;--ha:#94a3b8">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">항구 느와르</span><span class="hm-rank">★ 32위</span></span>
+    <b class="hm-title">청어</b>
+    <span class="hm-meta">액션, 드라마 · 111분 · 15세 관람가</span>
+    <span class="hm-foot">2026-12-09 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/coda-20218904/" data-hub-item data-code="20218904"
+   data-tag="재개봉·기념상영" data-formats="2D" data-text="코다 coda 드라마 션 헤이더 바다 마을 드라마 가족 성장 재개봉·기념상영"
+   style="--h1:#0b2b2a;--h2:#12524a;--ha:#5eead4">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">바다 마을</span><span class="hm-rank">★ 35위</span></span>
+    <b class="hm-title">코다</b>
+    <span class="hm-meta">드라마 · 111분 · 12세 관람가</span>
+    <span class="hm-foot">2021-08-31 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/nighthawks-20268911/" data-hub-item data-code="20268911"
+   data-tag="이번 주 개봉" data-formats="2D" data-text="밤을 기다리는 사람들 nighthawks sf, 드라마 윤유경 , 조성환 밤과 궤도 sf 옴니버스 단편 이번 주 개봉"
+   style="--h1:#171a3c;--h2:#2b2f66;--ha:#a5b4fc">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">밤과 궤도</span><span class="hm-rank">★ 36위</span></span>
+    <b class="hm-title">밤을 기다리는 사람들</b>
+    <span class="hm-meta">SF, 드라마 · 60분 · 15세 관람가</span>
+    <span class="hm-foot">2026-12-16 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/toy-story-5-20259781/" data-hub-item data-code="20259781"
+   data-tag="상영 중" data-formats="2D|4D|IMAX|ScreenX|DOLBYCINEMA" data-text="토이 스토리 5 toy story 5 애니메이션, 어드벤처, 코미디 앤드류 스탠튼 장난감 상자 애니메이션 가족 4d 상영 중"
+   style="--h1:#0f2f5c;--h2:#1c5a8c;--ha:#fbbf24">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">장난감 상자</span><span class="hm-rank">★ 37위</span></span>
+    <b class="hm-title">토이 스토리 5</b>
+    <span class="hm-meta">애니메이션, 어드벤처, 코미디 · 101분 · 전체 관람가</span>
+    <span class="hm-foot">2026-06-17 · 2D 4D IMAX ScreenX DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/tristes-tropiques-20244970/" data-hub-item data-code="20244970"
+   data-tag="최근 개봉" data-formats="2D|4D" data-text="슬픈 열대 tristes tropiques 액션 박훈정 격투의 열기 액션 누아르 4d 최근 개봉"
+   style="--h1:#2a0d0d;--h2:#5c1a12;--ha:#fb7185">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">격투의 열기</span><span class="hm-rank">★ 38위</span></span>
+    <b class="hm-title">슬픈 열대</b>
+    <span class="hm-meta">액션 · 107분 · 청소년 관람 불가</span>
+    <span class="hm-foot">2026-11-25 · 2D 4D</span>
+  </span>
+</a><a class="hm" href="movies/inside-lewyn-davis-20133585/" data-hub-item data-code="20133585"
+   data-tag="재개봉·기념상영" data-formats="필름|2D" data-text="인사이드 르윈 inside lewyn davis 드라마 조엘 코엔 , 에단 코엔 포크 클럽 무대 드라마 음악 필름 재개봉·기념상영"
+   style="--h1:#241a12;--h2:#46301c;--ha:#d6b370">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">포크 클럽 무대</span><span class="hm-rank">★ 39위</span></span>
+    <b class="hm-title">인사이드 르윈</b>
+    <span class="hm-meta">드라마 · 104분 · 15세 관람가</span>
+    <span class="hm-foot">2014-01-29 · 필름 2D</span>
+  </span>
+</a><a class="hm" href="movies/love-actually-20030404/" data-hub-item data-code="20030404"
+   data-tag="재개봉·기념상영" data-formats="필름|2D" data-text="러브 액츄얼리 love actually 멜로/로맨스, 드라마, 코미디 리차드 커티스 크리스마스 로맨스 로맨스 크리스마스 필름 재개봉·기념상영"
+   style="--h1:#2a0f18;--h2:#6b1d2e;--ha:#fda4af">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">크리스마스 로맨스</span><span class="hm-rank">★ 41위</span></span>
+    <b class="hm-title">러브 액츄얼리</b>
+    <span class="hm-meta">멜로/로맨스, 드라마, 코미디 · 130분 · 15세 관람가</span>
+    <span class="hm-foot">2003-12-05 · 필름 2D</span>
+  </span>
+</a><a class="hm" href="movies/knightfall-20269386/" data-hub-item data-code="20269386"
+   data-tag="이번 주 개봉" data-formats="2D" data-text="작전명 나이트폴 knightfall 액션 정보 없음 야간 작전 액션 추격 느와르 이번 주 개봉"
+   style="--h1:#141821;--h2:#1f2a3a;--ha:#f87171">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">야간 작전</span><span class="hm-rank">★ 43위</span></span>
+    <b class="hm-title">작전명 나이트폴</b>
+    <span class="hm-meta">액션 · 82분 · 15세 관람가</span>
+    <span class="hm-foot">2026-12-17 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/the-hunger-games-sunrise-on-the-reaping-20267121/" data-hub-item data-code="20267121"
+   data-tag="최근 개봉" data-formats="2D|4D|DOLBYCINEMA" data-text="헝거게임 50번째 추첨의 날 the hunger games: sunrise on the reaping 액션, 스릴러, 어드벤처 프란시스 로렌스 추첨의 날 액션 디스토피아 dolby 최근 개봉"
+   style="--h1:#241206;--h2:#5c2a0c;--ha:#f59e0b">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">추첨의 날</span><span class="hm-rank">★ 44위</span></span>
+    <b class="hm-title">헝거게임 50번째 추첨의 날</b>
+    <span class="hm-meta">액션, 스릴러, 어드벤처 · 158분 · 15세 관람가</span>
+    <span class="hm-foot">2026-11-18 · 2D 4D DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/the-odyssey-20250654/" data-hub-item data-code="20250654"
+   data-tag="상영 중" data-formats="2D|4D|IMAX|DOLBYCINEMA" data-text="오디세이 the odyssey 액션, 드라마, 어드벤처 크리스토퍼 놀란 항해 · 별 어드벤처 imax 대서사 상영 중"
+   style="--h1:#081b2c;--h2:#123a54;--ha:#67e8f9">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">항해 · 별</span><span class="hm-rank">★ 48위</span></span>
+    <b class="hm-title">오디세이</b>
+    <span class="hm-meta">액션, 드라마, 어드벤처 · 172분 · 15세 관람가</span>
+    <span class="hm-foot">2026-08-05 · 2D 4D IMAX DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/look-back-20265062/" data-hub-item data-code="20265062"
+   data-tag="상영 중" data-formats="2D|DOLBYCINEMA" data-text="룩백 look back 드라마 고레에다 히로카즈 돌아보는 빛 드라마 회고 돌비시네마 상영 중"
+   style="--h1:#2a2620;--h2:#4a4034;--ha:#fcd34d">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">돌아보는 빛</span><span class="hm-rank">★ 72위</span></span>
+    <b class="hm-title">룩백</b>
+    <span class="hm-meta">드라마 · 100분 · 전체 관람가</span>
+    <span class="hm-foot">2026-10-08 · 2D DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/until-we-meet-again-20264836/" data-hub-item data-code="20264836"
+   data-tag="최근 개봉" data-formats="2D" data-text="머지않아, 이별입니다 until we meet again 드라마 미키 타카히로 이별의 계절 드라마 이별 일본 최근 개봉"
+   style="--h1:#2a2028;--h2:#52414f;--ha:#fbcfe8">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">이별의 계절</span><span class="hm-rank">★ 97위</span></span>
+    <b class="hm-title">머지않아, 이별입니다</b>
+    <span class="hm-meta">드라마 · 124분 · 12세 관람가</span>
+    <span class="hm-foot">2026-12-02 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/fall-2-deadpoint-20264957/" data-hub-item data-code="20264957"
+   data-tag="최근 개봉" data-formats="2D|4D" data-text="폴2: 데드포인트 fall 2: deadpoint 스릴러, 액션 마이클 스피어리그 , 피터 스피어이그 추격의 불꽃 스릴러 액션 4d 최근 개봉"
+   style="--h1:#1a1414;--h2:#3d2626;--ha:#f97316">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">추격의 불꽃</span><span class="hm-rank">★ 128위</span></span>
+    <b class="hm-title">폴2: 데드포인트</b>
+    <span class="hm-meta">스릴러, 액션 · 98분 · 15세 관람가</span>
+    <span class="hm-foot">2026-11-11 · 2D 4D</span>
+  </span>
+</a><a class="hm" href="movies/dune-part-two-20236295/" data-hub-item data-code="20236295"
+   data-tag="재개봉·기념상영" data-formats="2D|4D|IMAX|ScreenX|DOLBYCINEMA" data-text="듄: 파트2 dune: part two 액션 드니 빌뇌브 사막 · 스파이스 액션 imax 4d 재개봉·기념상영"
+   style="--h1:#3a2410;--h2:#7a4a1c;--ha:#f59e0b">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">사막 · 스파이스</span></span>
+    <b class="hm-title">듄: 파트2</b>
+    <span class="hm-meta">액션 · 165분 · 12세 관람가</span>
+    <span class="hm-foot">2024-02-28 · 2D 4D IMAX ScreenX DOLBYCINEMA</span>
+  </span>
+</a><a class="hm" href="movies/dune-part-two-20269088/" data-hub-item data-code="20269088"
+   data-tag="재개봉·기념상영" data-formats="2D|IMAX" data-text="듄: 파트 2 특별판 dune: part two 액션 드니 빌뇌브 사막 · 스파이스 액션 특별판 imax 재개봉·기념상영"
+   style="--h1:#33230f;--h2:#6b451c;--ha:#fcd34d">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">사막 · 스파이스</span></span>
+    <b class="hm-title">듄: 파트 2 특별판</b>
+    <span class="hm-meta">액션 · 175분 · 12세 관람가</span>
+    <span class="hm-foot">2026-12-02 · 2D IMAX</span>
+  </span>
+</a><a class="hm" href="movies/classroom-delusions-20249832/" data-hub-item data-code="20249832"
+   data-tag="개봉 예정" data-formats="2D" data-text="미망교실 classroom delusions 미스터리, 드라마 서은영 교실의 그림자 미스터리 드라마 개봉 예정 개봉 예정"
+   style="--h1:#1a1a2a;--h2:#333350;--ha:#a5b4fc">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">교실의 그림자</span></span>
+    <b class="hm-title">미망교실</b>
+    <span class="hm-meta">미스터리, 드라마 · 102분 · 15세 관람가</span>
+    <span class="hm-foot">2026-12-23 · 2D</span>
+  </span>
+</a><a class="hm" href="movies/fatherland-20268588/" data-hub-item data-code="20268588"
+   data-tag="개봉 예정" data-formats="2D" data-text="파더랜드 fatherland 드라마 파벨 파블리코프스키 안개의 땅 드라마 유럽 개봉 예정 개봉 예정"
+   style="--h1:#1c2226;--h2:#37424a;--ha:#cbd5e1">
+  <span class="hm-art" aria-hidden="true"><i></i></span>
+  <span class="hm-body">
+    <span class="hm-top"><span class="hm-motif">안개의 땅</span></span>
+    <b class="hm-title">파더랜드</b>
+    <span class="hm-meta">드라마 · 82분 · 15세 관람가</span>
+    <span class="hm-foot">2026-12-23 · 2D</span>
+  </span>
 </a></div>
-</section>
-
-<section class="section wrap" id="upcoming">
-  <div class="section-head">
-    <div><h2 class="display">다음 주 개봉 예고</h2>
-      <p>12월 23일(수)~24일(목) 개봉작과 12월 말 개봉 예정작입니다. 개봉일은 바뀔 수 있어요.</p></div>
-    <a class="link-arrow" href="specials/new-this-week/">이번 주 개봉작 가이드 →</a>
-  </div>
-  <div class="grid grid-3"><div class="movie-item" data-formats="2D" data-code="20249832"><a class="card movie-card card-interactive" href="movies/classroom-delusions-20249832/" data-formats="2D" data-code="20249832">
-  <div class="top"><span class="pill pill-dark">개봉 예정</span><span class="genre">미스터리, 드라마</span></div>
-  <h3>미망교실</h3>
-  <div class="en">Classroom Delusions</div>
-  <div class="meta"><span>2026-12-23</span><span>102분</span><span>15세 관람가</span></div>
-  
-  <div class="foot"><span>12-23 개봉 예정</span><span class="link-arrow" aria-hidden="true">보기 →</span></div>
-</a>
-  <div class="card-actions"><button class="trailer-btn" type="button" data-trailer="MZz_43_tlGU" data-trailer-movie="미망교실" data-trailer-video="[미망교실] 메인 예고편 (2026.12.23 극장 대개봉)" data-trailer-channel="퍼레이드픽쳐스" data-trailer-channel-url="https://www.youtube.com/@%ED%8D%BC%EB%A0%88%EC%9D%B4%EB%93%9C%ED%94%BD%EC%B3%90%EC%8A%A4" aria-label="미망교실 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button><button class="cal-add-btn" type="button" data-cal-movie="20249832" aria-label="미망교실 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
-</div><div class="movie-item" data-formats="2D" data-code="20268588"><a class="card movie-card card-interactive" href="movies/fatherland-20268588/" data-formats="2D" data-code="20268588">
-  <div class="top"><span class="pill pill-dark">개봉 예정</span><span class="genre">드라마</span></div>
-  <h3>파더랜드</h3>
-  <div class="en">Fatherland</div>
-  <div class="meta"><span>2026-12-23</span><span>82분</span><span>15세 관람가</span></div>
-  
-  <div class="foot"><span>12-23 개봉 예정</span><span class="link-arrow" aria-hidden="true">보기 →</span></div>
-</a>
-  <div class="card-actions"><button class="trailer-btn" type="button" data-trailer="za631KgDMOw" data-trailer-movie="파더랜드" data-trailer-video="[파더랜드] 메인 예고편" data-trailer-channel="challanfilm" data-trailer-channel-url="https://www.youtube.com/@challanfilm" aria-label="파더랜드 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button><button class="cal-add-btn" type="button" data-cal-movie="20268588" aria-label="파더랜드 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
-</div><div class="movie-item" data-formats="2D" data-code="20264944"><a class="card movie-card card-interactive" href="movies/the-angry-birds-movie-3-20264944/" data-formats="2D" data-code="20264944">
-  <div class="top"><span class="pill pill-dark">개봉 예정</span><span class="genre">애니메이션</span></div>
-  <h3>앵그리버드 3: 버드 아일랜드를 지켜라!</h3>
-  <div class="en">The Angry Birds Movie 3</div>
-  <div class="meta"><span>2026-12-24</span><span>97분</span><span>전체 관람가</span></div>
-  
-  <div class="foot"><span>12.17 21위 · 268명</span><span class="link-arrow" aria-hidden="true">보기 →</span></div>
-</a>
-  <div class="card-actions"><button class="trailer-btn" type="button" data-trailer="JlYAhxruOH8" data-trailer-movie="앵그리버드 3: 버드 아일랜드를 지켜라!" data-trailer-video="[앵그리버드 3: 버드 아일랜드를 지켜라!] 1차 예고편" data-trailer-channel="롯데엔터테인먼트" data-trailer-channel-url="https://www.youtube.com/@lotteent" aria-label="앵그리버드 3: 버드 아일랜드를 지켜라! 공식 예고편 재생"><span aria-hidden="true">▶</span> 예고편</button><button class="cal-add-btn" type="button" data-cal-movie="20264944" aria-label="앵그리버드 3: 버드 아일랜드를 지켜라! 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
-</div></div>
-  <div class="side-panel later-panel">
-    <h3>12월 남은 개봉 예정작</h3>
-    <div class="rank-cols"><ol class="rank-list"><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.23 (수)</span><span><span class="ti">지우러 가는 길</span><br/><span class="su">드라마 · 한국</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.23 (수)</span><span><span class="ti">미망교실</span><br/><span class="su">미스터리 · 한국</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.23 (수)</span><span><span class="ti">파더랜드</span><br/><span class="su">드라마 · 영국</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.24 (목)</span><span><span class="ti">앵그리버드 3: 버드 아일랜드를 지켜라!</span><br/><span class="su">애니메이션 · 미국</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.30 (수)</span><span><span class="ti">겨울날들</span><br/><span class="su">드라마 · 한국</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.30 (수)</span><span><span class="ti">그래도, 사랑해.</span><br/><span class="su">드라마 · 한국</span></span><span></span></div></li></ol><ol class="rank-list"><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.30 (수)</span><span><span class="ti">글로리아!</span><br/><span class="su">드라마 · 이탈리아</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.30 (수)</span><span><span class="ti">미스터리 택배</span><br/><span class="su">다큐멘터리 · 노르웨이</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.30 (수)</span><span><span class="ti">신병 더 무비: 군병원에 귀신이 산다</span><br/><span class="su">공포(호러) · 한국</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.30 (수)</span><span><span class="ti">실연당한 사람들을 위한 일곱 시 조찬모임</span><br/><span class="su">드라마 · 한국</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.30 (수)</span><span><span class="ti">천사의 알</span><br/><span class="su">애니메이션 · 일본</span></span><span></span></div></li><li><div class="rank-row"><span class="rk" style="font-size:13.5px;width:84px">12.31 (목)</span><span><span class="ti">다시 시작</span><br/><span class="su">드라마 · 한국</span></span><span></span></div></li></ol></div>
-    <p class="tiny muted" style="margin:10px 0 0;">출처: 영화진흥위원회 개봉 일정 · 12월 18일 기준</p>
+    <div class="hub-empty" id="hubMovieEmpty" hidden>
+      <b>조건에 맞는 영화가 없습니다.</b>
+      <span>초성(ㅇㅂㅈㅅ)·감독·장르로 다시 찾거나 필터를 풀어 보세요.</span>
+      <button class="btn btn-ghost btn-small" type="button" data-hub-reset>검색·필터 초기화</button>
+    </div>
   </div>
 </section>
 
-<section class="section wrap" id="regions">
-  <div class="section-head">
-    <div><h2 class="display">지역별 극장</h2>
-      <p>서울·경기·충남·대전·부산 60곳. 주소·전화·스크린 수·좌석 수와 공식 페이지를 볼 수 있어요.</p></div>
-    <a class="link-arrow" href="theaters/">극장 60곳 전체 →</a>
+<section class="hub-sec" id="theaters" data-sec="theaters">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">04</span>
+    <div class="hub-sec-t"><h2 class="display">극장</h2><p>60곳 · 스크린 529 · 좌석 83,448 — 주소·전화·공식 예매 페이지까지.</p></div>
+    <a class="hub-only" href="theaters/">이 영역만 크게 보기 →</a>
   </div>
-  <div class="grid-fill"><a class="card region-card card-interactive" href="regions/seoul/">
-  <span class="sub">서울특별시 · 16곳</span>
-  <span class="name">서울</span>
-  <span class="stat"><span>스크린 <b>191</b></span><span>좌석 <b>32,811</b></span><span class="link-arrow" aria-hidden="true">→</span></span>
-</a><a class="card region-card card-interactive" href="regions/gyeonggi/">
-  <span class="sub">경기도 · 10곳</span>
-  <span class="name">경기</span>
-  <span class="stat"><span>스크린 <b>94</b></span><span>좌석 <b>14,367</b></span><span class="link-arrow" aria-hidden="true">→</span></span>
-</a><a class="card region-card card-interactive" href="regions/chungnam/">
-  <span class="sub">충청남도 · 14곳</span>
-  <span class="name">충남·천안</span>
-  <span class="stat"><span>스크린 <b>94</b></span><span>좌석 <b>11,160</b></span><span class="link-arrow" aria-hidden="true">→</span></span>
-</a><a class="card region-card card-interactive" href="regions/daejeon/">
-  <span class="sub">대전광역시 · 12곳</span>
-  <span class="name">대전</span>
-  <span class="stat"><span>스크린 <b>74</b></span><span>좌석 <b>12,583</b></span><span class="link-arrow" aria-hidden="true">→</span></span>
-</a><a class="card region-card card-interactive" href="regions/busan/">
-  <span class="sub">부산광역시 · 8곳</span>
-  <span class="name">부산</span>
-  <span class="stat"><span>스크린 <b>76</b></span><span>좌석 <b>12,527</b></span><span class="link-arrow" aria-hidden="true">→</span></span>
+  <div class="wrap hub-body">
+    <div class="hub-filters">
+      <div class="filter-line"><span class="ff-label">지역</span><div class="format-chips" id="hubRegionChips"><button class="fchip is-on" type="button" data-hub-region="ALL" aria-pressed="true">전체 <b>60</b></button><button class="fchip" type="button" data-hub-region="seoul" aria-pressed="false">서울 <b>16</b></button><button class="fchip" type="button" data-hub-region="gyeonggi" aria-pressed="false">경기 <b>10</b></button><button class="fchip" type="button" data-hub-region="chungnam" aria-pressed="false">충남·천안 <b>14</b></button><button class="fchip" type="button" data-hub-region="daejeon" aria-pressed="false">대전 <b>12</b></button><button class="fchip" type="button" data-hub-region="busan" aria-pressed="false">부산 <b>8</b></button></div></div>
+    </div>
+    <div class="ht-grid rv" id="hubTheaterGrid"><a class="ht" href="theaters/001106/" data-hub-theater data-region="seoul"
+   data-text="cgv 불광 은평구 서울특별시 은평구 불광로 20, (대조동) 팜스퀘어 11층 서울">
+  <span class="ht-main">
+    <b>CGV 불광</b>
+    <span class="ht-meta">은평구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>1,176석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001121/" data-hub-theater data-region="seoul"
+   data-text="롯데시네마 건대입구 광진구 서울특별시 광진구 아차산로 262, (자양동, 더샵스타시티) 서울">
+  <span class="ht-main">
+    <b>롯데시네마 건대입구</b>
+    <span class="ht-meta">광진구 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>11관</i><i>1,824석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001034/" data-hub-theater data-region="seoul"
+   data-text="cgv 여의도 영등포구 서울특별시 영등포구 국제금융로 10, (여의도동) 국제금융센터 지하3층 서울">
+  <span class="ht-main">
+    <b>CGV 여의도</b>
+    <span class="ht-meta">영등포구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>821석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001158/" data-hub-theater data-region="seoul"
+   data-text="cgv 영등포 영등포구 서울특별시 영등포구 영중로 15, (영등포동4가) 경방 타임스퀘어 4~7층 서울">
+  <span class="ht-main">
+    <b>CGV 영등포</b>
+    <span class="ht-meta">영등포구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>12관</i><i>2,466석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001267/" data-hub-theater data-region="seoul"
+   data-text="메가박스 상암월드컵경기장 마포구 서울특별시 마포구 월드컵로 240, (성산동) 경기장 지하1층, 지상1,2층 서울">
+  <span class="ht-main">
+    <b>메가박스 상암월드컵경기장</b>
+    <span class="ht-meta">마포구 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>1,262석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001088/" data-hub-theater data-region="seoul"
+   data-text="cgv 용산아이파크몰 용산구 서울특별시 용산구 한강대로23길 55, (한강로3가) 아이파크몰 6층 서울">
+  <span class="ht-main">
+    <b>CGV 용산아이파크몰</b>
+    <span class="ht-meta">용산구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>23관</i><i>5,194석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001154/" data-hub-theater data-region="seoul"
+   data-text="cgv 왕십리 성동구 서울특별시 성동구 왕십리광장로 17, (행당동, 왕십리 민자역사 5층) 서울">
+  <span class="ht-main">
+    <b>CGV 왕십리</b>
+    <span class="ht-meta">성동구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>11관</i><i>2,150석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001003/" data-hub-theater data-region="seoul"
+   data-text="메가박스 코엑스 강남구 서울특별시 강남구 영동대로 513, (삼성동) 서울">
+  <span class="ht-main">
+    <b>메가박스 코엑스</b>
+    <span class="ht-meta">강남구 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>20관</i><i>2,726석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001099/" data-hub-theater data-region="seoul"
+   data-text="cgv 피카디리1958 종로구 서울특별시 종로구 돈화문로5가길 1, 지하2층(돈의동) 서울">
+  <span class="ht-main">
+    <b>CGV 피카디리1958</b>
+    <span class="ht-meta">종로구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,244석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001224/" data-hub-theater data-region="seoul"
+   data-text="롯데시네마 월드타워 송파구 서울특별시 송파구 올림픽로 300 엔터동 5~11층 서울">
+  <span class="ht-main">
+    <b>롯데시네마 월드타워</b>
+    <span class="ht-meta">송파구 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>18관</i><i>4,204석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001205/" data-hub-theater data-region="seoul"
+   data-text="cgv 신촌아트레온 서대문구 서울특별시 서대문구 신촌로 129, (창천동) 서울">
+  <span class="ht-main">
+    <b>CGV 신촌아트레온</b>
+    <span class="ht-meta">서대문구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>10관</i><i>1,561석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001127/" data-hub-theater data-region="seoul"
+   data-text="cgv 대학로 종로구 서울특별시 종로구 대명길 28, (명륜2가) 판타지움빌딩 1층 서울">
+  <span class="ht-main">
+    <b>CGV 대학로</b>
+    <span class="ht-meta">종로구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>10관</i><i>1,972석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001112/" data-hub-theater data-region="seoul"
+   data-text="메가박스 목동 양천구 서울특별시 양천구 목동동로 309, (목동) 행복한백화점 6층 메가박스 목동지점 서울">
+  <span class="ht-main">
+    <b>메가박스 목동</b>
+    <span class="ht-meta">양천구 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>1,584석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001096/" data-hub-theater data-region="seoul"
+   data-text="롯데시네마 강동 강동구 서울특별시 강동구 천호옛길 85 (성내동 44-1) 서울">
+  <span class="ht-main">
+    <b>롯데시네마 강동</b>
+    <span class="ht-meta">강동구 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>10관</i><i>1,846석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001016/" data-hub-theater data-region="seoul"
+   data-text="cgv 강변 광진구 서울특별시 광진구 광나루로56길 85, 테크노마트 10층 (구의동) 서울">
+  <span class="ht-main">
+    <b>CGV 강변</b>
+    <span class="ht-meta">광진구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>12관</i><i>1,666석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001248/" data-hub-theater data-region="seoul"
+   data-text="씨네큐 신도림 구로구 서울특별시 구로구 새말로 97, (구로동) 신도림테크노마트 11층~14층 서울">
+  <span class="ht-main">
+    <b>씨네큐 신도림</b>
+    <span class="ht-meta">구로구 · 씨네큐</span>
+  </span>
+  <span class="ht-nums"><i>10관</i><i>1,115석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002011/" data-hub-theater data-region="gyeonggi"
+   data-text="cgv 야탑 성남시 경기도 성남시 분당구 성남대로925번길 16, 테마폴리스 b2f (야탑동) 경기">
+  <span class="ht-main">
+    <b>CGV 야탑</b>
+    <span class="ht-meta">성남시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,247석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/001192/" data-hub-theater data-region="gyeonggi"
+   data-text="cgv 의정부 의정부시 경기도 의정부시 평화로 525, (의정부동) 경기">
+  <span class="ht-main">
+    <b>CGV 의정부</b>
+    <span class="ht-meta">의정부시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>10관</i><i>1,791석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002223/" data-hub-theater data-region="gyeonggi"
+   data-text="메가박스 하남스타필드 하남시 경기도 하남시 미사대로 750, (신장동) 스타필드 하남 4층 경기">
+  <span class="ht-main">
+    <b>메가박스 하남스타필드</b>
+    <span class="ht-meta">하남시 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>11관</i><i>1,466석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002126/" data-hub-theater data-region="gyeonggi"
+   data-text="cgv 일산 고양시 경기도 고양시 일산동구 정발산로 24, (장항동) (장항동, 웨스턴돔 3층) 경기">
+  <span class="ht-main">
+    <b>CGV 일산</b>
+    <span class="ht-meta">고양시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>1,132석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002150/" data-hub-theater data-region="gyeonggi"
+   data-text="cgv 소풍 부천시 경기도 부천시 원미구 송내대로 239, (상동) 소풍 6, 7층 경기">
+  <span class="ht-main">
+    <b>CGV 소풍</b>
+    <span class="ht-meta">부천시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>11관</i><i>1,768석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002229/" data-hub-theater data-region="gyeonggi"
+   data-text="메가박스 고양스타필드 고양시 경기도 고양시 덕양구 고양대로 1955, (동산동) 스타필드고양 4층 경기">
+  <span class="ht-main">
+    <b>메가박스 고양스타필드</b>
+    <span class="ht-meta">고양시 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>1,214석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002185/" data-hub-theater data-region="gyeonggi"
+   data-text="cgv 동탄 화성시 경기도 화성시 동탄중앙로 220, (반송동) 메타폴리스 a블럭 3층 경기">
+  <span class="ht-main">
+    <b>CGV 동탄</b>
+    <span class="ht-meta">화성시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,402석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002125/" data-hub-theater data-region="gyeonggi"
+   data-text="cgv 신세계경기 용인시 경기도 용인시 수지구 포은대로 536, (죽전동) 신세계백화점 8층 경기">
+  <span class="ht-main">
+    <b>CGV 신세계경기</b>
+    <span class="ht-meta">용인시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,386석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002179/" data-hub-theater data-region="gyeonggi"
+   data-text="cgv 평촌 안양시 경기도 안양시 동안구 관평로170번길 33 8층 경기">
+  <span class="ht-main">
+    <b>CGV 평촌</b>
+    <span class="ht-meta">안양시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>10관</i><i>1,391석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/002010/" data-hub-theater data-region="gyeonggi"
+   data-text="cgv 오리 성남시 경기도 성남시 분당구 탄천상로151번길 20, (구미동) 월드쇼핑 4층 경기">
+  <span class="ht-main">
+    <b>CGV 오리</b>
+    <span class="ht-meta">성남시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>10관</i><i>1,570석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005043/" data-hub-theater data-region="chungnam"
+   data-text="cgv 천안펜타포트 천안시 충청남도 천안시 서북구 공원로 196, 펜타포트 주상복합상가 5f (불당동) 충남">
+  <span class="ht-main">
+    <b>CGV 천안펜타포트</b>
+    <span class="ht-meta">천안시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>11관</i><i>1,369석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005064/" data-hub-theater data-region="chungnam"
+   data-text="cgv 천안터미널 천안시 충청남도 천안시 동남구 만남로 43, (신부동) 신세계백화점 충청점 b관 4층 cgv 천안터미널 충남">
+  <span class="ht-main">
+    <b>CGV 천안터미널</b>
+    <span class="ht-meta">천안시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>13관</i><i>2,460석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005045/" data-hub-theater data-region="chungnam"
+   data-text="롯데시네마 아산터미널 아산시 충청남도 아산시 번영로 225, (모종동) 아산터미널영화관 9~10층 충남">
+  <span class="ht-main">
+    <b>롯데시네마 아산터미널</b>
+    <span class="ht-meta">아산시 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>6관</i><i>414석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005072/" data-hub-theater data-region="chungnam"
+   data-text="롯데시네마 천안청당 천안시 충청남도 천안시 동남구 청수11로 35, (청당동) 롯데시네마 충남">
+  <span class="ht-main">
+    <b>롯데시네마 천안청당</b>
+    <span class="ht-meta">천안시 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>6관</i><i>639석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005021/" data-hub-theater data-region="chungnam"
+   data-text="메가박스 공주 공주시 충청남도 공주시 흑수골길 12, (신관동) 충남">
+  <span class="ht-main">
+    <b>메가박스 공주</b>
+    <span class="ht-meta">공주시 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>7관</i><i>736석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005066/" data-hub-theater data-region="chungnam"
+   data-text="cgv 논산 논산시 충청남도 논산시 시민로 181, (내동) cgv타워 3층 충남">
+  <span class="ht-main">
+    <b>CGV 논산</b>
+    <span class="ht-meta">논산시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>5관</i><i>500석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005073/" data-hub-theater data-region="chungnam"
+   data-text="cgv 아산 아산시 충청남도 아산시 온천대로 1538, (온천동) 아산시네파크 cgv아산 5,6층 충남">
+  <span class="ht-main">
+    <b>CGV 아산</b>
+    <span class="ht-meta">아산시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>6관</i><i>634석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005027/" data-hub-theater data-region="chungnam"
+   data-text="cgv 천안 천안시 충청남도 천안시 동남구 명동길 47, 오렌지시네스타 5층 (대흥동) 충남">
+  <span class="ht-main">
+    <b>CGV 천안</b>
+    <span class="ht-meta">천안시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,017석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005071/" data-hub-theater data-region="chungnam"
+   data-text="롯데시네마 천안불당 천안시 충청남도 천안시 서북구 불당21로 67-8, 정석프라자4차, 7층 (불당동) 충남">
+  <span class="ht-main">
+    <b>롯데시네마 천안불당</b>
+    <span class="ht-meta">천안시 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>6관</i><i>658석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005023/" data-hub-theater data-region="chungnam"
+   data-text="메가박스 천안 천안시 충청남도 천안시 서북구 1공단1길 52, (두정동) 센트하임프라자 3층 충남">
+  <span class="ht-main">
+    <b>메가박스 천안</b>
+    <span class="ht-meta">천안시 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>989석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005068/" data-hub-theater data-region="chungnam"
+   data-text="롯데시네마 당진 당진군 충청남도 당진시 시청2로 49-19, (수청동) 7,8,9층 충남">
+  <span class="ht-main">
+    <b>롯데시네마 당진</b>
+    <span class="ht-meta">당진군 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>7관</i><i>704석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005049/" data-hub-theater data-region="chungnam"
+   data-text="cgv 서산 서산시 충청남도 서산시 안견로 242, (동문동) 서산 디퍼아울렛 충남">
+  <span class="ht-main">
+    <b>CGV 서산</b>
+    <span class="ht-meta">서산시 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>820석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005053/" data-hub-theater data-region="chungnam"
+   data-text="인디플러스 천안 천안시 충청남도 천안시 동남구 중앙로 111, (문화동) 천안시 영상미디어센터 충남">
+  <span class="ht-main">
+    <b>인디플러스 천안</b>
+    <span class="ht-meta">천안시 · 독립·기타</span>
+  </span>
+  <span class="ht-nums"><i>1관</i><i>50석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/005054/" data-hub-theater data-region="chungnam"
+   data-text="천안인생극장 천안시 충청남도 천안시 동남구 버들로 41, (문화동) 파리빌딩 지하1층 충남">
+  <span class="ht-main">
+    <b>천안인생극장</b>
+    <span class="ht-meta">천안시 · 독립·기타</span>
+  </span>
+  <span class="ht-nums"><i>1관</i><i>170석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013036/" data-hub-theater data-region="daejeon"
+   data-text="대전독립영화전용관 씨네인디u 중구 대전광역시 중구 계백로 1712, 기독교연합봉사회관 1층 1호 (문화동) 대전">
+  <span class="ht-main">
+    <b>대전독립영화전용관 씨네인디U</b>
+    <span class="ht-meta">중구 · 독립·기타</span>
+  </span>
+  <span class="ht-nums"><i>1관</i><i>72석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013026/" data-hub-theater data-region="daejeon"
+   data-text="cgv 대전터미널 동구 대전광역시 동구 동서대로 1689, (용전동) 대전">
+  <span class="ht-main">
+    <b>CGV 대전터미널</b>
+    <span class="ht-meta">동구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>2,112석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013037/" data-hub-theater data-region="daejeon"
+   data-text="메가박스 대전현대아울렛 유성구 대전광역시 유성구 테크노중앙로 123, (용산동) 현대프리미엄아울렛 대전점 3~4층 대전">
+  <span class="ht-main">
+    <b>메가박스 대전현대아울렛</b>
+    <span class="ht-meta">유성구 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>7관</i><i>1,177석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013007/" data-hub-theater data-region="daejeon"
+   data-text="롯데시네마 대전(백화점) 서구 대전광역시 서구 계룡로 598 롯데백화점 10층 (괴정동 423-1) 대전">
+  <span class="ht-main">
+    <b>롯데시네마 대전(백화점)</b>
+    <span class="ht-meta">서구 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,144석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013038/" data-hub-theater data-region="daejeon"
+   data-text="메가박스 대전신세계 아트앤사이언스 유성구 대전광역시 유성구 엑스포로 1, (도룡동) 대전신세계아트앤사이언스 6층 대전">
+  <span class="ht-main">
+    <b>메가박스 대전신세계 아트앤사이언스</b>
+    <span class="ht-meta">유성구 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>7관</i><i>976석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013033/" data-hub-theater data-region="daejeon"
+   data-text="메가박스 대전중앙로 중구 대전광역시 중구 중앙로 126, (대흥동) 4층 대전">
+  <span class="ht-main">
+    <b>메가박스 대전중앙로</b>
+    <span class="ht-meta">중구 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,124석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013019/" data-hub-theater data-region="daejeon"
+   data-text="대전아트시네마 동구 대전광역시 동구 중앙로 192, (중동) 3층 대전">
+  <span class="ht-main">
+    <b>대전아트시네마</b>
+    <span class="ht-meta">동구 · 독립·기타</span>
+  </span>
+  <span class="ht-nums"><i>1관</i><i>138석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013012/" data-hub-theater data-region="daejeon"
+   data-text="cgv 대전 중구 대전광역시 중구 계백로 1700, 세이백화점 별관 6층 (문화동) 대전">
+  <span class="ht-main">
+    <b>CGV 대전</b>
+    <span class="ht-meta">중구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>1,880석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013032/" data-hub-theater data-region="daejeon"
+   data-text="롯데시네마 대전센트럴 서구 대전광역시 서구 대덕대로 216 대전">
+  <span class="ht-main">
+    <b>롯데시네마 대전센트럴</b>
+    <span class="ht-meta">서구 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>7관</i><i>859석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013027/" data-hub-theater data-region="daejeon"
+   data-text="cgv 대전가오 동구 대전광역시 동구 은어송로 72, (가오동) 4층 대전">
+  <span class="ht-main">
+    <b>CGV 대전가오</b>
+    <span class="ht-meta">동구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>7관</i><i>1,163석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013030/" data-hub-theater data-region="daejeon"
+   data-text="cgv 대전탄방 서구 대전광역시 서구 문정로 85, (탄방동) 세이탄방점 7층 대전">
+  <span class="ht-main">
+    <b>CGV 대전탄방</b>
+    <span class="ht-meta">서구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>6관</i><i>970석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/013029/" data-hub-theater data-region="daejeon"
+   data-text="cgv 유성노은 유성구 대전광역시 유성구 노은로 144, (지족동) 지족동 노은타운 7층 대전">
+  <span class="ht-main">
+    <b>CGV 유성노은</b>
+    <span class="ht-meta">유성구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>5관</i><i>968석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/011020/" data-hub-theater data-region="busan"
+   data-text="메가박스 부산극장 중구 부산광역시 중구 비프광장로 36, (남포동5가) 부산">
+  <span class="ht-main">
+    <b>메가박스 부산극장</b>
+    <span class="ht-meta">중구 · 메가박스</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>1,372석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/011027/" data-hub-theater data-region="busan"
+   data-text="cgv 동래 동래구 부산광역시 동래구 중앙대로 1523, sk허브스카이 6층 (온천동) 부산">
+  <span class="ht-main">
+    <b>CGV 동래</b>
+    <span class="ht-meta">동래구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>9관</i><i>1,063석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/011044/" data-hub-theater data-region="busan"
+   data-text="cgv 센텀시티 해운대구 부산광역시 해운대구 센텀남대로 35, (우동) 신세계백화점 서관 7층 부산">
+  <span class="ht-main">
+    <b>CGV 센텀시티</b>
+    <span class="ht-meta">해운대구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,689석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/011009/" data-hub-theater data-region="busan"
+   data-text="롯데시네마 부산본점 부산진구 부산광역시 부산진구 가야대로 772, (부전동) 롯데백화점 10층 부산">
+  <span class="ht-main">
+    <b>롯데시네마 부산본점</b>
+    <span class="ht-meta">부산진구 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>11관</i><i>1,001석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/011045/" data-hub-theater data-region="busan"
+   data-text="cgv 아시아드 연제구 부산광역시 연제구 종합운동장로 7, (거제동) 홈플러스 부산">
+  <span class="ht-main">
+    <b>CGV 아시아드</b>
+    <span class="ht-meta">연제구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,382석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/011054/" data-hub-theater data-region="busan"
+   data-text="롯데시네마 광복 중구 부산광역시 중구 중앙대로 2, (중앙동7가) 시네마동 9층 부산">
+  <span class="ht-main">
+    <b>롯데시네마 광복</b>
+    <span class="ht-meta">중구 · 롯데시네마</span>
+  </span>
+  <span class="ht-nums"><i>10관</i><i>2,369석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/011007/" data-hub-theater data-region="busan"
+   data-text="cgv 서면 부산진구 부산광역시 부산진구 동천로 4, (전포동) 지오플레이스 5층 부산">
+  <span class="ht-main">
+    <b>CGV 서면</b>
+    <span class="ht-meta">부산진구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>13관</i><i>2,480석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
+</a><a class="ht" href="theaters/011034/" data-hub-theater data-region="busan"
+   data-text="cgv 대연 남구 부산광역시 남구 수영로 305, (대연동) 5층 부산">
+  <span class="ht-main">
+    <b>CGV 대연</b>
+    <span class="ht-meta">남구 · CGV</span>
+  </span>
+  <span class="ht-nums"><i>8관</i><i>1,171석</i></span>
+  <span class="ht-go" aria-hidden="true">→</span>
 </a></div>
+  </div>
 </section>
 
-<section class="section wrap" id="cards-teaser">
-  <div class="teaser-panel">
-    <div>
-      <span class="eyebrow">관람 카드</span>
-      <h2 class="display" style="font-size:clamp(28px,4vw,42px);margin-top:14px;">본 영화를,<br/>관람 카드로 남겨 보세요.</h2>
-      <p class="lede" style="margin-top:12px;">영화·날짜·극장·포맷·한 줄 기록으로 나만의 관람 카드를 만들고, 링크 하나로 친구와 주고받아요. 로그인도 결제도 필요 없습니다.</p>
-      <div class="btn-row" style="margin-top:20px;">
-        <a class="btn btn-primary" href="cards/">관람 카드 만들기</a>
-        <a class="btn btn-ghost" href="week/2026-w51/">이번 주 영화 고르기</a>
+<section class="hub-sec" id="cards" data-sec="cards">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">05</span>
+    <div class="hub-sec-t"><h2 class="display">관람 카드</h2><p>영화마다 장면·색·키워드가 다른 카드. 등급을 뽑아 내 덱에 담고 링크로 주고받아요.</p></div>
+    <a class="hub-only" href="cards/">이 영역만 크게 보기 →</a>
+  </div>
+  <div class="wrap hub-body">
+    
+<section class="wrap" id="cardApp">
+  <div id="receivedBanner" class="received-banner" hidden>
+    <span id="receivedText">친구가 보낸 관람 카드입니다.</span>
+    <button class="btn btn-primary btn-small" type="button" id="btnReceiveSave">이 카드를 내 덱에 담기</button>
+  </div>
+
+  <section class="picker" id="moviePicker" aria-labelledby="pickerTitle">
+    <div class="picker-head">
+      <div class="picker-head-l"><h2 id="pickerTitle">영화 고르기</h2><span class="pill pill-accent" id="pickerFilterLabel">전체</span></div>
+      <span class="tiny muted" id="pickerCount">전체 42편</span>
+    </div>
+    <div class="picker-filter">
+      <span class="ff-label">포맷 필터</span>
+      <div class="format-chips" id="cardFormatChips" role="group" aria-label="상영 포맷 필터"><button class="fchip is-on" type="button" data-format="ALL" aria-pressed="true">전체 <b>42</b></button><button class="fchip" type="button" data-format="2D" aria-pressed="false">2D <b>42</b></button><button class="fchip" type="button" data-format="4D" aria-pressed="false">4D <b>12</b></button><button class="fchip" type="button" data-format="DOLBYCINEMA" aria-pressed="false">DOLBYCINEMA <b>10</b></button><button class="fchip" type="button" data-format="IMAX" aria-pressed="false">IMAX <b>8</b></button><button class="fchip" type="button" data-format="필름" aria-pressed="false">필름 <b>8</b></button><button class="fchip" type="button" data-format="ScreenX" aria-pressed="false">ScreenX <b>5</b></button></div>
+    </div>
+    <div class="picker-row" id="pickerRow" role="listbox" aria-label="포맷별 영화 카드 목록"></div>
+  </section>
+
+  <div class="cards-layout" style="margin-top:18px;">
+    <div class="card-stage">
+      <article class="viewing-card" id="viewingCard" data-grade="none" data-motif="portal" tabindex="0" role="button" aria-label="관람 카드. 마우스나 손가락으로 기울이고, 누르면 뒷면이 보입니다.">
+        <div class="v-face front">
+          <div class="v-holo" id="vHolo" aria-hidden="true"></div>
+          <div class="v-rays" aria-hidden="true"></div>
+          <div class="v-sparkles" aria-hidden="true"></div>
+          <div class="v-sheen" aria-hidden="true"></div>
+          <div class="v-frame" aria-hidden="true"></div>
+          <div class="v-top">
+            <span class="v-edition" id="vEdition">FIRST EDITION</span>
+            <span class="v-top-right">
+              <span class="v-grade" id="vGrade" data-grade="none" title="아직 뽑지 않았어요" aria-label="등급 미정">?</span>
+              <span class="v-no" id="vSerial">NO. —</span>
+            </span>
+          </div>
+          <div class="v-title">
+            <div class="v-kicker">
+              <span class="v-motif" id="vMotif">멀티버스 포털</span>
+              <span class="v-genre" id="vKicker">액션, 어드벤처, SF</span>
+              <span class="v-rating" id="vRating" data-rating="12">12세 관람가</span>
+            </div>
+            <h2 id="vTitle">어벤져스: 둠스데이</h2>
+            <div class="v-en" id="vEn">Avengers: Doomsday</div>
+          </div>
+          <div class="v-art" id="vArt">
+            <div class="v-scene" id="vScene" aria-hidden="true"></div>
+            <div class="v-art-top">
+              <span class="v-emblem" id="vEmblem" aria-hidden="true"></span>
+              <span class="v-facts" id="vFacts"></span>
+            </div>
+            <div class="v-art-body">
+              <p class="v-hook" id="vHook">여러 세계가 하나의 전장으로 모인다</p>
+              <div class="v-keys" id="vKeys"><span>SF 블록버스터</span><span>히어로</span><span>IMAX</span></div>
+              <div class="v-fmts" id="vFormats"><span class="fmt-chip is-current">2D</span><span class="fmt-chip">4D</span><span class="fmt-chip">ScreenX</span><span class="fmt-chip">DOLBYCINEMA</span></div>
+            </div>
+          </div>
+          <div class="v-meta">
+            <div class="cell"><div class="k">관람일</div><div class="val" id="vDate">2026-12-18</div></div>
+            <div class="cell"><div class="k">포맷</div><div class="val" id="vFormat">2D</div></div>
+            <div class="cell wide"><div class="k">극장</div><div class="val" id="vTheater">CGV 천안터미널</div></div>
+          </div>
+          <div class="v-note" id="vNote">“한 줄 기록을 남겨 보세요.”</div>
+          <div class="v-foot"><span id="vDirector">감독 안소니 루소, 조 루소</span><span>눌러서 뒤집기 ↻</span></div>
+        </div>
+        <div class="v-face back">
+          <div class="v-top">
+            <span class="v-edition">FIELD NOTE</span>
+            <span class="v-no" id="bNo">NO. —</span>
+          </div>
+          <div class="v-back-body">
+            <h3 id="bTitle">어벤져스: 둠스데이</h3>
+            <div class="field"><div class="k">한 줄 기록</div><div class="v" id="bNote">—</div></div>
+            <div class="field"><div class="k">관람 정보</div><div class="v" id="bMeta">2026-12-18 · CGV 천안터미널 · 2D</div></div>
+            <div class="field"><div class="k">영화 정보</div><div class="v" id="bMovie">—</div></div>
+            <div class="field"><div class="k">등급</div><div class="v" id="bGrade">아직 뽑지 않았어요</div></div>
+            <div class="tip">이 카드는 기록용이며 실제 티켓이 아닙니다. 포스터·스틸 이미지 없이 영화의 분위기만 도형과 색으로 그렸습니다.</div>
+          </div>
+          <div class="v-foot"><span>기록은 이 브라우저에만 저장</span><span>다시 누르면 앞면 ↻</span></div>
+        </div>
+      </article>
+      <div class="card-controls">
+        <button class="btn btn-ghost btn-small" type="button" id="btnFlip">카드 뒤집기</button>
+        <button class="btn btn-ghost btn-small" type="button" id="btnNextMovie">다음 영화 카드 →</button>
+      </div>
+      <p class="card-hint">영화마다 장면·색·키워드가 다른 카드가 만들어집니다. 마우스나 손가락으로 기울이면 등급에 따라 홀로그램 빛이 따라오고, 누르면 앞·뒷면이 뒤집힙니다.</p>
+      <ol class="stage-steps">
+        <li><b>포맷·영화</b>를 고르고</li>
+        <li><b>카드 뽑기</b>로 등급을 받고</li>
+        <li><b>‘내 덱에 담기’</b>로 저장해요</li>
+      </ol>
+      <p class="sr-only" id="cardLive" aria-live="polite"></p>
+    </div>
+
+    <aside class="builder" aria-label="관람 카드 만들기">
+      <h3>내 관람 카드 만들기</h3>
+      <p class="small muted" style="margin:0;">포맷과 영화를 고르고 카드를 뽑아 보세요. ‘내 덱에 담기’를 누르면 등급과 함께 이 브라우저에 저장됩니다.</p>
+
+      <div class="field-row two">
+        <div class="field">
+          <label for="fMovie">영화 <span class="label-count" id="movieCount">42편</span></label>
+          <select id="fMovie"><optgroup label="이번 주 개봉"><option value="20250808" selected>어벤져스: 둠스데이 (2026) · 액션, 어드벤처, SF</option><option value="20262701">듄: 파트 3 (2026) · 액션</option><option value="20265201">마우스 (2026) · 드라마</option><option value="20268911">밤을 기다리는 사람들 (2023) · SF, 드라마</option><option value="20269386">작전명 나이트폴 (2026) · 액션</option></optgroup><optgroup label="재개봉·기념상영"><option value="20228313">오늘 밤, 세계에서 이 사랑이 사라진다 해도 (2022) · 멜로/로맨스</option><option value="20050314">베를린 천사의 시 (1987) · 드라마, 멜로/로맨스, 판타지</option><option value="20080071">노인을 위한 나라는 없다 (2007) · 스릴러, 드라마, 범죄</option><option value="20050082">이터널 선샤인 (2004) · 멜로/로맨스</option><option value="20167904">라라랜드 (2016) · 드라마, 뮤지컬, 멜로/로맨스</option><option value="20156759">탠저린 (2015) · 코미디, 드라마</option><option value="20136511">행잉록에서의 소풍: 디렉터스 컷 (1975) · 드라마, 미스터리</option><option value="20070670">크리스마스에 기적을 만날 확률 (2003) · 애니메이션, 드라마, 액션</option><option value="20218904">코다 (2021) · 드라마</option><option value="20133585">인사이드 르윈 (2013) · 드라마</option><option value="20030404">러브 액츄얼리 (2003) · 멜로/로맨스, 드라마, 코미디</option><option value="20236295">듄: 파트2 (2024) · 액션</option><option value="20269088">듄: 파트 2 특별판 (2024) · 액션</option></optgroup><optgroup label="최근 개봉"><option value="20268441">극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스 (2026) · 애니메이션</option><option value="20247221">폭설 (2024) · 미스터리, 드라마</option><option value="20264608">헥스: 마녀왕국 (2026) · 애니메이션</option><option value="20268451">유 캔 씨 에브리씽 (2026) · 다큐멘터리</option><option value="20267848">아기상어 크리스마스 스페셜: 산타 선발 대회 (2026) · 애니메이션</option><option value="20268264">임영웅ㅣ아임 히어로 더 스타디움 2 (2026) · 공연</option><option value="20268569">미션산타 (2026) · 애니메이션</option><option value="20265420">스크루지: 크리스마스 캐럴 (2026) · 드라마, 판타지, 스릴러</option><option value="20267586">뉘른베르크 (2025) · 드라마, 스릴러</option><option value="20268126">청어 (2026) · 액션, 드라마</option><option value="20244970">슬픈 열대 (2025) · 액션</option><option value="20267121">헝거게임 50번째 추첨의 날 (2025) · 액션, 스릴러, 어드벤처</option><option value="20264836">머지않아, 이별입니다 (2026) · 드라마</option><option value="20264957">폴2: 데드포인트 (2026) · 스릴러, 액션</option></optgroup><optgroup label="상영 중"><option value="20261807">극장판 치이카와: 인어 섬의 비밀 (2026) · 애니메이션</option><option value="20266189">여전히 찬란하게 (2026) · 드라마</option><option value="20261782">프로젝트 헤일메리 (2026) · SF</option><option value="20242837">왕과 사는 남자 (2025) · 사극, 드라마</option><option value="20259781">토이 스토리 5 (2026) · 애니메이션, 어드벤처, 코미디</option><option value="20250654">오디세이 (2026) · 액션, 드라마, 어드벤처</option><option value="20265062">룩백 (2026) · 드라마</option></optgroup><optgroup label="개봉 예정"><option value="20264944">앵그리버드 3: 버드 아일랜드를 지켜라! (2026) · 애니메이션</option><option value="20249832">미망교실 (2025) · 미스터리, 드라마</option><option value="20268588">파더랜드 (2026) · 드라마</option></optgroup></select>
+        </div>
+        <div class="field">
+          <label for="fDate">관람일</label>
+          <input type="date" id="fDate" value="2026-12-18" min="2020-01-01" max="2030-12-31"/>
+        </div>
+      </div>
+      <p class="tiny muted" id="movieFormats" style="margin:6px 0 0;">상영 포맷: —</p>
+      <div class="field-row two">
+        <div class="field">
+          <label for="fTheater">극장</label>
+          <select id="fTheater"><optgroup label="서울"><option value="001106">CGV 불광 · 은평구</option><option value="001121">롯데시네마 건대입구 · 광진구</option><option value="001034">CGV 여의도 · 영등포구</option><option value="001158">CGV 영등포 · 영등포구</option><option value="001267">메가박스 상암월드컵경기장 · 마포구</option><option value="001088">CGV 용산아이파크몰 · 용산구</option><option value="001154">CGV 왕십리 · 성동구</option><option value="001003">메가박스 코엑스 · 강남구</option><option value="001099">CGV 피카디리1958 · 종로구</option><option value="001224">롯데시네마 월드타워 · 송파구</option><option value="001205">CGV 신촌아트레온 · 서대문구</option><option value="001127">CGV 대학로 · 종로구</option><option value="001112">메가박스 목동 · 양천구</option><option value="001096">롯데시네마 강동 · 강동구</option><option value="001016">CGV 강변 · 광진구</option><option value="001248">씨네큐 신도림 · 구로구</option></optgroup><optgroup label="경기"><option value="002011">CGV 야탑 · 성남시</option><option value="001192">CGV 의정부 · 의정부시</option><option value="002223">메가박스 하남스타필드 · 하남시</option><option value="002126">CGV 일산 · 고양시</option><option value="002150">CGV 소풍 · 부천시</option><option value="002229">메가박스 고양스타필드 · 고양시</option><option value="002185">CGV 동탄 · 화성시</option><option value="002125">CGV 신세계경기 · 용인시</option><option value="002179">CGV 평촌 · 안양시</option><option value="002010">CGV 오리 · 성남시</option></optgroup><optgroup label="충남·천안"><option value="005043">CGV 천안펜타포트 · 천안시</option><option value="005064" selected>CGV 천안터미널 · 천안시</option><option value="005045">롯데시네마 아산터미널 · 아산시</option><option value="005072">롯데시네마 천안청당 · 천안시</option><option value="005021">메가박스 공주 · 공주시</option><option value="005066">CGV 논산 · 논산시</option><option value="005073">CGV 아산 · 아산시</option><option value="005027">CGV 천안 · 천안시</option><option value="005071">롯데시네마 천안불당 · 천안시</option><option value="005023">메가박스 천안 · 천안시</option><option value="005068">롯데시네마 당진 · 당진군</option><option value="005049">CGV 서산 · 서산시</option><option value="005053">인디플러스 천안 · 천안시</option><option value="005054">천안인생극장 · 천안시</option></optgroup><optgroup label="대전"><option value="013036">대전독립영화전용관 씨네인디U · 중구</option><option value="013026">CGV 대전터미널 · 동구</option><option value="013037">메가박스 대전현대아울렛 · 유성구</option><option value="013007">롯데시네마 대전(백화점) · 서구</option><option value="013038">메가박스 대전신세계 아트앤사이언스 · 유성구</option><option value="013033">메가박스 대전중앙로 · 중구</option><option value="013019">대전아트시네마 · 동구</option><option value="013012">CGV 대전 · 중구</option><option value="013032">롯데시네마 대전센트럴 · 서구</option><option value="013027">CGV 대전가오 · 동구</option><option value="013030">CGV 대전탄방 · 서구</option><option value="013029">CGV 유성노은 · 유성구</option></optgroup><optgroup label="부산"><option value="011020">메가박스 부산극장 · 중구</option><option value="011027">CGV 동래 · 동래구</option><option value="011044">CGV 센텀시티 · 해운대구</option><option value="011009">롯데시네마 부산본점 · 부산진구</option><option value="011045">CGV 아시아드 · 연제구</option><option value="011054">롯데시네마 광복 · 중구</option><option value="011007">CGV 서면 · 부산진구</option><option value="011034">CGV 대연 · 남구</option></optgroup></select>
+        </div>
+        <div class="field">
+          <label for="fFormat">관람 포맷</label>
+          <select id="fFormat"><option value="2D" selected>2D</option><option value="4D">4D</option><option value="ScreenX">ScreenX</option><option value="DOLBYCINEMA">DOLBYCINEMA</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fNote">한 줄 기록 (최대 60자)</label>
+          <input type="text" id="fNote" maxlength="60" placeholder="예: 자막 없이도 좋았던 장면" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label for="fUser">닉네임 또는 핸들 (선택, 최대 20자)</label>
+          <input type="text" id="fUser" maxlength="20" placeholder="실명 대신 닉네임만" autocomplete="off"/>
+        </div>
+      </div>
+
+      <div class="draw-box" id="drawBox">
+        <div class="draw-head">
+          <div>
+            <span class="draw-kicker">CARD DRAW · 등급 뽑기</span>
+            <strong class="draw-result" id="drawResult" data-grade="none" aria-live="polite">아직 뽑지 않았어요</strong>
+          </div>
+          <button class="btn btn-primary btn-draw" type="button" id="btnDraw">카드 뽑기</button>
+        </div>
+        <ul class="grade-guide" id="gradeGuide" aria-label="등급별 카드 재질"><li data-grade="C"><span class="gg">C</span><span class="gn">일반</span><span class="gd">홀로그램 없는 매트 카드</span></li><li data-grade="R"><span class="gg">R</span><span class="gn">레어</span><span class="gd">은은한 메탈릭 보더</span></li><li data-grade="SR"><span class="gg">SR</span><span class="gn">슈퍼레어</span><span class="gd">프리즘 포일 홀로그램</span></li><li data-grade="SSR"><span class="gg">SSR</span><span class="gn">울트라레어</span><span class="gd">골드·무지개 홀로그램</span></li></ul>
+        <p class="tiny muted draw-note">무료 · 결제·로그인 없음. 등급은 카드·내 덱·공유 링크에 함께 저장됩니다. C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 카드를 기울이면 빛이 따라오는 포일 홀로그램 카드입니다.</p>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="button" id="btnSave">내 덱에 담기</button>
+        <a class="btn btn-ghost" href="#week">이번 주 영화 보기</a>
+      </div>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
+        <label class="small" for="shareUrl" style="font-size:13.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">친구에게 보낼 카드 링크</label>
+        <div class="share-box">
+          <input type="text" id="shareUrl" readonly aria-label="공유 링크"/>
+          <button class="btn btn-ghost btn-small" type="button" id="btnShare" style="flex:none;">복사</button>
+        </div>
+        <div class="copy-status" id="copyStatus" role="status" aria-live="polite"></div>
+        <p class="tiny muted" style="margin:4px 0 0;">링크를 받은 사람은 같은 카드와 등급을 보게 되고, ‘내 덱에 담기’로 자기 카드처럼 받아 둘 수 있습니다. 서버에는 아무것도 저장되지 않습니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="deck-section" aria-labelledby="deckTitle">
+    <div class="section-head" style="margin-bottom:6px;">
+      <div><h2 class="display" id="deckTitle" style="font-size:clamp(26px,4vw,36px);">내 덱 — <span id="deckCount">0</span>장</h2>
+      <p class="small muted" style="margin-top:6px;">카드를 누르면 위로 불러오고, 오른쪽 위 ×로 삭제합니다. 최대 60장까지 저장됩니다.</p>
+      <p class="tiny muted deck-note" id="deckNote" hidden></p></div>
+    </div>
+    <div class="deck-grid" id="deckGrid"></div>
+  </section>
+
+  <div class="notice-box" style="margin-top:24px;">
+    <strong>기록은 이 기기의 브라우저에만 저장됩니다.</strong> 서버로 보내지 않으며, 시크릿 모드나 브라우저 내용을 지우면 덱이 비워져요. 공유 링크에는 입력한 영화·날짜·극장·포맷·한 줄 기록·닉네임과 뽑은 등급만 담깁니다. 한 번 보낸 링크와 상대방 브라우저에 저장된 사본은 되돌릴 수 없으니 개인정보나 민감한 내용은 적지 마세요. 등급 뽑기는 결제·현금 거래가 없는 무료 재미 요소이고, 이 카드는 실제 티켓이 아니며 예매를 대행하지 않습니다.
+  </div>
+</section>
+
+<script type="application/json" id="cardData">{"movies":[{"code":"20250808","title":"어벤져스: 둠스데이","titleEn":"Avengers: Doomsday","genre":"액션, 어드벤처, SF","rating":"12세이상관람가","runtime":"149분","tag":"이번 주 개봉","formats":["2D","4D","ScreenX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-12-16","director":"안소니 루소, 조 루소","synopsis":"모든 세계를 파멸로 몰아넣을 ‘닥터 둠’VS 이에 맞서는 새로운 ‘어벤져스’ 2026년 최고의 시네마틱 이벤트, 역대급 흥행 시리즈의 귀환천재 과학자 ‘빅터’에서 세상을 위협하는 절대적 존재로 거듭난 ‘닥터 둠’. 신의 경지에 오른 그의 등장과 함께 ‘둠’의 시대가 열리고전 세계는 사상 초유의 위기에 직면한다. ‘닥터 둠’에 맞서기 위해 서로 다른 세계의 히어로들이 새로운 ‘어벤져스’로 다시 뭉치고 마침내 모두의 운명을 건 피할 수 없는 전쟁의 서막이 오르는데…","dailyRank":1,"dailyAudience":375506,"dailyCumAudience":1052900,"weeklyRank":null,"weeklyAudience":null,"art":{"pattern":"portal","palette":["#0b1f3a","#16405f","#040b18"],"accent":"#7dd3fc","motif":"멀티버스 포털","hook":"여러 세계가 하나의 전장으로 모인다","keys":["SF 블록버스터","히어로","IMAX"]}},{"code":"20262701","title":"듄: 파트 3","titleEn":"Dune: Part Three","genre":"액션","rating":"12세이상관람가","runtime":"150분","tag":"이번 주 개봉","formats":["2D","4D","IMAX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-12-16","director":"드니 빌뇌브","synopsis":"전 세계가 기다려온 그 장대한 결말 마침내 황제의 자리에 올라 절대 권력을 쥐게 된 ‘폴’(티모시 샬라메). 그러나 그의 이름으로 시작된 거대한 전쟁은 온 우주를 위험 속으로 몰아넣는다. 폭군이 되어버린 ‘폴’을 끌어내리려는 세력이 결집하고, 사랑했던 연인이자 전우였던 ‘챠니’(젠데이아)마저 '폴’과 대립하기 시작한다. 거세지는 반란의 불길 속 마침내 두 사람은 피할 수 없는 운명을 마주하게 되는데...","dailyRank":2,"dailyAudience":73536,"dailyCumAudience":181925,"weeklyRank":53,"weeklyAudience":1626,"art":{"pattern":"dune","palette":["#3a2410","#7a4a1c","#160c04"],"accent":"#fbbf24","motif":"사막 · 스파이스","hook":"모래바람이 마지막 전쟁을 부른다","keys":["스페이스 오페라","IMAX","사막"]}},{"code":"20268441","title":"극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스","titleEn":"Crayon Shin-chan the Movie: Spooky! My Yokai Vacation","genre":"애니메이션","rating":"전체관람가","runtime":"100분","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-03","director":"와타나베 마사키","synopsis":"전국 각지에서 기묘한 현상이 목격되며 세상이 떠들썩한 가운데, 방학을 맞은 짱구 가족은 아빠의 고향, 친할아버지 집으로 휴가를 떠난다. 그런데 시골집에서의 둘째 날 아침, 집안 곳곳에서 수상한 초대장이 발견된다. ‘여름방학 마을에서는 초코비 무한 리필, 수박 공짜’초코비 무한 리필에 대흥분한 짱구는 엄마, 아빠, 짱아, 흰둥이와 함께 깊은 산속의 여름방학 마을을 찾아간다. 하지만 이곳은 인간의 출입이 금지된 ‘요괴 나라’로 통하는 입구! 치안 유지대 가파라파에게 인간이라는 사실을 들킨 엄마 봉미선과 아빠 신영식은엉덩이 구슬을 뺏겨 요괴가 되어버린다. 그리고 짱구와 짱아마저 요괴가 될 위기에 놓이는데! 요괴로 변해 인간의 기억을 서서히 잃어가는 엄마, 아빠! 짱구는 엄마, 아빠의 엉덩이 구슬을 되찾고 무사히 집으로 돌아갈 수 있을까?! 영원히 잊지 못할, 유쾌하고 기묘한 짱구의 촌캉스가 시작된다!","dailyRank":3,"dailyAudience":4408,"dailyCumAudience":373954,"weeklyRank":2,"weeklyAudience":163416,"art":{"pattern":"lantern","palette":["#241436","#4a2360","#0d0616"],"accent":"#fdba74","motif":"여름밤 요괴","hook":"낯선 여름밤의 요괴 소동","keys":["애니메이션","가족","판타지"]}},{"code":"20247221","title":"폭설","titleEn":"White Blast","genre":"미스터리, 드라마","rating":"15세이상관람가","runtime":"88분","tag":"최근 개봉","formats":["2D","4D"],"year":"2024","releaseDate":"2026-11-18","director":"홍의정, 박선우","synopsis":"“눈 설(雪) 까마귀 오(烏). 여기가 어떤 곳인지도 모르고 왔어?”퇴직을 하루 앞둔 역장 갑수는 마지막 열차를 통과시키고 평생을 지켜오던 설오역을 떠날 준비를 한다. 하지만 하필 폭설이 쏟아지며 후임의 도착이 늦어지고, 설오역은 눈 속에 고립되고 만다. “저 선배님이랑 임무 교대하러 온 이현택입니다.”다음 날, 후임이라는 놈이 설오역에 도착하지만 어딘가 수상하다. 그렇게 찝찝한 기분으로 인수인계를 이어가던 두 사람 앞에 의문의 시신이 나타나는데... “여기서 일어난 일 아무한테도 이야기 안 할게요”<폭설>","dailyRank":4,"dailyAudience":4337,"dailyCumAudience":1360662,"weeklyRank":1,"weeklyAudience":222534,"art":{"pattern":"snow","palette":["#1a2b3a","#3d5a70","#070e14"],"accent":"#bae6fd","motif":"눈보라","hook":"모든 건 눈 때문이었다","keys":["미스터리","드라마","4D"]}},{"code":"20264608","title":"헥스: 마녀왕국","titleEn":"HEXED","genre":"애니메이션","rating":"전체관람가","runtime":"109분","tag":"최근 개봉","formats":["2D","4D","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-11-25","director":"제이슨 핸드, 조시 트리니다드, 폰 비라선손","synopsis":"“내가 마녀라고…?”엄마에게도, 학교에서도남들과 조금 다른 특별한(?) 아이로 불리는 소녀 ‘빌리’는 어느 날, 우연히 마법 제어 팔찌가 풀리면서자신도 몰랐던 마법의 힘을 깨우게 되고지금껏 본 적 없는 마녀들의 세계 ‘헥스’로 향하게 된다. 무엇이든 할 수 있고, 될 수 있는 세계 ‘헥스’에 빠져든 ‘빌리’. 하지만 자신의 정체를 둘러싼 예언과 엄마의 비밀을 알게 되고, 막강한 마법을 지닌 세력까지 ‘빌리’ 모녀를 위협하기 시작하는데…과연 ‘빌리’는 자신에게 주어진 특별한 운명을 받아들이고위기에 빠진 ‘헥스’와 엄마를 구할 수 있을까! <겨울왕국><주토피아> 제작진이 선사하는디즈니 판타지의 신세계가 열린다!","dailyRank":5,"dailyAudience":3684,"dailyCumAudience":358809,"weeklyRank":3,"weeklyAudience":70276,"art":{"pattern":"lantern","palette":["#1b1030","#3a1f5c","#08040f"],"accent":"#c4b5fd","motif":"마녀의 주문","hook":"주문이 깨어지는 왕국","keys":["애니메이션","판타지","4D"]}},{"code":"20268451","title":"유 캔 씨 에브리씽","titleEn":"You Can See Everything","genre":"다큐멘터리","rating":"15세이상관람가","runtime":"174분","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-09","director":"네이선 필더, 랜스 오펜하임","synopsis":"실리콘밸리의 혁신적인 기업가에서 전 세계를 속인 희대의 사기꾼으로 전락한 엘리자베스 홈즈가 교도소 입소를 34일 앞두고 다큐멘터리 제작진을 집으로 초대하면서 시작된 3년간의 기록을 담은 다큐멘터리","dailyRank":6,"dailyAudience":1723,"dailyCumAudience":64846,"weeklyRank":6,"weeklyAudience":48280,"art":{"pattern":"horizon","palette":["#1a2422","#33463f","#080d0b"],"accent":"#a7f3d0","motif":"관찰의 시선","hook":"세상을 오래 바라보는 일","keys":["다큐멘터리","자연","장편"]}},{"code":"20228313","title":"오늘 밤, 세계에서 이 사랑이 사라진다 해도","titleEn":"Even If This Love Disappears from the World Tonight","genre":"멜로/로맨스","rating":"12세이상관람가","runtime":"121분","tag":"재개봉·기념상영","formats":["2D"],"year":"2022","releaseDate":"2022-11-30","director":"미키 타카히로","synopsis":"\"카미야 토루에 대해 잊지 말 것”자고 일어나면 전날의 기억을 잃는 ‘선행성 기억상실증’에 걸린 소녀 ‘마오리’“내일의 마오리도 내가 즐겁게 해줄 거야”누구에게도 기억되지 않는 무색무취의 평범한 소년 ‘토루’매일 밤 사랑이 사라지는 세계. 그럼에도 불구하고, 다음 날 서로를 향한 애틋한 고백을 반복하는두 소년, 소녀의 가장 슬픈 청춘담","dailyRank":7,"dailyAudience":1441,"dailyCumAudience":1337398,"weeklyRank":5,"weeklyAudience":51037,"art":{"pattern":"blossom","palette":["#2a1430","#5a2c55","#120610"],"accent":"#f9a8d4","motif":"한밤의 사랑","hook":"세계가 사라지기 전의 사랑","keys":["멜로","판타지","일본"]}},{"code":"20267848","title":"아기상어 크리스마스 스페셜: 산타 선발 대회","titleEn":"","genre":"애니메이션","rating":"전체관람가","runtime":"50분","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-05","director":"변희선","synopsis":"크리스마스를 앞두고바닷속 산타 선발 대회가 열렸어요. 친구와 선물을 나누고 싶은 아기상어친구의 선물을 훔치고 싶은 도둑아기상어친구와 매일 함께하고 싶은 윌리엄저마다의 크리스마스를 꿈꾸며 산타에 도전하고굴뚝 통과하기, 빠르게 선물 배달하기 그리고 아무도 예상치 못한 마지막 미션이 펼쳐지는데…크리스마스의 기적을 가져올 올해의 산타는 누가 될까요? 🎅“선물을 주는 설렘은산타만 아는 비밀이야 🎁”","dailyRank":8,"dailyAudience":903,"dailyCumAudience":69092,"weeklyRank":7,"weeklyAudience":28886,"art":{"pattern":"bubble","palette":["#062a44","#0f5a7a","#02121c"],"accent":"#67e8f9","motif":"바닷속 크리스마스","hook":"바다에서도 산타를 뽑는다","keys":["애니메이션","가족","크리스마스"]}},{"code":"20268264","title":"임영웅ㅣ아임 히어로 더 스타디움 2","titleEn":"LIM YOUNG WOONGㅣIM HERO THE STADIUM 2","genre":"공연","rating":"전체관람가","runtime":"144분","tag":"최근 개봉","formats":["2D","IMAX","ScreenX"],"year":"2026","releaseDate":"2026-11-18","director":"오윤동, 송두선","synopsis":"임영웅과 영웅시대가 함께 걸어온 10년을 기념하는 특별한 축제! 콘서트 누적 관객 100만 명 돌파라는 기념비적인 기록과 스타디움의 뜨거운 열기를 대형 스크린과 풍성한 사운드로 생생하게 담아낸 공연 실황 영화. 데뷔 10주년, 콘서트 누적 관객 100만 명 돌파! 임영웅과 영웅시대가 함께 써 내려온 특별한 기록, 그 찬란한 순간들이 스크린 위에 펼쳐진다. 스타디움 전체를 압도하는 임영웅의 독보적인 보컬과객석을 물들이는 영웅시대의 뜨거운 열기. 그날의 눈부신 무대와 관객들의 환호가 생생하게 되살아난다. 무대와 객석의 경계를 넘어, 모두가 하나 되는 벅찬 순간! 잊지 못할 또 하나의 축제가 스크린에서 시작된다.","dailyRank":9,"dailyAudience":765,"dailyCumAudience":141446,"weeklyRank":11,"weeklyAudience":17692,"art":{"pattern":"concert","palette":["#2a1c06","#6b4409","#0f0a02"],"accent":"#fbbf24","motif":"스타디움 골드","hook":"스타디움을 채운 노래","keys":["공연","실황","IMAX"]}},{"code":"20261807","title":"극장판 치이카와: 인어 섬의 비밀","titleEn":"Chiikawa the Movie: The Secret of the Mermaid Island","genre":"애니메이션","rating":"전체관람가","runtime":"98분","tag":"상영 중","formats":["2D","4D"],"year":"2026","releaseDate":"2026-09-30","director":"오이카와 케이","synopsis":"어느 날, 광장에서 쉬고 있던 치이카와와 가르마 앞에 얼굴에 전단지를 붙인 토끼가 나타난다. 그곳엔 “특별한 섬으로의 초대”라는 글귀가 적혀 있는데... “섬에서 간단한 토벌만 해도 보수 100배!”“한정 섬라멘과 한정 디저트까지, 달콤한 것도 매콤한 것도 사실상 무료”솔깃한 문구에 이끌린 치이카와와 친구들은 섬에서 열리는 행사에 참가하기로 한다. 초대장의 내용이 어딘가 수상하다고 느끼는 해달과, 부푼 마음으로 배에 오르는 치이카와와 친구들. 모두가 기대를 안은 채 특별한 섬에 도착하는데! 과연 그 섬에는 어떤 비밀이 숨겨져 있을까...?!","dailyRank":10,"dailyAudience":711,"dailyCumAudience":3300715,"weeklyRank":4,"weeklyAudience":61799,"art":{"pattern":"island","palette":["#0d3b45","#136a6a","#04222a"],"accent":"#5eead4","motif":"인어 섬","hook":"작고 귀여운 모험의 섬","keys":["애니메이션","가족","4D"]}},{"code":"20268569","title":"미션산타","titleEn":"Mission Santa: Yoyo To The Resuce","genre":"애니메이션","rating":"전체관람가","runtime":"70분","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-09","director":"리카르드 쿠소","synopsis":"산타 할아버지의 훌륭한 조수가 되고 싶었던 꼬마 선물 요정 ‘요요’! 그러나 이제, ‘산타 작업장’을 운영하는 것이요정이 아닌 로봇들이라는 사실에 실망하고 만다실망도 잠시, 최선을 다해 크리스마스를 준비하던 그 순간비상 알람과 함께 모든 시스템이 정지하고 마는데! 당장 산타를 이곳에 데려오지 않으면모든 선물을 엉망으로 만들겠다는 악당 해커 ‘스크루지’의 경고! 꼬마 요정 ‘요요’는 아기 루돌프 ‘비스킷’과 함께사라진 산타 할아버지를 찾아 떠나게 되는데…크리스마스까지 단 하루, 사라진 산타를 찾아라! 올 겨울, 마법 같은 모험이 시작된다!","dailyRank":11,"dailyAudience":649,"dailyCumAudience":9213,"weeklyRank":23,"weeklyAudience":6127,"art":{"pattern":"festive","palette":["#2a0a10","#6b1220","#100306"],"accent":"#fef08a","motif":"산타 미션","hook":"산타의 가장 바쁜 밤","keys":["애니메이션","크리스마스","가족"]}},{"code":"20050314","title":"베를린 천사의 시","titleEn":"Wings Of Desire","genre":"드라마, 멜로/로맨스, 판타지","rating":"12세이상관람가","runtime":"129분","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"1987","releaseDate":"1993-05-15","director":"빔 벤더스","synopsis":"\"모든 전직 천사들에게 바치는 시\"베를린의 하늘을 떠도는 천사 다미엘. 그는 사람들의 생각과 목소리를 듣고, 수많은 삶의 곁에 머무른다. 어느 날, 공중그네 위를 자유롭게 떠다니는인간 마리온을 만나 인간이 되길 꿈꾸기 시작한 다미엘. 영원한 시간보다 찬란한 단 한 번의 삶을 위해, 천사는 마침내 날개를 내려놓고 지상으로 내려온다.","dailyRank":12,"dailyAudience":475,"dailyCumAudience":8321,"weeklyRank":31,"weeklyAudience":3880,"art":{"pattern":"angel","palette":["#1c232e","#3a4a5c","#0a0d12"],"accent":"#dbeafe","motif":"도시의 천사","hook":"도시를 내려다보는 두 천사","keys":["판타지","멜로","필름"]}},{"code":"20266189","title":"여전히 찬란하게","titleEn":"STILL SHINING","genre":"드라마","rating":"12세이상관람가","runtime":"117분","tag":"상영 중","formats":["2D"],"year":"2026","releaseDate":"2026-10-21","director":"송일곤","synopsis":"“내일 너랑 서울 갈 생각하니까 심장이 막 콩닥거린다”오랫동안 찾아 헤매던 단짝 ‘정임’과 마침내 다시 만난 ‘순옥’은어릴 적 시골 마을에서부터 함께 염원하던 노래자랑 참가를 위해 서울행을 결심한다. 설렘도 잠시, ‘순옥'은 ‘정임’이 자신의 이름도, 꿈도, 함께했던 시간들까지도 조금씩 잊어간다는 것을 알게 된다. ‘순옥’은 사라져가는 기억을 붙잡듯 자꾸만 그 시절 이야기를 꺼내기 시작한다. “이제 우리 몸에 새겼으니까는 우리는 항시 함께 있는기다 이 말이다” 1942년, 빼어난 노래 실력을 가진 소녀 ‘정임'과 언제나 옆에서 열렬히 응원하는 소녀 ‘순옥'. 서로의 팔에 둘만의 증표를 새긴 두 소녀는 서울에서 노래하고 돈도 벌자는 꿈을 나누며 영원한 우정을 약속한다. 한편, 마을에는 공장 취직을 빌미로 소녀들을 잡아간다는 흉흉한 소문이 들려오고두 사람은 다가오는 위협을 피해 숨을 곳을 찾는데…","dailyRank":12,"dailyAudience":475,"dailyCumAudience":94021,"weeklyRank":27,"weeklyAudience":4710,"art":{"pattern":"waves","palette":["#3a1f2e","#6b3350","#170a12"],"accent":"#fca5a5","motif":"빛의 잔상","hook":"찬란했던 날들의 잔상","keys":["드라마","청춘","12세"]}},{"code":"20265420","title":"스크루지: 크리스마스 캐럴","titleEn":"Ebenezer: A Christmas Carol","genre":"드라마, 판타지, 스릴러","rating":"12세이상관람가","runtime":"115분","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-11-11","director":"티 웨스트","synopsis":"\"메리 크리스마스라고? 허튼 소리! \"거지도 구걸하지 않을 만큼 괴팍한 구두쇠 영감 스크루지. 모두가 즐거운 크리스마스조차 그에겐 시끌벅적하고 성가신 하루일 뿐이다. 그러던 크리스마스 이브, 그의 앞에 죽은 동업자의 유령이 나타나지금처럼 살아간다면 끔찍한 운명을 맞이하게 될 것이라 경고하고, 이를 증명하기라도 하듯 곧이어 과거, 현재, 미래의 유령들이 차례로 스크루지를 찾아오며그는 자신의 삶을 뒤바꿀 기묘한 모험을 하게 되는데…","dailyRank":14,"dailyAudience":470,"dailyCumAudience":38788,"weeklyRank":46,"weeklyAudience":2140,"art":{"pattern":"festive","palette":["#12200f","#243d1a","#060b04"],"accent":"#fcd34d","motif":"캐럴의 밤","hook":"지난밤의 유령이 찾아온다","keys":["판타지","크리스마스","드라마"]}},{"code":"20080071","title":"노인을 위한 나라는 없다","titleEn":"No Country For Old Men","genre":"스릴러, 드라마, 범죄","rating":"청소년관람불가","runtime":"122분","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2007","releaseDate":"2008-02-21","director":"조엘 코엔, 에단 코엔","synopsis":"총격전이 벌어진 끔찍한 현장에서 르웰린 모스(조슈 브롤린)는 우연히 이백만 달러가 들어있는 가방을 손에 넣는다. 그러나 이 가방을 찾는 또 다른 이가 있었으니 바로 살인마 안톤 시거(하비에르 바르뎀). 그리고 이들의 뒤를 쫓는 보안관 벨(토미 리 존스)까지 합세하면서 누구도 피할 수 없는, 목숨을 건 추격전이 시작된다.","dailyRank":15,"dailyAudience":462,"dailyCumAudience":98893,"weeklyRank":19,"weeklyAudience":7071,"art":{"pattern":"noir","palette":["#3a3122","#6a5636","#120e07"],"accent":"#fbbf24","motif":"사막 누아르","hook":"총성 없는 추격이 사막을 가른다","keys":["범죄","스릴러","필름"]}},{"code":"20265201","title":"마우스","titleEn":"Mouse","genre":"드라마","rating":"12세이상관람가","runtime":"120분","tag":"이번 주 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-16","director":"켈리 오설리반, 알렉스 톰프슨","synopsis":"단짝 친구의 갑작스러운 죽음 이후 친구의 엄마와 가까워진 미니가 서로의 빈자리를 채우려는 관계 속에서 자신의 정체성을 찾아가는 과정을 그린 영화","dailyRank":16,"dailyAudience":342,"dailyCumAudience":1630,"weeklyRank":80,"weeklyAudience":580,"art":{"pattern":"skyline","palette":["#20242e","#3c4453","#0b0d12"],"accent":"#f0abfc","motif":"도시의 밤","hook":"이름 없는 도시의 작은 목소리","keys":["드라마","도시","앤상블"]}},{"code":"20050082","title":"이터널 선샤인","titleEn":"Eternal Sunshine","genre":"멜로/로맨스","rating":"15세관람가","runtime":"107분","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2004","releaseDate":"2005-11-10","director":"미셸 공드리","synopsis":"사랑은 그렇게 다시 기억된다.. 조엘은 아픈 기억만을 지워준다는 라쿠나사를 찾아가 헤어진 연인 클레멘타인의 기억을 지우기로 결심한다. 기억이 사라져 갈수록 조엘은 사랑이 시작되던 순간, 행복한 기억들, 가슴 속에 각인된 추억들을 지우기 싫어지기만 하는데... 당신을 지우면 이 아픔도 사라질까요? 사랑은 그렇게 다시 기억된다.","dailyRank":17,"dailyAudience":337,"dailyCumAudience":638528,"weeklyRank":17,"weeklyAudience":7494,"art":{"pattern":"waves","palette":["#122a3a","#1f4a63","#050f16"],"accent":"#a5f3fc","motif":"기억의 얼음","hook":"지우고 싶지 않은 기억","keys":["멜로","SF","필름"]}},{"code":"20167904","title":"라라랜드","titleEn":"LA LA LAND","genre":"드라마, 뮤지컬, 멜로/로맨스","rating":"12세이상관람가","runtime":"127분","tag":"재개봉·기념상영","formats":["2D","IMAX","DOLBYCINEMA"],"year":"2016","releaseDate":"2016-12-07","director":"데이미언 셔젤","synopsis":"황홀한 사랑, 순수한 희망, 격렬한 열정… 이 곳에서 모든 감정이 폭발한다! 꿈을 꾸는 사람들을 위한 별들의 도시 ‘라라랜드’. 재즈 피아니스트 ‘세바스찬’(라이언 고슬링)과 배우 지망생 ‘미아’(엠마 스톤), 인생에서 가장 빛나는 순간 만난 두 사람은 미완성인 서로의 무대를 만들어가기 시작한다.","dailyRank":20,"dailyAudience":285,"dailyCumAudience":3941246,"weeklyRank":22,"weeklyAudience":6137,"art":{"pattern":"jazz","palette":["#1b1440","#3c2a6b","#07040f"],"accent":"#f0abfc","motif":"재즈 · 네온","hook":"노을 진 도시에서 춤추는 두 사람","keys":["뮤지컬","재즈","IMAX"]}},{"code":"20264944","title":"앵그리버드 3: 버드 아일랜드를 지켜라!","titleEn":"The Angry Birds Movie 3","genre":"애니메이션","rating":"전체관람가","runtime":"97분","tag":"개봉 예정","formats":["2D"],"year":"2026","releaseDate":"2026-12-24","director":"존 라이스","synopsis":"눈코 뜰 ‘새’ 없는 역대급 미션! 버드 아일랜드를 지키기 위한 기상천외한 모험이 시작된다! 앵그리 히어로에서 삼남매의 아빠가 된 ‘레드’. 과학자 아내 ‘실버’가 꿈에 그리던 직장에 취직하자, ‘레드’는 난이도 최상급 육아 미션에 뛰어든다육아 퇴근?! 히어로 출근! 앵그리 패밀리, ‘새’상 구하기에 총출동! 하루도 조용할 ‘새’ 없던 어느 날, 정체불명의 지진이 버드 아일랜드를 뒤흔든다섬 전체가 무너질 수도 있다는 사실에 다시 히어로 본업으로 돌아온 ‘레드’. 이번엔 ‘실버’와 좌충우돌 삼남매까지, 온 가족이 함께 출동한다. 세상을 구하기 위한 초대형 미션에 뛰어든 앵그리 패밀리는과연 버드 아일랜드를 무사히 지킬 수 있을까?","dailyRank":21,"dailyAudience":268,"dailyCumAudience":268,"weeklyRank":null,"weeklyAudience":null,"art":{"pattern":"toy","palette":["#0f2b1c","#1c5330","#05120a"],"accent":"#fde047","motif":"버드 아일랜드","hook":"새들의 섬을 지켜라","keys":["애니메이션","가족","개봉 예정"]}},{"code":"20156759","title":"탠저린","titleEn":"Tangerine","genre":"코미디, 드라마","rating":"청소년관람불가","runtime":"87분","tag":"재개봉·기념상영","formats":["2D"],"year":"2015","releaseDate":"2018-01-25","director":"션 베이커","synopsis":"크리스마스 이브, LA 도심에 탱탱볼 같은 그녀들이 떴다! 어디로 튈지 모르는 사랑스러운 트랜스젠더 ‘신디’는 자신이 자리를 비운 사이 그녀의 남자친구 ‘체스터’가 진짜 여자(!)와 바람을 피웠다는 사실을 알게 된다. 신디와 그녀의 절친 ‘알렉산드라’는 이 추문의 진상을 파헤치기 위해 LA 거리를 휘젓고 다닌다. 크리스마스 이브에 시작된 골 때리는 그녀들의 바람둥이 소탕 작전, 과연 성공할 수 있을까?","dailyRank":25,"dailyAudience":167,"dailyCumAudience":4435,"weeklyRank":null,"weeklyAudience":null,"art":{"pattern":"neon","palette":["#3a1a08","#7a3c10","#140703"],"accent":"#fdba74","motif":"LA 노을","hook":"햇빛과 장난이 섞인 하루","keys":["코미디","드라마","인디"]}},{"code":"20267586","title":"뉘른베르크","titleEn":"Nuremburg","genre":"드라마, 스릴러","rating":"15세이상관람가","runtime":"148분","tag":"최근 개봉","formats":["2D"],"year":"2025","releaseDate":"2026-12-02","director":"제임스 밴더빌트","synopsis":"1946년 9월 30일, 세계가 주목하는 단 하나의 재판! 과거 나치 전당 집회가 열리던 뉘른베르크에서세계 최초 국제군사재판이 시작된다! 히틀러의 죽음과 동시에, 제2차 세계대전이 끝이 난다. 미국, 소련, 영국 등 연합군은 나치 전범의 죄를 규명하기 위해 독일로 향한다. 미 육군 소속 대위이자 정신과 의사 '더글러스 켈리'(라미 말렉)는생존한 나치 고위 인사의 정신 상태를 평가하라는 특명을 받는다. 특히, “히틀러 후계자 '헤르만 괴링'(러셀 크로우)을 면밀히 분석하는 것!”좁은 교도소 안에서도 냉철하고 오만한 괴링은 교활한 심리전으로켈리의 정신을 조정하고, 켈리는 독재자 괴링의 매력에 빠져드는데.. 인류 최악의 학살자 '괴링', 그는 절대 악인가? 평범한 인간인가?","dailyRank":26,"dailyAudience":153,"dailyCumAudience":22817,"weeklyRank":16,"weeklyAudience":7704,"art":{"pattern":"stage","palette":["#1f1f24","#3a3a42","#0a0a0d"],"accent":"#fcd34d","motif":"법정의 빛","hook":"기록과 증언이 남는 방","keys":["드라마","재판","역사"]}},{"code":"20261782","title":"프로젝트 헤일메리","titleEn":"PROJECT HAIL MARY","genre":"SF","rating":"12세이상관람가","runtime":"156분","tag":"상영 중","formats":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-03-18","director":"필 로드","synopsis":"죽어가는 태양, 종말 위기에 놓인 지구. 인류의 운명을 건 단 하나의 미션. 그의 마지막 임무가 시작된다! 눈을 떠보니 아득한 우주의 한가운데에서 깨어난중학교 과학교사 ‘그레이스’는희미한 기억 속에서 자신이 죽어가는 태양으로부터지구와 인류를 살릴 마지막 희망으로이곳에 왔다는 사실을 알게 된다. 잃어버린 기억으로 인해 모든 것이 혼란스러운 상황에서‘그레이스’는 우연히 우주 한복판에서같은 목적으로 온 뜻밖의 존재 ‘로키’를 만나게 되고‘그레이스’와 ‘로키’는 각 두 행성의 운명을 건마지막 미션을 수행하러 떠나게 되는데…","dailyRank":29,"dailyAudience":110,"dailyCumAudience":2936196,"weeklyRank":24,"weeklyAudience":5803,"art":{"pattern":"orbit","palette":["#0a1830","#1b3a63","#03080f"],"accent":"#fbbf24","motif":"우주 실험실","hook":"우주에서 혼자 남은 실험","keys":["SF","IMAX","생존"]}},{"code":"20136511","title":"행잉록에서의 소풍: 디렉터스 컷","titleEn":"Picnic at Hanging Rock(Director’s Cut, 4K Restoration)","genre":"드라마, 미스터리","rating":"12세이상관람가","runtime":"107분","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"1975","releaseDate":"2026-12-09","director":"피터 위어","synopsis":"1900년 2월 14일 밸런타인데이. 사립 여학교 애플야드 학생들이거대 화산암인 행잉록으로 소풍을 떠난다.12시 정각, 모든 시계가 멈추자묘한 해방감에 젖은 소녀들이 홀린 듯암벽을 올라 흔적도 없이 사라진다.","dailyRank":30,"dailyAudience":109,"dailyCumAudience":5558,"weeklyRank":30,"weeklyAudience":4106,"art":{"pattern":"mist","palette":["#182a20","#2f4a33","#080f0a"],"accent":"#bef264","motif":"숲의 소풍","hook":"영원히 끝나지 않을 듯한 소풍","keys":["드라마","미스터리","필름"]}},{"code":"20070670","title":"크리스마스에 기적을 만날 확률","titleEn":"Tokyo Godfathers","genre":"애니메이션, 드라마, 액션","rating":"12세이상관람가","runtime":"91분","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2003","releaseDate":"2007-12-12","director":"곤 사토시","synopsis":"까칠한 아저씨 긴과 여자를 꿈꾸는 남자 하나, 십대 가출 소녀 미유키는하루하루 대충 살아가는 홈리스들. 흰 눈이 내리는 화이트 크리스마스에도언제나처럼 쓰레기를 뒤지던 그들은 버려진 갓난 아기를 발견한다. 아이에게 ‘키요코’라는 이름까지 지어주며 졸지에 ‘대부’가 된 세 사람. 키요코가 하늘이 보내준 천사라 생각해아기 천사에게 따뜻한 집을 찾아주겠다는 불타는 사명감으로 길을 나서는데... 과연 긴과 하나, 미유키는 키요코를 무사히 부모 품에 안겨줄 수 있을까? 크리스마스날 밤, 도쿄 뒷골목의 홈리스 3인방에게마법 같은 기적이 일어난다!","dailyRank":31,"dailyAudience":106,"dailyCumAudience":27234,"weeklyRank":41,"weeklyAudience":2755,"art":{"pattern":"festive","palette":["#0e2418","#1c5230","#05100a"],"accent":"#fde68a","motif":"크리스마스 이브","hook":"기적을 기다리는 밤","keys":["애니메이션","크리스마스","필름"]}},{"code":"20242837","title":"왕과 사는 남자","titleEn":"The King's Warden","genre":"사극, 드라마","rating":"12세이상관람가","runtime":"116분","tag":"상영 중","formats":["필름","2D"],"year":"2025","releaseDate":"2026-02-04","director":"장항준","synopsis":"“나는 이제 어디로 갑니까…”계유정난이 조선을 뒤흔들고어린 왕 이홍위는 왕위에서 쫓겨나 유배길에 오른다. “무슨 수를 쓰더라도 그 대감을 우리 광천골로 오게 해야지”한편, 강원도 영월 산골 마을 광천골의 촌장 엄흥도는먹고 살기 힘든 마을 사람들을 위해 청령포를 유배지로 만들기 위해 노력한다. 그러나 촌장이 부푼 꿈으로 맞이한 이는 왕위에서 쫓겨난 이홍위였다. 유배지를 지키는 보수주인으로서 그의 모든 일상을 감시해야만 하는 촌장은삶의 의지를 잃어버린 이홍위가 점점 신경 쓰이는데…1457년 청령포, 역사가 지우려 했던 이야기<왕과 사는 남자>","dailyRank":32,"dailyAudience":98,"dailyCumAudience":16937129,"weeklyRank":72,"weeklyAudience":646,"art":{"pattern":"palace","palette":["#231c26","#463149","#0f0b12"],"accent":"#e7c07a","motif":"궁 · 달빛","hook":"궁 안의 밤은 길다","keys":["사극","드라마","필름"]}},{"code":"20268126","title":"청어","titleEn":"Blue Fish","genre":"액션, 드라마","rating":"15세이상관람가","runtime":"111분","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-09","director":"이상훈","synopsis":"남들이 꺼리는 일을 대신 해주며 사는 양아치 광수. 절름발이라는 이유로 세상이 등을 돌리자, 그는 먼저 세상을 버렸다. 그런 그에게 어느 날, 말 못 하는 여자 연정이 빨대 꽂힌 요구르트를 건넨다. 아무것도 바라지 않는 그 친절에 단단하던 벽이 흔들리기 시작한다. 하지만 조직의 이권 다툼은 거세지고, 쓰고 버려지는 존재에 불과했던 광수는 선택의 기로에 선다. 모른 척하면 그만인 일 그러나 끝내 발이 움직인다. 목에 걸린 가시처럼, 뱉지도 삼키지도 못한 채짓밟히는 것이 익숙했던 남자가처음으로 지키고 싶은 것이 생겼다.","dailyRank":32,"dailyAudience":98,"dailyCumAudience":10775,"weeklyRank":15,"weeklyAudience":7923,"art":{"pattern":"noir","palette":["#14232c","#244252","#050c11"],"accent":"#94a3b8","motif":"항구 느와르","hook":"부두에서 시작되는 액션","keys":["액션","드라마","한국"]}},{"code":"20218904","title":"코다","titleEn":"CODA","genre":"드라마","rating":"12세이상관람가","runtime":"111분","tag":"재개봉·기념상영","formats":["2D"],"year":"2021","releaseDate":"2021-08-31","director":"션 헤이더","synopsis":"다시, 음악의 마법에 빠질 시간! 가장 조용한 세상에서 시작된 여름의 노래!24/7 함께 시간을 보내며 소리를 들을 수 없는 가족을 세상과 연결하는 코다 '루비'는짝사랑하는 '마일스'를 따라간 합창단에서 노래하는 기쁨과 숨겨진 재능을 알게 된다. 합창단 선생님의 도움으로 마일스와의 듀엣 콘서트와 버클리 음대 오디션의 기회까지 얻지만자신 없이는 어려움을 겪게 될 가족과 노래를 향한 꿈 사이에서 루비는 망설이는데…","dailyRank":35,"dailyAudience":91,"dailyCumAudience":85099,"weeklyRank":null,"weeklyAudience":null,"art":{"pattern":"waves","palette":["#0b2b2a","#12524a","#03110f"],"accent":"#5eead4","motif":"바다 마을","hook":"소리가 없는 바다, 들리는 노래","keys":["드라마","가족","성장"]}},{"code":"20268911","title":"밤을 기다리는 사람들","titleEn":"NIGHTHAWKS","genre":"SF, 드라마","rating":"15세이상관람가","runtime":"60분","tag":"이번 주 개봉","formats":["2D"],"year":"2023","releaseDate":"2026-12-16","director":"윤유경, 조성환","synopsis":"[인져리 타임]도시 외곽의 한적한 카페. 환각에 시달리며 약에 의존하는 아르바이트생 성수는 기묘한 행색의 손님 아빈을 만난다. 두 번의 죽음을 넘긴 뒤 특별한 힘을 갖게 된 아빈은 자신과 같은 능력자들을 지우려는 세력의 존재를 알리며 성수에게 보호를 부탁한다. [언 땅에 사과나무 심기]탱고 음악이 흐르는 우주선에서 깨어난 코드네임 09는 생명체를 사살하라는 임무를 띠고 들어온 초짜 침입자 P와 마주한다. 작전 수행을 노리던 P에게 그는 오히려 세상과 살아남는 법을 일러주고, 끝내 사랑했던 여인을 위해 키운 사과나무의 새싹을 건네며 우주선과 함께 사라진다.","dailyRank":36,"dailyAudience":90,"dailyCumAudience":339,"weeklyRank":132,"weeklyAudience":150,"art":{"pattern":"orbit","palette":["#171a3c","#2b2f66","#080a1c"],"accent":"#a5b4fc","motif":"밤과 궤도","hook":"밤이 오면 시작되는 이야기","keys":["SF","옴니버스","단편"]}},{"code":"20259781","title":"토이 스토리 5","titleEn":"Toy Story 5","genre":"애니메이션, 어드벤처, 코미디","rating":"전체관람가","runtime":"101분","tag":"상영 중","formats":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-06-17","director":"앤드류 스탠튼","synopsis":"","dailyRank":37,"dailyAudience":87,"dailyCumAudience":2952202,"weeklyRank":null,"weeklyAudience":null,"art":{"pattern":"toy","palette":["#0f2f5c","#1c5a8c","#061426"],"accent":"#fbbf24","motif":"장난감 상자","hook":"장난감에게도 다음 장면이 있다","keys":["애니메이션","가족","4D"]}},{"code":"20244970","title":"슬픈 열대","titleEn":"Tristes Tropiques","genre":"액션","rating":"청소년관람불가","runtime":"107분","tag":"최근 개봉","formats":["2D","4D"],"year":"2025","releaseDate":"2026-11-25","director":"박훈정","synopsis":"사부의 죽음 이후 슬픈 열대가 피로 물들기 시작했다! 버려진 아이들을 킬러로 키워낸 조직 ‘슬픈 열대’의 절대자 ‘사부’가 살해당했다. 정글을 지배하던 공포의 대상이 사라지자, 형제처럼 자란 조직원들 사이에 균열과 의심이 걷잡을 수 없이 번져가고그 틈을 타 오랜 동업자들마저 그의 빈자리를 차지하기 위해 움직이기 시작하는데...","dailyRank":38,"dailyAudience":84,"dailyCumAudience":224297,"weeklyRank":8,"weeklyAudience":25331,"art":{"pattern":"fire","palette":["#2a0d0d","#5c1a12","#0f0303"],"accent":"#fb7185","motif":"격투의 열기","hook":"주먹과 상처의 시간","keys":["액션","누아르","4D"]}},{"code":"20133585","title":"인사이드 르윈","titleEn":"Inside Lewyn Davis","genre":"드라마","rating":"15세이상관람가","runtime":"104분","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2013","releaseDate":"2014-01-29","director":"조엘 코엔, 에단 코엔","synopsis":"1961년 뉴욕, 포크 음악의 열기가 가득했던 그리니치빌리지. 기타 한 대가 전부인 무명 포크 뮤지션 ‘르윈 데이비스’는 팔리지 않는 음반과 텅 빈 주머니를 안고 오늘도 친구들의 소파를 전전한다. 뜻하지 않게 동행하게 된 고양이 한 마리, 그리고 좀처럼 풀리지 않는 인생. 음악을 계속할 수도, 그렇다고 포기할 수도 없는 ‘르윈’은마지막 희망을 품고 시카고로 향하는데…차가운 뉴욕의 겨울, 끝나지 않은 그의 노래가 다시 시작된다! *2013 칸 국제영화제 심사위원 대상 수상 & 황금종려상 노미네이트*2013 햄프턴 국제영화제 Breakthrough performer 수상 – 오스카 아이삭 (르윈 데이비스 役)*2013 뉴욕영화제 Grand Marnier Fellowship Awards 최우수작품상 노미네이트*2013 함부르크 영화제 Art Cinema Award 노미네이트*2012 햄프턴 국제영화제 Breakthrough performer 수상 – 아담 드라이버 (알 코디 役)","dailyRank":39,"dailyAudience":80,"dailyCumAudience":118323,"weeklyRank":32,"weeklyAudience":3856,"art":{"pattern":"stage","palette":["#241a12","#46301c","#0c0803"],"accent":"#d6b370","motif":"포크 클럽 무대","hook":"무대 위의 노래가 실패를 버틴다","keys":["드라마","음악","필름"]}},{"code":"20030404","title":"러브 액츄얼리","titleEn":"Love Actually","genre":"멜로/로맨스, 드라마, 코미디","rating":"15세이상관람가","runtime":"130분","tag":"재개봉·기념상영","formats":["필름","2D"],"year":"2003","releaseDate":"2003-12-05","director":"리차드 커티스","synopsis":"크리스마스를 5주 앞둔 런던. 서로 다른 모습으로 찾아온 사랑이하나둘 이어지기 시작하는데... “크리스마스니까요. 크리스마스엔 진심을 말해야 하잖아요.” 올해 크리스마스, 당신은 어떤 사랑을 기대하고 있나요?","dailyRank":41,"dailyAudience":77,"dailyCumAudience":328956,"weeklyRank":null,"weeklyAudience":null,"art":{"pattern":"festive","palette":["#2a0f18","#6b1d2e","#12060a"],"accent":"#fda4af","motif":"크리스마스 로맨스","hook":"겨울 런던, 아홉 개의 사랑","keys":["로맨스","크리스마스","필름"]}},{"code":"20269386","title":"작전명 나이트폴","titleEn":"Knightfall","genre":"액션","rating":"15세이상관람가","runtime":"82분","tag":"이번 주 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-17","director":"정보 없음","synopsis":"전직 스파이캐처 찰스 나이트는이미 그 바닥을 떠난 사람이었다. 그러나, 어느 날 과학자인 딸 로스가 암살자들의 표적이 된다. 도난당한 가방을 열 수 있는 유일한 키가 그녀의 손에 있기 때문. 가방 안에 든 것은 인공적으로 만들어진 생물학 무기. 등을 돌렸던 아버지와 딸은 다시 서로를 믿고 적에게 맞서야 한다. 하지만 무너진 신뢰를 회복할 시간도 없이추격자들이 들이닥치며 현장을 아수라장으로 만드는데…","dailyRank":43,"dailyAudience":73,"dailyCumAudience":73,"weeklyRank":null,"weeklyAudience":null,"art":{"pattern":"neon","palette":["#141821","#1f2a3a","#07090d"],"accent":"#f87171","motif":"야간 작전","hook":"해가 지면 작전이 시작된다","keys":["액션","추격","느와르"]}},{"code":"20267121","title":"헝거게임 50번째 추첨의 날","titleEn":"The Hunger Games: Sunrise on the Reaping","genre":"액션, 스릴러, 어드벤처","rating":"15세이상관람가","runtime":"158분","tag":"최근 개봉","formats":["2D","4D","DOLBYCINEMA"],"year":"2025","releaseDate":"2026-11-18","director":"프란시스 로렌스","synopsis":"시스템을 파괴하고 게임의 룰을 바꿔라캐피톨을 비웃어 ‘역대 최하점’을 받은 흙수저 소년 헤이미치. 모두가 소년이 가장 먼저 죽을 것이라며 돈을 걸 때, 1점짜리 천재의 머릿속엔 이미 데스게임의 룰을 부술 완벽한 설계가 끝나 있었다. 생존율 0%, 맹독의 숲에 던져진 48명의 희생양, 오직 완력만 믿고 돌진하는 엘리트들 사이에서 헤이미치의 진짜 사냥감은 다른 참가자가 아닌 ‘시스템’ 그 자체다. 무기는 필요 없다. 오직 지능으로 판을 지배하는 1점짜리 천재의 뇌지컬 생존기가 폭발한다.","dailyRank":44,"dailyAudience":72,"dailyCumAudience":210695,"weeklyRank":9,"weeklyAudience":21803,"art":{"pattern":"fire","palette":["#241206","#5c2a0c","#0d0502"],"accent":"#f59e0b","motif":"추첨의 날","hook":"추첨이 운명을 가른다","keys":["액션","디스토피아","DOLBY"]}},{"code":"20250654","title":"오디세이","titleEn":"The Odyssey","genre":"액션, 드라마, 어드벤처","rating":"15세이상관람가","runtime":"172분","tag":"상영 중","formats":["2D","4D","IMAX","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-08-05","director":"크리스토퍼 놀란","synopsis":"이 시대 영화계 최고의 거장 크리스토퍼 놀란 감독의 새로운 신화인류 최고의 고전 [오디세이아]가 스크린에 펼쳐진다! 10년간 이어진 트로이 전쟁을 승리로 이끈 영웅 '오디세우스'(맷 데이먼)는 왕의 부재를 틈타 침탈과 권력 다툼이 벌어진 왕국에서 그를 기다리고 있는 아내 '페넬로페'(앤 해서웨이)와 아들 '텔레마코스'(톰 홀랜드)에게 돌아가기 위한 여정에 나선다. 그러나 신들의 분노를 산 그의 귀환 앞에는 거대한 폭풍과 괴물들, 그리고 거스를 수 없는 운명의 시련이 기다리고 있는데… \"누구도 나의 귀향을 막을 수 없어. 신들조차도\"","dailyRank":48,"dailyAudience":70,"dailyCumAudience":12383643,"weeklyRank":18,"weeklyAudience":7393,"art":{"pattern":"voyage","palette":["#081b2c","#123a54","#02080f"],"accent":"#67e8f9","motif":"항해 · 별","hook":"긴 항해 끝에 만나는 것","keys":["어드벤처","IMAX","대서사"]}},{"code":"20265062","title":"룩백","titleEn":"Look Back","genre":"드라마","rating":"전체관람가","runtime":"100분","tag":"상영 중","formats":["2D","DOLBYCINEMA"],"year":"2026","releaseDate":"2026-10-08","director":"고레에다 히로카즈","synopsis":"학교 신문에서 네컷 만화를 그리는 자신만만한 소녀 ‘후지노’와그를 동경하지만 세상 밖이 두려워 방 안에 틀어박힌 외톨이 ‘쿄모토’. “너는 왜 만화를 그리는 거야?”만화가 세상의 전부였던 그 시절, 두 소녀의 사계절이 눈부신 색깔로 채워지기 시작한다.","dailyRank":72,"dailyAudience":31,"dailyCumAudience":184845,"weeklyRank":29,"weeklyAudience":4128,"art":{"pattern":"mist","palette":["#2a2620","#4a4034","#12100c"],"accent":"#fcd34d","motif":"돌아보는 빛","hook":"지나온 시간을 천천히 돌아본다","keys":["드라마","회고","돌비시네마"]}},{"code":"20264836","title":"머지않아, 이별입니다","titleEn":"Until We Meet Again","genre":"드라마","rating":"12세이상관람가","runtime":"124분","tag":"최근 개봉","formats":["2D"],"year":"2026","releaseDate":"2026-12-02","director":"미키 타카히로","synopsis":"눈에 보이잖아요, 돌아가신 분의 모습이. 그 능력을 빌려주세요. 오늘도 불합격 통보를 받은 취준생 미소라는조문을 간 장례식장에서 한 임산부와 눈이 마주친다. 영혼이 보이는 것을 감추고 살아온 미소라는한눈에 그녀가 이 세상 사람이 아님을 눈치챘지만두고 온 물건을 찾아 달라는 거절 할 수 없는 부탁을 받게 된다. 미소라는 식을 준비 중인 장례 플래너 레이지에게차마 고인의 부탁이라는 것을 밝히지 못한 채 어렵게 말을 전한다. 그러나 미소라의 특별함을 단번에 알아본 레이지는고인의 못다 한 이야기를 들어줄 유일한 적임자로 그녀를 스카우트한다. 영혼을 보는 신입 장례 플래너 미소라와 베테랑 선배 레이지는떠나는 이들과 남겨진 사람들의 마음에 매듭을 지어주는가장 특별하고 아름다운 이별을 준비하게 되는데…","dailyRank":97,"dailyAudience":12,"dailyCumAudience":34121,"weeklyRank":12,"weeklyAudience":12586,"art":{"pattern":"blossom","palette":["#2a2028","#52414f","#100b10"],"accent":"#fbcfe8","motif":"이별의 계절","hook":"머지않아, 안녕","keys":["드라마","이별","일본"]}},{"code":"20264957","title":"폴2: 데드포인트","titleEn":"Fall 2: Deadpoint","genre":"스릴러, 액션","rating":"15세이상관람가","runtime":"98분","tag":"최근 개봉","formats":["2D","4D"],"year":"2026","releaseDate":"2026-11-11","director":"마이클 스피어리그, 피터 스피어이그","synopsis":"고도 제한 해제숨쉬기조차 힘든 해발 3,300m수십 년간 출입이 금지된가장 위험한 산, '콴'. 한 번의 실수가죽음으로 이어지는 곳. 이곳에선 비명마저 공중분해 된다.11월, 버틸 자신 있는가?","dailyRank":128,"dailyAudience":2,"dailyCumAudience":305526,"weeklyRank":14,"weeklyAudience":9014,"art":{"pattern":"fire","palette":["#1a1414","#3d2626","#080404"],"accent":"#f97316","motif":"추격의 불꽃","hook":"데드포인트를 넘는 추격","keys":["스릴러","액션","4D"]}},{"code":"20236295","title":"듄: 파트2","titleEn":"Dune: Part Two","genre":"액션","rating":"12세이상관람가","runtime":"165분","tag":"재개봉·기념상영","formats":["2D","4D","IMAX","ScreenX","DOLBYCINEMA"],"year":"2024","releaseDate":"2024-02-28","director":"드니 빌뇌브","synopsis":"황제의 모략으로 멸문한 가문의 유일한 후계자 폴. (티모시 샬라메) 어머니 레이디 제시카(레베카 퍼거슨)와 간신히 목숨만 부지한 채 사막으로 도망친다. 그곳에서 만난 반란군들과 숨어 지내다 그들과 함께 황제의 모든 것을 파괴할 전투를 준비한다. 한편 반란군들의 기세가 높아질수록 불안해진 황제와 귀족 가문은 잔혹한 암살자 페이드 로타(오스틴 버틀러)를 보내 반란군을 몰살하려 하는데…2월, 운명의 반격이 시작된다!","dailyRank":null,"dailyAudience":null,"dailyCumAudience":null,"weeklyRank":13,"weeklyAudience":12408,"art":{"pattern":"dune","palette":["#3a2410","#7a4a1c","#160c04"],"accent":"#f59e0b","motif":"사막 · 스파이스","hook":"모래 행성의 서막","keys":["액션","IMAX","4D"]}},{"code":"20269088","title":"듄: 파트 2 특별판","titleEn":"Dune: Part Two","genre":"액션","rating":"12세이상관람가","runtime":"175분","tag":"재개봉·기념상영","formats":["2D","IMAX"],"year":"2024","releaseDate":"2026-12-02","director":"드니 빌뇌브","synopsis":"황제의 모략으로 멸문한 가문의 유일한 후계자 폴. (티모시 샬라메) 어머니 레이디 제시카(레베카 퍼거슨)와 간신히 목숨만 부지한 채 사막으로 도망친다. 그곳에서 만난 반란군들과 숨어 지내다 그들과 함께 황제의 모든 것을 파괴할 전투를 준비한다. 한편 반란군들의 기세가 높아질수록 불안해진 황제와 귀족 가문은 잔혹한 암살자 페이드 로타(오스틴 버틀러)를 보내 반란군을 몰살하려 하는데…운명의 반격이 시작된다!","dailyRank":null,"dailyAudience":null,"dailyCumAudience":null,"weeklyRank":10,"weeklyAudience":19186,"art":{"pattern":"dune","palette":["#33230f","#6b451c","#120a04"],"accent":"#fcd34d","motif":"사막 · 스파이스","hook":"모래와 운명이 겹치는 시간","keys":["액션","특별판","IMAX"]}},{"code":"20249832","title":"미망교실","titleEn":"Classroom Delusions","genre":"미스터리, 드라마","rating":"15세이상관람가","runtime":"102분","tag":"개봉 예정","formats":["2D"],"year":"2025","releaseDate":"2026-12-23","director":"서은영","synopsis":"평범했던 어느 오후, 한 고등학교에서 폭탄이 터졌다. 사건 이후 교실에 남겨진 것은산산이 흩어진 기억과끝내 풀리지 않는 소년의 죽음. \"왜 그랬대요? \"저마다 다른 기억과 증언이 쌓일수록사건의 진실은 점점 모호해지는데…모두가 보았지만, 아무도 몰랐던난제인간의 수수께끼가 시작된다!","dailyRank":null,"dailyAudience":null,"dailyCumAudience":null,"weeklyRank":96,"weeklyAudience":372,"art":{"pattern":"noir","palette":["#1a1a2a","#333350","#07070f"],"accent":"#a5b4fc","motif":"교실의 그림자","hook":"닫힌 교실의 미스터리","keys":["미스터리","드라마","개봉 예정"]}},{"code":"20268588","title":"파더랜드","titleEn":"Fatherland","genre":"드라마","rating":"15세이상관람가","runtime":"82분","tag":"개봉 예정","formats":["2D"],"year":"2026","releaseDate":"2026-12-23","director":"파벨 파블리코프스키","synopsis":"1949년, 반으로 갈라진 조국, 두 개의 괴테상노벨문학상을 수상한 대문호 토마스 만긴 망명 생활을 마치고, 양측 독일에서의 괴테상 수상을 위한 여정을 시작한다서쪽 프랑크푸르트에서 동쪽 바이마르까지그의 딸 에리카 만과 함께 그러나 뜻밖의 전언이 도착한 날, 두 사람의 여정은 걷잡을 수 없이 흔들리기 시작하는데...16년 만의 귀향, 그곳은 여전히 집일까?","dailyRank":null,"dailyAudience":null,"dailyCumAudience":null,"weeklyRank":121,"weeklyAudience":198,"art":{"pattern":"mist","palette":["#1c2226","#37424a","#080b0d"],"accent":"#cbd5e1","motif":"안개의 땅","hook":"안개 너머의 조용한 풍경","keys":["드라마","유럽","개봉 예정"]}}],"theaters":[{"code":"001106","name":"CGV 불광","region":"서울","district":"은평구","chain":"CGV"},{"code":"001121","name":"롯데시네마 건대입구","region":"서울","district":"광진구","chain":"롯데시네마"},{"code":"001034","name":"CGV 여의도","region":"서울","district":"영등포구","chain":"CGV"},{"code":"001158","name":"CGV 영등포","region":"서울","district":"영등포구","chain":"CGV"},{"code":"001267","name":"메가박스 상암월드컵경기장","region":"서울","district":"마포구","chain":"메가박스"},{"code":"001088","name":"CGV 용산아이파크몰","region":"서울","district":"용산구","chain":"CGV"},{"code":"001154","name":"CGV 왕십리","region":"서울","district":"성동구","chain":"CGV"},{"code":"001003","name":"메가박스 코엑스","region":"서울","district":"강남구","chain":"메가박스"},{"code":"001099","name":"CGV 피카디리1958","region":"서울","district":"종로구","chain":"CGV"},{"code":"001224","name":"롯데시네마 월드타워","region":"서울","district":"송파구","chain":"롯데시네마"},{"code":"001205","name":"CGV 신촌아트레온","region":"서울","district":"서대문구","chain":"CGV"},{"code":"001127","name":"CGV 대학로","region":"서울","district":"종로구","chain":"CGV"},{"code":"001112","name":"메가박스 목동","region":"서울","district":"양천구","chain":"메가박스"},{"code":"001096","name":"롯데시네마 강동","region":"서울","district":"강동구","chain":"롯데시네마"},{"code":"001016","name":"CGV 강변","region":"서울","district":"광진구","chain":"CGV"},{"code":"001248","name":"씨네큐 신도림","region":"서울","district":"구로구","chain":"씨네큐"},{"code":"002011","name":"CGV 야탑","region":"경기","district":"성남시","chain":"CGV"},{"code":"001192","name":"CGV 의정부","region":"경기","district":"의정부시","chain":"CGV"},{"code":"002223","name":"메가박스 하남스타필드","region":"경기","district":"하남시","chain":"메가박스"},{"code":"002126","name":"CGV 일산","region":"경기","district":"고양시","chain":"CGV"},{"code":"002150","name":"CGV 소풍","region":"경기","district":"부천시","chain":"CGV"},{"code":"002229","name":"메가박스 고양스타필드","region":"경기","district":"고양시","chain":"메가박스"},{"code":"002185","name":"CGV 동탄","region":"경기","district":"화성시","chain":"CGV"},{"code":"002125","name":"CGV 신세계경기","region":"경기","district":"용인시","chain":"CGV"},{"code":"002179","name":"CGV 평촌","region":"경기","district":"안양시","chain":"CGV"},{"code":"002010","name":"CGV 오리","region":"경기","district":"성남시","chain":"CGV"},{"code":"005043","name":"CGV 천안펜타포트","region":"충남","district":"천안시","chain":"CGV"},{"code":"005064","name":"CGV 천안터미널","region":"충남","district":"천안시","chain":"CGV"},{"code":"005045","name":"롯데시네마 아산터미널","region":"충남","district":"아산시","chain":"롯데시네마"},{"code":"005072","name":"롯데시네마 천안청당","region":"충남","district":"천안시","chain":"롯데시네마"},{"code":"005021","name":"메가박스 공주","region":"충남","district":"공주시","chain":"메가박스"},{"code":"005066","name":"CGV 논산","region":"충남","district":"논산시","chain":"CGV"},{"code":"005073","name":"CGV 아산","region":"충남","district":"아산시","chain":"CGV"},{"code":"005027","name":"CGV 천안","region":"충남","district":"천안시","chain":"CGV"},{"code":"005071","name":"롯데시네마 천안불당","region":"충남","district":"천안시","chain":"롯데시네마"},{"code":"005023","name":"메가박스 천안","region":"충남","district":"천안시","chain":"메가박스"},{"code":"005068","name":"롯데시네마 당진","region":"충남","district":"당진군","chain":"롯데시네마"},{"code":"005049","name":"CGV 서산","region":"충남","district":"서산시","chain":"CGV"},{"code":"005053","name":"인디플러스 천안","region":"충남","district":"천안시","chain":"독립·기타"},{"code":"005054","name":"천안인생극장","region":"충남","district":"천안시","chain":"독립·기타"},{"code":"013036","name":"대전독립영화전용관 씨네인디U","region":"대전","district":"중구","chain":"독립·기타"},{"code":"013026","name":"CGV 대전터미널","region":"대전","district":"동구","chain":"CGV"},{"code":"013037","name":"메가박스 대전현대아울렛","region":"대전","district":"유성구","chain":"메가박스"},{"code":"013007","name":"롯데시네마 대전(백화점)","region":"대전","district":"서구","chain":"롯데시네마"},{"code":"013038","name":"메가박스 대전신세계 아트앤사이언스","region":"대전","district":"유성구","chain":"메가박스"},{"code":"013033","name":"메가박스 대전중앙로","region":"대전","district":"중구","chain":"메가박스"},{"code":"013019","name":"대전아트시네마","region":"대전","district":"동구","chain":"독립·기타"},{"code":"013012","name":"CGV 대전","region":"대전","district":"중구","chain":"CGV"},{"code":"013032","name":"롯데시네마 대전센트럴","region":"대전","district":"서구","chain":"롯데시네마"},{"code":"013027","name":"CGV 대전가오","region":"대전","district":"동구","chain":"CGV"},{"code":"013030","name":"CGV 대전탄방","region":"대전","district":"서구","chain":"CGV"},{"code":"013029","name":"CGV 유성노은","region":"대전","district":"유성구","chain":"CGV"},{"code":"011020","name":"메가박스 부산극장","region":"부산","district":"중구","chain":"메가박스"},{"code":"011027","name":"CGV 동래","region":"부산","district":"동래구","chain":"CGV"},{"code":"011044","name":"CGV 센텀시티","region":"부산","district":"해운대구","chain":"CGV"},{"code":"011009","name":"롯데시네마 부산본점","region":"부산","district":"부산진구","chain":"롯데시네마"},{"code":"011045","name":"CGV 아시아드","region":"부산","district":"연제구","chain":"CGV"},{"code":"011054","name":"롯데시네마 광복","region":"부산","district":"중구","chain":"롯데시네마"},{"code":"011007","name":"CGV 서면","region":"부산","district":"부산진구","chain":"CGV"},{"code":"011034","name":"CGV 대연","region":"부산","district":"남구","chain":"CGV"}],"grades":[{"key":"C","name":"일반","desc":"홀로그램 없는 매트 카드"},{"key":"R","name":"레어","desc":"은은한 메탈릭 보더"},{"key":"SR","name":"슈퍼레어","desc":"프리즘 포일 홀로그램"},{"key":"SSR","name":"울트라레어","desc":"골드·무지개 홀로그램"}]}</script>
+
+  </div>
+</section>
+
+<section class="hub-sec" id="about" data-sec="about">
+  <div class="wrap hub-sec-head">
+    <span class="hub-num">06</span>
+    <div class="hub-sec-t"><h2 class="display">소개</h2><p>이번주극장은 공공데이터로 만든 독립 서비스입니다. 예매·결제를 대행하지 않고, 포스터·스틸·극장 로고를 쓰지 않습니다.</p></div>
+    <a class="hub-only" href="about/">이 영역만 크게 보기 →</a>
+  </div>
+  <div class="wrap hub-body">
+    <div class="grid grid-3">
+      <div class="side-panel">
+        <h3>데이터</h3>
+        <ul class="note-list">
+          <li>영화 정보·박스오피스·개봉 일정 — 영화진흥위원회 KOBIS (12.17 집계, 12.18 조회)</li>
+          <li>극장 정보 — KOFIC 영화상영관정보 · 행정안전부 공공데이터</li>
+          <li>수집률: 영화 42편 · 극장 60곳 · 지역 5</li>
+        </ul>
+      </div>
+      <div class="side-panel">
+        <h3>관람 카드</h3>
+        <ul class="note-list">
+          <li>영화·날짜·극장·포맷·한 줄 기록으로 카드를 만들고 <b>내 덱</b>에 저장합니다.</li>
+          <li>카드는 영화의 장르·분위기·모티프를 도형과 색으로 그립니다. 포스터·스틸 이미지는 쓰지 않습니다.</li>
+          <li>C는 매트, R은 메탈릭 보더, SR·SSR은 포일 홀로그램 카드입니다.</li>
+          <li>기록은 이 브라우저에만 저장되고 로그인·결제가 없습니다.</li>
+        </ul>
+      </div>
+      <div class="side-panel">
+        <h3>예고편·앱</h3>
+        <ul class="note-list">
+          <li>공식 채널이 퍼가기를 허용한 예고편만 youtube-nocookie로 재생합니다.</li>
+          <li>휴대폰은 홈 화면에 추가하면 앱처럼 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</li>
+          <li>의견·정정은 GitHub 이슈로 받습니다.</li>
+        </ul>
       </div>
     </div>
-    <ul class="teaser-legend">
-      <li><b>First Edition</b> 이번 주 개봉작</li>
-      <li><b>Holographic Edition</b> 재개봉·기념상영</li>
-      <li><b>Screening Edition</b> 상영 중인 작품</li>
-      <li><b>Preview Edition</b> 개봉 예정작</li>
-      <li class="teaser-legend-note">링크 하나로 친구와 카드를 주고받아요</li>
-    </ul>
+    <div class="notice-box" style="margin-top:18px;">
+      <strong>예매·결제를 대행하지 않습니다.</strong> 상영시간표·회차·잔여 좌석은 각 극장 공식 페이지에서 확인해 주세요. 영화명·극장명은 각 권리자의 상표이며, 이번주극장은 특정 극장사와 무관한 독립 서비스입니다.
+    </div>
   </div>
-</section>
-
-<section class="section wrap" id="discount">
-  <div class="section-head">
-    <div><h2 class="display">관람료 아끼는 체크리스트</h2>
-      <p>조조·심야, 문화가 있는 날, 통신사·카드 혜택까지. 결제 전에 확인할 다섯 가지를 정리했습니다.</p></div>
-    <a class="link-arrow" href="specials/booking-discounts/">체크리스트 전체 →</a>
-  </div>
-  <div class="grid grid-3">
-    <div class="card" style="padding:18px"><h3>조조 · 심야</h3><p class="small muted" style="margin:8px 0 0;">이른 오전과 늦은 밤 회차가 가장 저렴한 경우가 많습니다. 기준 시간은 극장마다 달라요.</p></div>
-    <div class="card" style="padding:18px"><h3>문화가 있는 날</h3><p class="small muted" style="margin:8px 0 0;">12월은 30일(수)입니다. 참여 극장과 할인 범위는 공식 안내를 보세요.</p></div>
-    <div class="card" style="padding:18px"><h3>공식 할인권 · 제휴 카드</h3><p class="small muted" style="margin:8px 0 0;">KOFIC 할인권과 통신사·카드 혜택은 조건이 자주 바뀝니다. 예매 직전에 확인하세요.</p></div>
-  </div>
-  <p class="tiny muted" style="margin-top:14px;">이번주극장은 할인권을 판매하지 않아요. 할인 조건은 예매 전에 공식 안내를 확인해 주세요.</p>
 </section>
 
 </main>
@@ -480,6 +1553,26 @@
   </div>
 </div>
 
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="so-bg" data-search-close></div>
+  <div class="so-sheet" role="dialog" aria-modal="true" aria-labelledby="soTitle">
+    <div class="so-search" data-msearch data-ms-uid="overlaySearch">
+      <div class="so-bar">
+        <span class="so-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg></span>
+        <input id="searchOverlayInput" class="so-input ms-input" type="search" inputmode="search" autocomplete="off" placeholder="영화 제목·감독·장르·초성 (예: 어벤져스, ㅇㅂㅈㅅ, 듄)" aria-label="영화 검색" aria-controls="searchOverlayList" aria-expanded="false" aria-autocomplete="list"/>
+        <button class="so-close" type="button" data-search-close aria-label="검색 닫기">✕</button>
+      </div>
+      <div class="so-meta">
+        <h2 class="sr-only" id="soTitle">영화 검색</h2>
+        <p class="so-hint" id="searchOverlayHint">영화 42편 — 제목·영문명·감독·장르·초성으로 바로 찾습니다.</p>
+        <p class="so-keys"><kbd>↑</kbd><kbd>↓</kbd> 이동 <kbd>Enter</kbd> 열기 <kbd>Esc</kbd> 닫기</p>
+      </div>
+      <div class="so-list ms-list" id="searchOverlayList" data-ms-list role="listbox" aria-label="검색 결과" hidden></div>
+    </div>
+    <p class="so-foot tiny muted">선택하면 영화 상세·공식 예고편·캘린더 담기로 바로 이어집니다. 검색은 이 기기에서만 돌아가고 아무것도 전송하지 않습니다.</p>
+  </div>
+</div>
+
 <div class="install-bar" id="installBar" hidden>
   <div class="ib-text"><b>이번주극장을 홈 화면에</b><span id="installBarText">앱처럼 전체 화면으로 열어요.</span></div>
   <div class="ib-actions">
@@ -489,6 +1582,8 @@
 </div>
 <script src="assets/app.js" defer></script>
 <script src="assets/site.js" defer></script>
+<script src="assets/search.js" defer></script>
+<script src="assets/motion.js" defer></script>
 <script src="assets/calendar.js" defer></script>
 </body>
 </html>

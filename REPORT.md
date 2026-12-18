@@ -4,7 +4,7 @@
 
 - 기존 영시미(`yeongsimi.kr`, `-cgv-chungnam-seat-view`)와 완전히 분리된 새 서비스 **「이번주극장」**을 설계·구현했습니다. 작업 폴더는 `work/new-movie-site/`이며 기존 저장소와 `work/deploy-a/`는 수정하지 않았습니다.
 - **정적 HTML 120장**을 `build.py`로 생성하고 `docs/`에 담았습니다(GitHub Pages `/docs` 루트용). 로컬 Playwright(Chromium)로 12개 라우트 200 OK, 콘솔 에러·경고 0, pageerror 0, 실패 요청 0, 모바일 390px 가로 오버플로 0px, 카드 인터랙션 전 항목 통과를 확인했습니다. 스크린샷 18장은 `screenshots/`.
-- **GitHub 배포는 차단되었습니다.** `gh repo create`가 GitHub App(Pickle) 권한 문제로 거절되었습니다(정확한 에러 §7). 로컬 `main` 브랜치에 7개 커밋이 완성되어 있어, 쓰기 권한이 있는 계정/토큰으로 §7의 명령 2줄을 실행하면 바로 배포됩니다. 라이브 URL(`https://cfz566stzm-png.github.io/thisweek-theater/`)은 현재 404입니다.
+- **GitHub 배포는 차단되었습니다.** (→ 같은 날 오후 해소: 문서 맨 끝 ‘2026-12-18 오후’ 절 참고. 현재 라이브 200) `gh repo create`가 GitHub App(Pickle) 권한 문제로 거절되었습니다(정확한 에러 §7). 로컬 `main` 브랜치에 7개 커밋이 완성되어 있어, 쓰기 권한이 있는 계정/토큰으로 §7의 명령 2줄을 실행하면 바로 배포됩니다. 라이브 URL(`https://cfz566stzm-png.github.io/thisweek-theater/`)은 현재 404입니다.
 
 ## 2. 서비스명
 
@@ -252,3 +252,47 @@
 - 서비스 워커 캐시 키 `ibk-shell-v2 → ibk-shell-v3`.
 - README·`/about/` 관람 카드 설명을 등급 뽑기(무료·확률 공개)·포맷 필터·영화 특징 반영으로 갱신.
 - 스크린샷: `screenshots/desktop-home.png`, `desktop-home-dark.png`, `desktop-movie-detail-fold-1280x800.png`, `desktop-movie-detail-compact-light.png`, `desktop-movie-detail-compact-dark.png`, `desktop-cards.png`, `desktop-cards-full.png`, `desktop-cards-imax.png`, `desktop-card-C.png`, `desktop-card-R.png`, `desktop-card-SR.png`, `desktop-card-SSR.png`, `desktop-card-SSR-dark.png`, `desktop-movies-imax.png`, `mobile-home.png`, `mobile-cards.png`, `mobile-cards-full.png`, `mobile-card-front.png`, `mobile-card-SSR.png`, `mobile-movie-detail-fold.png` + 라이브 스크린샷 `live-*-20261218.png`.
+
+---
+
+## 2026-12-18 오후 — 통합 뷰 · 영화 검색엔진 · 카드 재디자인 (내게쓴메일함 `(쿠퍼)` uid 622·623·625)
+
+> 위 §1의 “GitHub 배포 차단·404”는 같은 날 오전 해소되었습니다. 저장소 `cfz566stzm-png/thisweek-theater`(public) + Pages(`main` `/docs`)가 살아 있고, 이 절의 변경까지 라이브에 반영했습니다.
+
+### 요청 원문
+- **uid 622**: “이번 주 캘린더내 캘린더영화극장관람 카드소개 이거를 하나로 볼 수 있게 바꿔줘”
+- **uid 623**: “이번주극장 영시미 처럼 검색엔진 만들어줘 영화관말고 영화로 애니메이션도 영시미랑 같은거 추가 해주고”
+- **uid 625**: “영화의 특징을 살려서 다시 카드 만들고 확률은 알려주지말고”
+
+### 1) 통합 뷰 (uid 622)
+- `/` 한 장에 여섯 영역을 모두 담았다: `#week`(51주차 스트립·개봉 5편·12.17 TOP 10) · `#calendar`(월간 달력 위젯·`＋ 영화 담기`·`.ics` 전체 내보내기) · `#movies`(검색·태그·포맷 필터 + 42편 타일) · `#theaters`(지역 칩 + 60곳) · `#cards`(관람 카드 앱 전체) · `#about`(데이터·카드·예고편 3패널).
+- 상단 헤더 탭이 스위처: `#siteNav`의 6개 탭을 누르면 해당 섹션으로 부드럽게 이동하고, 스크롤 스파이(`motion.js`)가 현재 영역을 `aria-current`로 표시하며 검정 알약 인디케이터(`.nav-ink`)가 스프링으로 따라 움직인다.
+- 히어로에 **‘여섯 영역 한눈에’ 지도**(`.ovc-grid`)를 넣어 한 화면에서 전체 구조를 보고 바로 뛰어들 수 있게 했다.
+- 기존 개별 URL은 그대로 살아 있고(`/week/2026-w51/`·`/calendar/`·`/movies/`·`/theaters/`·`/cards/`·`/about/`), 각 섹션의 `이 영역만 크게 보기`와 개별 페이지의 헤더 탭(`../#movies` 등)이 서로를 잇는다. `/#movies`처럼 해시로 바로 들어와도 그 영역에서 시작한다.
+- 내 캘린더·관람 카드 앱은 페이지를 복제하지 않고 같은 마크업(`calendar_page_widget`, `cards_app_html`)을 통합 뷰에서도 그대로 쓴다 — 일정 저장·덱 담기가 두 곳에서 같은 localStorage를 공유한다.
+
+### 2) 영화 검색엔진 (uid 623)
+- 영시미(`work/deploy-a/index.html`)의 구현을 먼저 읽고 같은 방식으로 만들었다: 한글 초성 변환(`CHO` 테이블), `isJamo` 판별, **점수제 정렬**(제목 일치 0 → 제목 시작 1 → 제목 포함 2 → 초성 시작 3 → 초성 포함 4 → 영문명 5 → 감독 6 → 장르·키워드 7), 조합 입력 중에도 목록만 갱신.
+- 대상은 **영화 42편**(영화관 아님). 색인은 `#searchData` JSON(제목·영문명·감독·등급·러닝타임·포맷·태그·박스오피스·모티프·키워드·예고편 ID)으로 모든 페이지에 주입.
+- 두 곳에서 동작: ① 통합 뷰 히어로·영화 섹션 검색창(`.msearch`) — 입력하는 동안 결과 드롭다운과 **42편 카드 목록을 동시에 거른다**, ② 모든 페이지 헤더 돋보기 — 같은 엔진을 검색 시트로 띄운다(↑↓·Enter·Esc, `Esc` 닫기).
+- 결과 한 줄에 **상세 링크 · ▶ 예고편 · ＋ 캘린더** 세 동작을 붙여 “선택하면 상세/예고편/캘린더 담기로 바로” 이어지게 했다(예고편은 `site.js`의 nocookie 모달, 캘린더는 `calendar.js`의 `[data-cal-movie]`를 그대로 사용).
+- 검색은 브라우저 안에서만 돌고 아무것도 전송하지 않는다.
+
+### 3) 관람 카드 재디자인 + 확률 비공개 (uid 625)
+- **확률 UI 전면 제거**: 카드 페이지의 등급 확률 목록(`#gradeOdds`)·비율 막대(`.odds-bar`)·`C 55%·R 28%·SR 13%·SSR 4%` 문구·뽑기 결과/뒷면/aria-live의 `%` 표기·‘확률 공개’ 칩·JSON-LD·meta 설명을 모두 지웠다. 추첨 가중치는 `assets/app.js`의 `GRADE_WEIGHT`(추첨 계산 전용)로 옮겨 화면·HTML·공유 URL 어디에도 숫자가 나오지 않는다. 자리에 **등급 안내**(C 매트 / R 메탈릭 보더 / SR 프리즘 포일 / SSR 골드·무지개)만 남겼다.
+- **영화 42편 각각의 특징으로 다시 그린 카드**: `data/card_motifs.json`에 영화별 `pattern`(장면 23종)·`palette`(3색)·`accent`·`motif`(모티프 이름)·`hook`(한 줄)·`keys`(키워드 2~3)를 정의하고, `assets/app.js`의 `SCENES`가 **SVG로 장면을 그린다** — 어벤져스 멀티버스 포털 / 듄 사막·스파이스 / 짱구 여름밤 등불 / 라라랜드 재즈·네온(스포트라이트+건반) / 임영웅 스타디움 골드(조명빔+응원봉) / 폭설 눈보라(설산+램프) / 아기상어 바닷속 거품 / 치이카와 인어 섬 / 헝거게임·슬픈 열대 불꽃 / 누아르(노인을 위한 나라는 없다·청어·미망교실) / 크리스마스 시즌작(러브 액츄얼리·미션산타·스크루지·아기상어) / 클래식 재개봉(이터널 선샤인·베를린 천사의 시·행잉록 소풍) 등.
+- 카드 앞면 구성: 모티프 칩 + 장르 + 관람등급 → 제목/영문명 → **장면 패널**(엠블럼, 12.17 박스오피스·누적 관객·러닝타임, 한 줄 훅, 키워드 칩, 상영 포맷 배지) → 관람일/포맷/극장 → 한 줄 기록 → 감독+뒤집기. 포스터·스틸 이미지는 쓰지 않는다(도형·색만).
+- 등급 차별화는 유지: C 매트(홀로그램 레이어 전부 `display:none`) / R 실버 프레임 / SR 프리즘 프레임+포일+스파클 / SSR 골드·무지개 프레임+광선+스파클. 숫자만 없다.
+- 영화 고르기 타일과 내 덱 미니카드에도 팔레트·모티프 한 줄을 넣어 목록에서도 영화별 개성이 보이게 했고, 카드 아래에 `다음 영화 카드 →` 버튼을 추가했다.
+
+### 4) 모션 (영시미 톤)
+- `assets/motion.js`: 스크롤 등장(`.rv` → `is-in`, IntersectionObserver), 탭 인디케이터 슬라이드, 스크롤 스파이, sticky 헤더 그림자, `--hdr` 실측(앵커 여백). 검색 시트는 페이드+스프링 시트업, 결과 드롭다운은 짧은 팝. 모두 `prefers-reduced-motion`에서 꺼진다.
+
+### 5) 검증 (로컬 Playwright Chromium · 1280×800 / 390×844)
+- 통합 뷰: 여섯 섹션 존재·순서, 영화 타일 42·극장 60, 카드 앱 임베드, 탭 이동 후 섹션 상단 도착(데스크톱 75px·모바일 113px), 탭 `aria-current`, `#theaters` 해시 진입, `/cards/`→`../#movies` 이동까지 통과.
+- 검색: `ㅇㅂㅈㅅ` → **어벤져스: 둠스데이**(초성), `듄` → 3편(듄3·듄2·듄2 특별판), `라라` → 라라랜드, `애니` → 8편. 검색어가 42편 그리드를 실제로 거르고, 태그(재개봉 13편)·포맷(IMAX) 필터 조합·초기화·0건 안내 동작.
+- 카드: `#gradeOdds`/`.odds-bar` 없음, 등급 안내 4개에 `%` 없음, 뽑기 결과 `C · 일반` 형태(숫자 없음), `#cardApp` 안에 `55%·28%·13%·4%` 문자열 0건, 장면 SVG(1,475자) 렌더, 등급 `data-grade` 부여.
+- 콘솔 에러·경고 0, pageerror 0, 실패 요청 0, 16개 라우트(데스크톱·모바일) 가로 오버플로 **0px**. 기존 7개 URL 200·내용 정상.
+- 통합 뷰에서 캘린더 일정 저장(`볼 영화 1`)과 관람 카드 덱 담기(`내 덱 1장`) 실제 동작 확인.
+- 서비스 워커 캐시 키 `ibk-shell-v3 → ibk-shell-v4`.
+- 스크린샷: `screenshots/`(라우트별 desktop-/mobile- 16장), `screenshots/hub/`(섹션별 7장×2), `screenshots/cards/`(영화별 카드 9장: 짱구·듄·임영웅·라라랜드·아기상어·폭설·어벤져스 C/SR/SSR·노인을 위한…), `screenshots/search/`(검색 드롭다운·시트 6장), 라이브 `live-*`.
