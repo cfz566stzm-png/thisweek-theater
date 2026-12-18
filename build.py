@@ -20,6 +20,7 @@ TODAY = "2026-12-18"
 WEEK_SLUG = "2026-w51"
 WEEK_RANGE = "2026.12.14 – 12.20"
 LAST_MOD = "2026-12-18"
+ASSET_V = "20261218b"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
 REPO_URL = "https://github.com/cfz566stzm-png/thisweek-theater"
 
 REGIONS = [
@@ -562,7 +563,7 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
         for obj in arr:
             ld += f'<script type="application/ld+json">{json_ld(obj)}</script>\n'
     cal_html = (calendar_modal_html(root) + calendar_data_html(root)) if cal else ""
-    cal_script = f'\n<script src="{root}assets/calendar.js" defer></script>' if cal else ""
+    cal_script = f'\n<script src="{root}assets/calendar.js?v={ASSET_V}" defer></script>' if cal else ""
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -594,7 +595,7 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 <meta name="format-detection" content="telephone=no"/>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin/>
-<link rel="stylesheet" href="{root}assets/style.css"/>
+<link rel="stylesheet" href="{root}assets/style.css?v={ASSET_V}"/>
 {head_extra}{ld}<script type="application/json" id="searchData">{search_data_json()}</script></head>
 <body{(' class="' + body_class + '"') if body_class else ''}{' data-hub="1"' if hub else ''}>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -607,10 +608,10 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 {trailer_modal_html()}
 {search_overlay_html(root)}
 {install_bar_html()}
-<script src="{root}assets/app.js" defer></script>
-<script src="{root}assets/site.js" defer></script>
-<script src="{root}assets/search.js" defer></script>
-<script src="{root}assets/motion.js" defer></script>{cal_script}
+<script src="{root}assets/app.js?v={ASSET_V}" defer></script>
+<script src="{root}assets/site.js?v={ASSET_V}" defer></script>
+<script src="{root}assets/search.js?v={ASSET_V}" defer></script>
+<script src="{root}assets/motion.js?v={ASSET_V}" defer></script>{cal_script}
 </body>
 </html>"""
 
