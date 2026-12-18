@@ -1399,10 +1399,10 @@ body.cal-lock { overflow: hidden; }
 
 /* ---------- 영화 검색 (영시미식) ---------- */
 .msearch { position: relative; margin-top: 16px; max-width: 640px; }
-.ms-ico { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--faint); pointer-events: none; }
+.ms-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--faint); pointer-events: none; }
 .ms-ico svg { width: 20px; height: 20px; }
 .ms-input {
-  width: 100%; min-height: 52px; padding: 0 48px 0 44px; border-radius: 16px;
+  width: 100%; min-height: 52px; padding: 0 48px 0 48px; border-radius: 16px;
   border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
   font-family: var(--font-sans); font-size: 15.5px; font-weight: 600; letter-spacing: -.02em;
   box-shadow: var(--shadow-1); transition: border-color .16s ease, box-shadow .18s var(--ease-out);
