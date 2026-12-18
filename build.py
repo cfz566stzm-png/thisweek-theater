@@ -641,6 +641,7 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 {header_html(root, active, hub=hub)}
 <main id="main">
+{dynamic_bar_html() if cal else ""}
 {body}
 </main>
 {footer_html(root)}
@@ -648,7 +649,6 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 {onboarding_modal_html(root)}
 {trailer_modal_html()}
 {search_overlay_html(root)}
-{install_bar_html()}
 <script src="{root}assets/app.js?v={ASSET_V}" defer></script>
 <script src="{root}assets/site.js?v={ASSET_V}" defer></script>
 <script src="{root}assets/search.js?v={ASSET_V}" defer></script>
@@ -691,13 +691,42 @@ def trailer_modal_html():
 
 
 def install_bar_html():
-    return """
-<div class="install-bar" id="installBar" hidden>
-  <div class="ib-text"><b>이번주극장을 홈 화면에</b><span id="installBarText">앱처럼 전체 화면으로 열어요.</span></div>
-  <div class="ib-actions">
-    <button class="ib-btn" type="button" id="installBarGo" hidden>설치</button>
-    <button class="ib-close" type="button" id="installBarClose" aria-label="설치 안내 닫기">✕</button>
-  </div>
+    # 2026-12-18: 모바일 하단 PWA 설치 배너는 노출하지 않는다(상단 다이나믹 바만 메인으로).
+    return ""
+
+
+def dynamic_bar_html():
+    """화면 맨 위 «실시간 남은 영화 시간 바(웹 다이나믹 바)» — 캘린더가 있는 모든 화면에 들어간다.
+    회원 · 상영 중/예정 영화가 있을 때만 제목 + 일·시간·분·초 남은 시간을 보여 주고,
+    비회원 · 미로그인이면 잠금 안내와 Google 로그인 버튼만 보여 준다."""
+    return f"""
+<div class="dynbar-wrap wrap" id="dynBarWrap">
+  <section class="dynbar" id="dynBar" data-state="locked" data-expanded="0" aria-label="실시간 남은 영화 시간">
+    <button class="dynbar-head" id="dynBarHead" type="button" aria-expanded="false" aria-controls="dynBarDetail">
+      <span class="dynbar-dot" aria-hidden="true"></span>
+      <span class="dynbar-title" id="dynBarTitle"></span>
+      <span class="dynbar-count"><span id="dynBarTime">0일 00시간 00분 00초</span><span class="dynbar-unit"> 남음</span></span>
+      <span class="dynbar-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+    </button>
+    <div class="dynbar-detail" id="dynBarDetail" aria-hidden="true">
+      <div class="dynbar-detail-in">
+        <div class="dynbar-detail-row">
+          <span class="dynbar-state" id="dynBarState"></span>
+          <span class="dynbar-times" id="dynBarTimes"></span>
+          <button class="dynbar-edit" type="button" id="dynBarEdit">일정 변경</button>
+        </div>
+      </div>
+    </div>
+    <div class="dynbar-empty" id="dynBarEmpty">
+      <span class="dynbar-empty-text">담긴 영화가 없어요. 예매한 영화 시간을 넣으면 여기에 남은 시간이 떠요.</span>
+      <button class="dynbar-sample" type="button" id="dynBarSample">예시 영화로 타이머 보기</button>
+    </div>
+    <div class="dynbar-locked" id="dynBarLocked">
+      <span class="dynbar-lock" aria-hidden="true">{LOCK_ICON_SVG}</span>
+      <span class="dynbar-locked-text">Google 이메일 로그인 후 이용할 수 있어요</span>
+      <button class="dynbar-login" type="button" id="dynBarLogin">{GOOGLE_G_SVG}<span>Google 이메일로 로그인</span></button>
+    </div>
+  </section>
 </div>"""
 
 

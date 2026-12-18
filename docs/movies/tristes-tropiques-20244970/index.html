@@ -53,6 +53,35 @@
 </header>
 <main id="main">
 
+<div class="dynbar-wrap wrap" id="dynBarWrap">
+  <section class="dynbar" id="dynBar" data-state="locked" data-expanded="0" aria-label="실시간 남은 영화 시간">
+    <button class="dynbar-head" id="dynBarHead" type="button" aria-expanded="false" aria-controls="dynBarDetail">
+      <span class="dynbar-dot" aria-hidden="true"></span>
+      <span class="dynbar-title" id="dynBarTitle"></span>
+      <span class="dynbar-count"><span id="dynBarTime">0일 00시간 00분 00초</span><span class="dynbar-unit"> 남음</span></span>
+      <span class="dynbar-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+    </button>
+    <div class="dynbar-detail" id="dynBarDetail" aria-hidden="true">
+      <div class="dynbar-detail-in">
+        <div class="dynbar-detail-row">
+          <span class="dynbar-state" id="dynBarState"></span>
+          <span class="dynbar-times" id="dynBarTimes"></span>
+          <button class="dynbar-edit" type="button" id="dynBarEdit">일정 변경</button>
+        </div>
+      </div>
+    </div>
+    <div class="dynbar-empty" id="dynBarEmpty">
+      <span class="dynbar-empty-text">담긴 영화가 없어요. 예매한 영화 시간을 넣으면 여기에 남은 시간이 떠요.</span>
+      <button class="dynbar-sample" type="button" id="dynBarSample">예시 영화로 타이머 보기</button>
+    </div>
+    <div class="dynbar-locked" id="dynBarLocked">
+      <span class="dynbar-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+      <span class="dynbar-locked-text">Google 이메일 로그인 후 이용할 수 있어요</span>
+      <button class="dynbar-login" type="button" id="dynBarLogin"><svg class="ob-google-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg><span>Google 이메일로 로그인</span></button>
+    </div>
+  </section>
+</div>
+
 <nav class="crumbs wrap" aria-label="현재 위치"><a href="../../index.html">홈</a><a href="../../week/2026-w51/">이번 주 캘린더</a><a href="../../movies/">영화</a><span aria-current="page">슬픈 열대</span></nav>
 <article>
 <section class="wrap detail-hero">
@@ -383,14 +412,6 @@
       <div class="so-list ms-list" id="searchOverlayList" data-ms-list role="listbox" aria-label="검색 결과" hidden></div>
     </div>
     <p class="so-foot tiny muted">선택하면 영화 상세·공식 예고편·캘린더 담기로 바로 이어집니다. 검색은 이 기기에서만 돌아가고 아무것도 전송하지 않습니다.</p>
-  </div>
-</div>
-
-<div class="install-bar" id="installBar" hidden>
-  <div class="ib-text"><b>이번주극장을 홈 화면에</b><span id="installBarText">앱처럼 전체 화면으로 열어요.</span></div>
-  <div class="ib-actions">
-    <button class="ib-btn" type="button" id="installBarGo" hidden>설치</button>
-    <button class="ib-close" type="button" id="installBarClose" aria-label="설치 안내 닫기">✕</button>
   </div>
 </div>
 <script src="../../assets/app.js?v=20261218f" defer></script>

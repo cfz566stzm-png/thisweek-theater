@@ -63,8 +63,10 @@
     if (hid) keepScrollLockIfNeeded();
   }
 
-  function openLockSheet() {
+  var lockSource = "";
+  function openLockSheet(source) {
     if (!lockModal) return;
+    lockSource = source || "";
     lockLastFocus = document.activeElement;
     lockModal.hidden = false;
     document.body.classList.add("cal-lock");
@@ -178,7 +180,7 @@
   function chooseMember() {
     setMode(MEMBER);
     closeOnboarding();
-    openWidgetModalFlow();
+    toast("Google 이메일로 로그인했어요. 실시간 남은 영화 시간이 표시돼요.");
   }
   function chooseGuest() {
     var wasFirst = getMode() === "";
@@ -214,18 +216,25 @@
       if (node.getAttribute) {
         if (node.getAttribute("data-cal-lclose") !== null) {
           ev.preventDefault();
+          lockSource = "";
           closeLockSheet();
           return;
         }
         if (node.id === "calLockLogin") {
           ev.preventDefault();
+          var from = lockSource;
+          lockSource = "";
           setMode(MEMBER);
           closeLockSheet();
-          // 일정 추가 모달 위에서 잠금이 풀린 경우, 그 모달은 닫고 위젯 모달로 바로 이어 간다.
-          var cm = document.getElementById("calModal");
-          if (cm && !cm.hidden) { cm.hidden = true; document.body.classList.remove("cal-lock"); }
-          toast("Google 이메일로 로그인했어요. 다이나믹 아일랜드 · 위젯 잠금이 풀렸어요.");
-          openWidgetModalFlow();
+          if (from === "widget") {
+            // 위젯 버튼에서 잠금 시트가 열린 경우: 일정 추가 모달은 닫고 위젯 모달로 이어 간다.
+            var cm = document.getElementById("calModal");
+            if (cm && !cm.hidden) { cm.hidden = true; document.body.classList.remove("cal-lock"); }
+            toast("Google 이메일로 로그인했어요. 다이나믹 아일랜드 · 위젯 잠금이 풀렸어요.");
+            openWidgetModalFlow();
+          } else {
+            toast("Google 이메일로 로그인했어요. 잠금이 풀렸어요.");
+          }
           return;
         }
         if (node.getAttribute("data-auth-toggle") !== null) {
