@@ -1895,3 +1895,4 @@ body.has-install-bar { padding-bottom: 92px; }
   }
 }
 .hh-pick .pick:first-of-type { border-top: 0; }
+.chip b { margin-left: 3px; font-weight: 800; }
