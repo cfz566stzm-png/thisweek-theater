@@ -17,7 +17,7 @@
     f.src = embed(id);
     f.title = title || "공식 예고편";
     f.loading = "lazy";
-    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
     f.allowFullscreen = true;
     f.referrerPolicy = "strict-origin-when-cross-origin";
     f.setAttribute("frameborder", "0");
@@ -204,6 +204,40 @@
       });
     }
   } catch (e) {}
+
+  /* ---------- 6. 영화 목록: 상영 포맷 필터 ---------- */
+  var movieFilterRoot = document.querySelector('[data-format-filter="movies"]');
+  if (movieFilterRoot) {
+    var movieChips = Array.prototype.slice.call(movieFilterRoot.querySelectorAll(".fchip"));
+    var movieCount = document.getElementById("movieFormatCount");
+    var movieSections = Array.prototype.slice.call(document.querySelectorAll('.section.wrap[id^="tag-"]'));
+    var applyMovieFormat = function (fmt) {
+      var shown = 0;
+      movieSections.forEach(function (sec) {
+        var visible = 0;
+        sec.querySelectorAll(".movie-item").forEach(function (item) {
+          var fmts = (item.getAttribute("data-formats") || "").split("|");
+          var ok = fmt === "ALL" || fmts.indexOf(fmt) >= 0;
+          item.hidden = !ok;
+          if (ok) visible += 1;
+        });
+        sec.querySelectorAll(".fill-tile").forEach(function (tile) {
+          tile.hidden = fmt !== "ALL";
+        });
+        sec.hidden = visible === 0;
+        shown += visible;
+      });
+      if (movieCount) movieCount.textContent = (fmt === "ALL" ? "전체 " : fmt + " 지원 ") + shown + "편";
+      movieChips.forEach(function (c) {
+        var on = c.getAttribute("data-format") === fmt;
+        c.classList.toggle("is-on", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    };
+    movieChips.forEach(function (c) {
+      c.addEventListener("click", function () { applyMovieFormat(c.getAttribute("data-format") || "ALL"); });
+    });
+  }
 
   mountInline();
 })();

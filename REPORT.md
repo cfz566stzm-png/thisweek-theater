@@ -225,3 +225,30 @@
 - 서비스 워커 캐시 키를 `ibk-shell-v1 → ibk-shell-v2`로 올려, 정적 자산 캐시 우선 환경에서 기존 방문자도 새 CSS를 받도록 했다.
 - **검증(로컬 Playwright Chromium):** 데스크톱 1280×900·모바일 390×844(라이트/다크) 콘솔 에러 0·pageerror 0·가로 오버플로 0px. 인라인 재생 클릭 시 `youtube-nocookie.com/embed/Oae1ZnQ15gQ?...` iframe 생성·포스터 숨김, 영화 목록 42개 예고편 버튼·모달 열림 확인. 중간 폭(1024·960·768·600px)도 오버플로 0.
 - 스크린샷: `screenshots/desktop-movie-detail-compact-light.png`, `desktop-movie-detail-compact-dark.png`, `desktop-movie-detail-compact-fold-light.png`, `desktop-movie-detail-compact-longtitle.png`, `desktop-movie-detail-compact-playing.png`, `mobile-movie-detail-compact-light.png`, `mobile-movie-detail-compact-dark.png`.
+
+## 15. 카드 등급 뽑기·포맷 필터·영화 특징 카드 + 영화 상세 컴팩트 + 헤더/홈 문구 삭제 (2026-12-18 요청: uid 609·610·612·613)
+
+- 요청 원문
+  - uid 609: “너무 큰데 노트북에서는 좀 크게 보여서 그리고 정보가 너무 밑에 있어서 보기 힘들어” (참고 이미지 `downloads/1797558814549.png`)
+  - uid 610: “그리고 관람 카드 덱을 뭔가 영화의 특징들을 활용해서 꾸며주고 영화 포멧을 바꾸면 그것만 뜨도록”
+  - uid 612: “그리고 확률도 넣고싶은데 영화를 고르고 카드를 뽑았을떄 등급이 있는카드를 뽑고 등급이 높은 건 포켓몬 카드처럼 멋지게 그렇지 않은 카드는 홀로그럄이 없는 카드로”
+  - uid 613: `2026년 12월 18일 금요일 · 51주차` / `THIS WEEK'S THEATER · 12.14–12.20` 삭제
+
+- **uid 613 — 문구 삭제**: 홈 히어로의 `2026년 12월 18일 금요일 · 51주차` eyebrow를 삭제하고, 전 페이지 공통 헤더 브랜드 영역의 `THIS WEEK'S THEATER · 12.14–12.20` 서브타이틀(`.brand-sub`)을 삭제했다. 헤더는 로고 마크 + `이번주극장` 한 줄로 정리.
+- **uid 609 — 영화 상세 컴팩트**: `.trailer-compact`를 데스크톱 380×214 → **340×191px**로 줄이고, 예고편 캡션을 2줄(11px·한 줄 말줄임, nocookie 안내 유지)로 압축. 히어로 패딩 10/40 → 6/32px, h1 `clamp(32px, 4.6vw, 54px)`, kicker-row 하단 14 → 10px, en-title 8 → 6px, `.detail-cols` 상단 30 → 16px, 시놉시스 하단 22 → 14px, col-card 패딩 22 → 18/22px, ‘상영 포맷’ h3 24 → 16px, 공지 20 → 14px, `.crumbs` 패딩 16 → 11px, 시놉시스 16.5/1.66 → 16/1.62px.
+  - 실측(1280×800, 어벤져스): 예고편 340×191, head 230px, `.detail-cols` 시작 y=357 → 좌 시놉시스 카드 bottom **754**, 우 영화 정보 카드 bottom **702** — 두 카드 모두 첫 화면(800px) 안에 완전히 들어온다. 직전 380px 버전은 cols top 436·좌 카드 bottom 862로 1280×800에서 62px 잘렸다. 1280×900·1440×900도 bottom 754. 긴 제목(‘극장판 짱구는 못말려…’ 2줄)도 cols top 384·우 카드 bottom 707. 42편 상세 전부 오버플로 0.
+- **uid 610 — 영화 특징 카드 꾸밈 + 포맷 필터**
+  - `card_data`에 감독·러닝타임·개봉연도·상영 포맷·관람등급·12.17 박스오피스 순위·누적 관객·주간 순위를 확장 전달.
+  - 장르별 테마 13종(액션·SF·애니·로맨스·다큐·미스터리·공연·코미디·판타지·사극·스릴러·범죄·드라마) — 그라데이션 색·악센트·SVG 아이콘·영화별 그라데이션 각도(코드 해시 128–175deg). 카드 앞면에 관람등급 컬러 칩(전체 초록·12 파랑·15 주황·18/청불 빨강), 상영 포맷 배지(현재 관람 포맷 강조), 박스오피스 순위·누적 관객, 러닝타임·개봉연도, 감독을 표시하고 뒷면에 ‘영화 정보’·‘등급’ 필드를 추가.
+  - `/cards/` 상단에 **영화 카드 고르기**(가로 스크롤 42장 타일: 장르 테마·아이콘·순위·포맷·제목)와 **포맷 필터** 칩(전체 42 / 2D 42 / 4D 12 / DOLBYCINEMA 10 / IMAX 8 / 필름 8 / ScreenX 5). 필터를 바꾸면 타일 목록·영화 select 선택지·관람 포맷 select·**내 덱**까지 해당 포맷 지원 영화만 표시. 현재 영화가 그 포맷을 지원하지 않으면 그 포맷 첫 영화로 자동 전환.
+  - `/movies/`에도 같은 포맷 필터 바를 추가(각 카드 `data-formats`). 필터 시 해당 포맷 지원 카드만 보이고 빈 그룹은 숨김. 검증: IMAX 8편·ScreenX 5편·4D 12편·DOLBYCINEMA 10편·필름 8편·2D 42편 = 데이터 편수와 일치.
+  - 42편 전 영화에 대해 카드 앞면 넘침 없음(`.v-face` scrollHeight=clientHeight=516, 제목 2줄 포함).
+- **uid 612 — 카드 등급 뽑기(확률 공개)**
+  - 등급 확률: **C 일반 55% · R 레어 28% · SR 슈퍼레어 13% · SSR 울트라레어 4%** (합계 100%). `crypto.getRandomValues()` 난수로 누적 확률 추첨. 실제 버튼 클릭 표본 검증 — 3,000회: C 1,677(55.90%)·R 821(27.37%)·SR 389(12.97%)·SSR 113(3.77%) / 1,500회: C 774(51.60%)·R 452(30.13%)·SR 207(13.80%)·SSR 67(4.47%) → 합산 4,500회 C 2,451(54.47%)·R 1,273(28.29%)·SR 596(13.24%)·SSR 180(4.00%)로 기대 분포와 일치.
+  - UI: builder 안 CARD DRAW 상자에 ‘카드 뽑기’ 버튼, 등급별 확률 4칸(C/R/SR/SSR·이름·%·설명), 확률 비율 막대, 안내 문구. 뽑으면 카드 `data-grade`·상단 등급 배지·뒷면 등급·결과 문구·범례 강조·aria-live 갱신, 카드 팝 애니메이션. 영화를 바꾸면 등급 초기화(`?`). ‘내 덱에 담기’를 누를 때 등급이 없으면 자동으로 한 번 뽑아 저장.
+  - 등급별 연출: **C/미뽑음** — `.v-holo`·`.v-ray`·`.v-sparkles`·`.v-sheen`·`.v-frame` 모두 `display:none`인 깔끔한 매트 카드(computed style로 확인). **R** — 은은한 실버 메탈릭 보더만. **SR** — 프리즘 conic 테두리, 포인터 `--mx/--my`·기울기 `--tx/--ty`에 반응하는 color-dodge 홀로그램, 광선, 스파클(점·4각 별), sheen. **SSR** — 골드·무지개 conic 테두리+골드 글로우, 더 강한 홀로그램·회전 광선, 스파클, 골드 배지 글로우. 포인터를 기울이면 `rotateX/rotateY`와 `--mx/--my`가 따라 움직이는 것 확인.
+  - 저장·공유: localStorage `ibk_deck_v2` 항목에 `grade` 저장 → 새로고침 후에도 덱 미니카드에 등급 배지(`.dg`)와 등급별 프레임/홀로그램 스타일 표시. 공유 URL에 `g=SSR` 등 포함, 친구 링크를 열면 배너에 “(SSR 등급)” 표시·등급 그대로 재현. 덱은 포맷 필터에도 연동(예: ScreenX 필터 시 IMAX로 담은 카드는 숨김과 안내 표시).
+- **검증**: 로컬 Playwright Chromium — 1280×800·1280×900·1440×900·390×844·390×844(모바일). 라우트 10개(데스크톱·모바일) 전부 200, **콘솔 에러 0·pageerror 0**, 가로 오버플로 0px(모든 라우트), 헤더 brand-sub 0건(모든 라우트), 홈 날짜/주차 라인 미존재. 상세 예고편 클릭 시 `youtube-nocookie.com/embed/...` iframe 생성 확인. (참고: 예고편 재생 시 YouTube iframe 내부에서 “No available adapters.” 경고 1건이 헤드리스 Chromium에서 나오지만 자사 스크립트 에러 아님·콘솔 에러 아님. iframe allow에서 미지원 `web-share` 토큰은 제거.)
+- 서비스 워커 캐시 키 `ibk-shell-v2 → ibk-shell-v3`.
+- README·`/about/` 관람 카드 설명을 등급 뽑기(무료·확률 공개)·포맷 필터·영화 특징 반영으로 갱신.
+- 스크린샷: `screenshots/desktop-home.png`, `desktop-home-dark.png`, `desktop-movie-detail-fold-1280x800.png`, `desktop-movie-detail-compact-light.png`, `desktop-movie-detail-compact-dark.png`, `desktop-cards.png`, `desktop-cards-full.png`, `desktop-cards-imax.png`, `desktop-card-C.png`, `desktop-card-R.png`, `desktop-card-SR.png`, `desktop-card-SSR.png`, `desktop-card-SSR-dark.png`, `desktop-movies-imax.png`, `mobile-home.png`, `mobile-cards.png`, `mobile-cards-full.png`, `mobile-card-front.png`, `mobile-card-SSR.png`, `mobile-movie-detail-fold.png` + 라이브 스크린샷 `live-*-20261218.png`.

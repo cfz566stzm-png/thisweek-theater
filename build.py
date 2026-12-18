@@ -52,7 +52,7 @@ with open(os.path.join(DATA, "trailers.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v2";
+const CACHE = "ibk-shell-v3";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -168,6 +168,24 @@ def movie_sort_key(m):
     )
 
 MOVIES_ORDERED = sorted(MOVIES.values(), key=movie_sort_key)
+
+# 데이터에 실제로 존재하는 상영 포맷과 편수 (포맷 필터 공용)
+FORMAT_COUNTS = {}
+for _m in MOVIES.values():
+    for _f in (_m.get("formats") or []):
+        FORMAT_COUNTS[_f] = FORMAT_COUNTS.get(_f, 0) + 1
+FORMAT_FILTERS = (["2D"] if "2D" in FORMAT_COUNTS else []) + sorted(
+    [f for f in FORMAT_COUNTS if f != "2D"], key=lambda f: (-FORMAT_COUNTS[f], f)
+)
+
+
+def format_filter_html(chips_id):
+    chips = [f'<button class="fchip is-on" type="button" data-format="ALL" aria-pressed="true">전체 <b>{len(MOVIES)}</b></button>']
+    for f in FORMAT_FILTERS:
+        chips.append(
+            f'<button class="fchip" type="button" data-format="{e(f)}" aria-pressed="false">{e(f)} <b>{FORMAT_COUNTS[f]}</b></button>'
+        )
+    return f'<div class="format-chips" id="{chips_id}" role="group" aria-label="상영 포맷 필터">{"".join(chips)}</div>'
 THIS_WEEK_RELEASES = [MOVIES[c] for c in ["20250808", "20262701", "20265201", "20268911", "20269386"]]
 UPCOMING = [MOVIES[c] for c in ["20249832", "20268588", "20264944"]]
 CLASSICS = [MOVIES[c] for c in ["20050082", "20050314", "20167904", "20080071", "20030404", "20070670", "20133585", "20218904", "20156759"]]
@@ -376,7 +394,7 @@ def trailer_player_html(m, root):
     </button>
     <div class="trailer-frame" data-trailer-frame hidden></div>
   </div>
-  <p class="trailer-credit">영상: YouTube · <a href="{e(t['channelUrl'])}" target="_blank" rel="noopener">{e(t['channel'])}</a> 공식 채널 · <a href="{e(youtube_watch(t['videoId']))}" target="_blank" rel="noopener">YouTube에서 보기 ↗</a><br/>재생을 누르면 YouTube(개인정보 보호 강화 모드, youtube-nocookie.com) 플레이어가 로드됩니다. 포스터·스틸 이미지는 저장하지 않습니다.</p>"""
+  <p class="trailer-credit"><span class="tc-line"><a href="{e(t['channelUrl'])}" target="_blank" rel="noopener" title="{e(t['channel'])}">{e(t['channel'])}</a> 공식 채널 · <a href="{e(youtube_watch(t['videoId']))}" target="_blank" rel="noopener">YouTube에서 보기 ↗</a></span><span class="tc-sub">누르면 youtube-nocookie.com에서 재생 · 포스터 저장 안 함</span></p>"""
 
 
 # ---------------------------------------------------------------------------
@@ -409,7 +427,7 @@ def header_html(root, active):
   <div class="wrap header-in">
     <a class="brand" href="{root}index.html" aria-label="{SITE} 홈">
       <span class="brand-mark">{LOGO_SVG}</span>
-      <span><span class="brand-name">{SITE}</span><span class="brand-sub">{SITE_SUB} · 12.14–12.20</span></span>
+      <span class="brand-name">{SITE}</span>
     </a>
     <nav class="nav" aria-label="주 메뉴">{''.join(links)}</nav>
     <button class="theme-btn" id="themeToggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환">
@@ -567,7 +585,8 @@ def movie_card(m, root, show_syn=False, with_cal=True):
     else:
         aud = f'<span>{e(rating_display(m["rating"]))}</span>'
     syn = f'<p class="syn">{e(tidy_ko(m["synopsis"])[:120])}…</p>' if (show_syn and m.get("synopsis")) else ""
-    card = f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}">
+    fmt_attr = f' data-formats="{e("|".join(m.get("formats") or []))}" data-code="{e(m["code"])}"'
+    card = f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr}>
   <div class="top">{tag_pill(m["tag"])}<span class="genre">{e(m["genre"] or "영화")}</span></div>
   <h3>{e(m["title"])}</h3>
   <div class="en">{e(m["titleEn"])}</div>
@@ -578,13 +597,14 @@ def movie_card(m, root, show_syn=False, with_cal=True):
     if not with_cal:
         return card
     tbtn = trailer_play_button(m)
-    return f"""<div class="movie-item">{card}
+    return f"""<div class="movie-item"{fmt_attr}>{card}
   <div class="card-actions">{tbtn}<button class="cal-add-btn" type="button" data-cal-movie="{e(m["code"])}" aria-label="{e(m["title"])} 캘린더에 담기"><span aria-hidden="true">＋</span> 캘린더에 담기</button></div>
 </div>"""
 
 
 def movie_card_mini(m, root):
-    return f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}">
+    fmt_attr = f' data-formats="{e("|".join(m.get("formats") or []))}" data-code="{e(m["code"])}"'
+    return f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr}>
   <div class="top">{tag_pill(m["tag"])}<span class="genre">{e(m["genre"] or "영화")}</span></div>
   <h3>{e(m["title"])}</h3>
   <div class="meta"><span>{e(m["releaseDate"] or "—")}</span><span>{e(runtime_display(m["runtime"]))}</span></div>
@@ -870,7 +890,6 @@ def build_home():
 <section class="hero wrap">
   <div class="hero-grid">
     <div>
-      <span class="eyebrow">2026년 12월 18일 금요일 · 51주차</span>
       <h1 class="display">이번 주,<br/>극장에서 <em>뭐 볼까</em></h1>
       <p class="lede">이번 주 개봉작과 다시 상영하는 영화, 전국 60곳 극장을 한눈에 정리했어요. 볼 영화를 고르고, 예매는 각 극장 공식 페이지에서 하세요.</p>
       <div class="btn-row">
@@ -1319,9 +1338,14 @@ def build_movies_index():
 <section class="hero wrap" style="padding-top:22px;padding-bottom:18px;">
   <span class="eyebrow">영화 찾기</span>
   <h1 class="display" style="margin-top:16px;">영화 42편</h1>
-  <p class="lede" style="margin-top:16px;max-width:52ch;">이번 주 개봉작부터 재개봉 클래식, 개봉 예정작까지 42편을 모았습니다. 영화를 누르면 줄거리와 기본 정보, 공식 예매 페이지를 볼 수 있어요.</p>
+  <p class="lede" style="margin-top:16px;max-width:52ch;">이번 주 개봉작부터 재개봉 클래식, 개봉 예정작까지 42편을 모았습니다. 영화를 누르면 줄거리와 기본 정보, 공식 예매 페이지를 볼 수 있어요. 상영 포맷을 고르면 그 포맷을 지원하는 영화만 보입니다.</p>
   <div class="chips" style="margin-top:18px;">
     {''.join(f'<a class="chip" href="#tag-{i}">{e(tag)}</a>' for i, (tag, _s, _t) in enumerate(groups, 1))}
+  </div>
+  <div class="format-filter" id="movieFormatFilter" data-format-filter="movies">
+    <span class="ff-label">상영 포맷</span>
+    {format_filter_html("movieFormatChips")}
+    <span class="ff-count tiny muted" id="movieFormatCount">전체 42편</span>
   </div>
 </section>
 {html_groups}
@@ -1348,7 +1372,7 @@ def build_movie_page(m):
     genres = parse_genres(m.get("genre", ""))
     formats = m.get("formats") or []
     synopsis = tidy_ko(m.get("synopsis") or "")
-    syn_html = f'<blockquote class="synopsis" style="margin:0 0 22px;">{e(synopsis)}</blockquote>' if synopsis else '<p class="notice-box">이 영화의 줄거리는 아직 등록되어 있지 않습니다.</p>'
+    syn_html = f'<blockquote class="synopsis" style="margin:0 0 14px;">{e(synopsis)}</blockquote>' if synopsis else '<p class="notice-box">이 영화의 줄거리는 아직 등록되어 있지 않습니다.</p>'
 
     meta_items = [
         ("개봉일", m["releaseDate"] or "미정"),
@@ -1409,7 +1433,7 @@ def build_movie_page(m):
       </div>
       <h1 class="display">{e(m["title"])}</h1>
       <div class="en-title">{e(m["titleEn"])}</div>
-      <div class="btn-row" style="margin-top:20px;">
+      <div class="btn-row" style="margin-top:14px;">
         <button class="btn btn-primary" type="button" data-cal-movie="{e(code)}">＋ 캘린더에 담기</button>
         <a class="btn btn-ghost" href="{cards_url(root, '?movie=' + code)}">관람 카드 만들기</a>
       </div>
@@ -1418,13 +1442,13 @@ def build_movie_page(m):
       {trailer_player_html(m, root)}
     </aside>
   </div>
-  <div class="detail-cols" style="margin-top:30px;">
+  <div class="detail-cols" style="margin-top:16px;">
     <div class="col-card">
       {syn_html}
-      <h3 style="margin-top:24px;font-size:18px;">상영 포맷</h3>
+      <h3 style="margin-top:16px;font-size:18px;">상영 포맷</h3>
       <div class="chips" style="margin-top:10px;">{fmt_html}</div>
       <p class="tiny muted" style="margin-top:8px;">영화진흥위원회에 등록된 상영 포맷입니다. 실제 상영 포맷과 회차는 극장 공식 예매 페이지에서 확인하세요.</p>
-      <div class="notice-box" style="margin-top:20px;">
+      <div class="notice-box" style="margin-top:14px;">
         <strong>공식 예매처가 아닙니다.</strong> 이번주극장은 예매·결제를 대행하지 않으며 회차·잔여 좌석·요금 정보를 제공하지 않습니다. 아래 공식 예매 페이지에서 확인하세요. 포스터·스틸 이미지는 저장하지 않고, 예고편은 배급사 공식 채널의 YouTube 플레이어로만 재생합니다.
       </div>
     </div>
@@ -1931,8 +1955,10 @@ def build_about():
       <h3>관람 카드</h3>
       <ul class="note-list">
         <li>영화·날짜·극장·포맷·한 줄 기록으로 <strong>나만의 관람 카드</strong>를 만들 수 있습니다.</li>
-        <li>카드를 기울이면 홀로그램 빛이 따라 움직이고, 누르면 뒷면 메모가 보입니다.</li>
-        <li>링크 하나로 친구와 카드를 주고받습니다.</li>
+        <li>영화 포맷을 고르면 그 포맷을 지원하는 영화만 골라 볼 수 있고, 카드는 장르·관람등급·상영 포맷·박스오피스·러닝타임·감독 같은 영화 특징으로 꾸며집니다.</li>
+        <li>영화를 고르고 <strong>카드 뽑기</strong>를 누르면 C 55% · R 28% · SR 13% · SSR 4% 확률로 등급이 정해집니다(무료, 결제 없음).</li>
+        <li>C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 카드를 기울이면 빛이 따라오는 포일 홀로그램 카드입니다.</li>
+        <li>링크 하나로 뽑은 등급까지 그대로 친구와 카드를 주고받습니다.</li>
         <li>기록은 내 브라우저에만 저장되고, 로그인이나 결제가 필요 없습니다.</li>
       </ul>
     </div>
@@ -2010,6 +2036,14 @@ def build_about():
 TAG_ORDER = ["이번 주 개봉", "재개봉·기념상영", "최근 개봉", "상영 중", "개봉 예정"]
 
 
+GRADES = [
+    ("C", "일반", 55, "홀로그램 없는 매트 카드"),
+    ("R", "레어", 28, "은은한 메탈릭 보더"),
+    ("SR", "슈퍼레어", 13, "프리즘 포일 홀로그램"),
+    ("SSR", "울트라레어", 4, "골드·무지개 홀로그램"),
+]
+
+
 def build_cards_page():
     root = "../"
     movie_opts = ""
@@ -2032,37 +2066,60 @@ def build_cards_page():
         )
         theater_opts += f'<optgroup label="{e(r["label"])}">{opts}</optgroup>'
 
+    default_m = MOVIES["20250808"]
+    default_t = TH_BY_CODE["005064"]
+    default_fmts = default_m.get("formats") or ["2D"]
     format_opts = "".join(
-        f'<option value="{f}"{" selected" if f=="2D" else ""}>{f}</option>' for f in ["2D", "IMAX", "4DX", "ScreenX", "Dolby Cinema", "리클라이너", "3D", "기타"]
+        f'<option value="{e(f)}"{" selected" if f==default_fmts[0] else ""}>{e(f)}</option>' for f in default_fmts
     )
 
+    def card_movie(m):
+        director = re.sub(r"\s*,\s*", ", ", (m.get("director") or "").strip())
+        return {
+            "code": m["code"], "title": m["title"], "titleEn": m["titleEn"], "genre": m["genre"],
+            "rating": m["rating"], "runtime": runtime_display(m["runtime"]), "tag": m["tag"],
+            "formats": m.get("formats") or [], "year": m["year"], "releaseDate": m["releaseDate"],
+            "director": director,
+            "dailyRank": m.get("dailyRank"), "dailyAudience": m.get("dailyAudience"),
+            "dailyCumAudience": m.get("dailyCumAudience"),
+            "weeklyRank": m.get("weeklyRank"), "weeklyAudience": m.get("weeklyAudience"),
+        }
+
     card_data = {
-        "movies": [
-            {"code": m["code"], "title": m["title"], "titleEn": m["titleEn"], "genre": m["genre"], "rating": m["rating"],
-             "runtime": m["runtime"], "tag": m["tag"], "formats": m["formats"], "year": m["year"], "releaseDate": m["releaseDate"]}
-            for m in MOVIES_ORDERED
-        ],
+        "movies": [card_movie(m) for m in MOVIES_ORDERED],
         "theaters": [
             {"code": t["code"], "name": t["name"], "region": t["region"], "district": t["district"], "chain": t["chain"]}
             for t in THEATERS
         ],
+        "grades": [{"key": g, "name": n, "p": p, "desc": d} for g, n, p, d in GRADES],
     }
     data_json = json.dumps(card_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
-    default_m = MOVIES["20250808"]
-    default_t = TH_BY_CODE["005064"]
+    default_fmts_html = "".join(
+        f'<span class="fmt-chip{" is-current" if f==default_fmts[0] else ""}">{e(f)}</span>' for f in default_fmts
+    )
+    odds_html = "".join(
+        f'<li data-grade="{g}" title="{e(desc)}"><span class="og">{g}</span><span class="on">{e(name)}</span><span class="op">{p}%</span></li>'
+        for g, name, p, desc in GRADES
+    )
+    odds_bar = "".join(f'<i data-grade="{g}" style="width:{p}%"></i>' for g, _n, p, _d in GRADES)
+    default_director = re.sub(r"\s*,\s*", ", ", (default_m.get("director") or "").strip())
+    emblem_svg = (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9.5h8M8 14.5h5"/></svg>'
+    )
 
     body = f"""
 {crumbs(root, [("홈", root + "index.html"), ("관람 카드 덱", None)])}
 <section class="cards-hero wrap">
   <span class="eyebrow">관람 카드</span>
   <h1 class="display" style="margin-top:16px;font-size:clamp(40px,7vw,72px)">관람 카드 덱</h1>
-  <p class="lede" style="margin-top:16px;max-width:58ch;">본 영화를 카드 한 장으로 남겨 보세요. 기울이면 홀로그램 빛이 따라오고, 누르면 뒷면 메모가 보입니다. 링크 하나로 친구와 주고받을 수 있어요.</p>
+  <p class="lede" style="margin-top:16px;max-width:60ch;">영화를 고르고 카드를 뽑으면 <b>C · R · SR · SSR</b> 등급이 붙어요. 등급이 높을수록 포일 홀로그램이 화려해지고, 링크 하나로 친구와 주고받을 수 있어요.</p>
   <div class="chips" style="margin-top:18px;">
     <span class="chip chip-accent">로그인 없음</span>
     <span class="chip chip-accent">결제 없음</span>
+    <span class="chip">등급 확률 공개</span>
     <span class="chip">기록은 이 브라우저에만</span>
-    <span class="chip">포스터·좌석 정보 없음</span>
   </div>
 </section>
 
@@ -2072,22 +2129,46 @@ def build_cards_page():
     <button class="btn btn-primary btn-small" type="button" id="btnReceiveSave">이 카드를 내 덱에 담기</button>
   </div>
 
-  <div class="cards-layout" style="margin-top:16px;">
+  <section class="picker" id="moviePicker" aria-labelledby="pickerTitle">
+    <div class="picker-head">
+      <div class="picker-head-l"><h2 id="pickerTitle">영화 카드 고르기</h2><span class="pill pill-accent" id="pickerFilterLabel">전체</span></div>
+      <span class="tiny muted" id="pickerCount">전체 42편</span>
+    </div>
+    <div class="picker-filter">
+      <span class="ff-label">포맷 필터</span>
+      {format_filter_html("cardFormatChips")}
+    </div>
+    <div class="picker-row" id="pickerRow" role="listbox" aria-label="포맷별 영화 카드 목록"></div>
+  </section>
+
+  <div class="cards-layout" style="margin-top:18px;">
     <div class="card-stage">
-      <article class="viewing-card" id="viewingCard" tabindex="0" role="button" aria-label="관람 카드. 마우스나 손가락으로 기울이고, 누르면 뒷면이 보입니다.">
+      <article class="viewing-card" id="viewingCard" data-grade="none" tabindex="0" role="button" aria-label="관람 카드. 마우스나 손가락으로 기울이고, 누르면 뒷면이 보입니다.">
         <div class="v-face front">
           <div class="v-holo" id="vHolo" aria-hidden="true"></div>
+          <div class="v-rays" aria-hidden="true"></div>
+          <div class="v-sparkles" aria-hidden="true"></div>
+          <div class="v-sheen" aria-hidden="true"></div>
+          <div class="v-frame" aria-hidden="true"></div>
           <div class="v-top">
             <span class="v-edition" id="vEdition">FIRST EDITION</span>
-            <span class="v-no" id="vSerial">NO. —</span>
+            <span class="v-top-right">
+              <span class="v-grade" id="vGrade" data-grade="none" title="아직 뽑지 않았어요" aria-label="등급 미정">?</span>
+              <span class="v-no" id="vSerial">NO. —</span>
+            </span>
           </div>
           <div class="v-title">
-            <div class="v-kicker" id="vKicker">{e(default_m["genre"])} · {e(default_m["rating"])}</div>
+            <div class="v-kicker"><span id="vKicker">{e(default_m["genre"])}</span><span class="v-rating" id="vRating" data-rating="12">{e(rating_display(default_m["rating"]))}</span></div>
             <h2 id="vTitle">{e(default_m["title"])}</h2>
             <div class="v-en" id="vEn">{e(default_m["titleEn"])}</div>
           </div>
-          <div class="v-art" id="vArt" aria-hidden="true">
-            <span class="cap">{e(" / ".join(default_m["formats"][:3]) if default_m["formats"] else "2D")}</span>
+          <div class="v-art" id="vArt">
+            <div class="v-emblem" id="vEmblem" aria-hidden="true">{emblem_svg}</div>
+            <div class="v-art-body">
+              <div class="v-fmts" id="vFormats">{default_fmts_html}</div>
+              <div class="v-facts" id="vFacts"><span class="hot">12.17 박스오피스 1위</span><span>누적 105.3만명</span><span>149분</span></div>
+              <div class="v-dir" id="vDirector">감독 {e(default_director)}</div>
+            </div>
           </div>
           <div class="v-meta">
             <div class="cell"><div class="k">관람일</div><div class="val" id="vDate">2026-12-18</div></div>
@@ -2106,6 +2187,8 @@ def build_cards_page():
             <h3 id="bTitle">{e(default_m["title"])}</h3>
             <div class="field"><div class="k">한 줄 기록</div><div class="v" id="bNote">—</div></div>
             <div class="field"><div class="k">관람 정보</div><div class="v" id="bMeta">2026-12-18 · {e(default_t["name"])} · 2D</div></div>
+            <div class="field"><div class="k">영화 정보</div><div class="v" id="bMovie">—</div></div>
+            <div class="field"><div class="k">등급</div><div class="v" id="bGrade">아직 뽑지 않았어요</div></div>
             <div class="tip">이 카드는 기록용이며 실제 티켓이 아닙니다. 좌석 정보·포스터 이미지 없이, 내가 본 사실만 담았습니다.</div>
           </div>
           <div class="v-foot"><span>기록은 이 브라우저에만 저장</span><span>다시 누르면 앞면 ↻</span></div>
@@ -2114,22 +2197,22 @@ def build_cards_page():
       <div class="card-controls">
         <button class="btn btn-ghost btn-small" type="button" id="btnFlip">카드 뒤집기</button>
       </div>
-      <p class="card-hint">마우스나 손가락으로 카드를 기울이면 홀로그램 빛이 따라옵니다. 누르면 앞·뒷면이 뒤집힙니다.</p>
+      <p class="card-hint">마우스나 손가락으로 카드를 기울이면 등급에 따라 홀로그램 빛이 따라옵니다. 누르면 앞·뒷면이 뒤집힙니다.</p>
       <ol class="stage-steps">
-        <li><b>영화·날짜</b>를 고르고</li>
-        <li><b>극장·포맷</b>과 한 줄 기록을 적고</li>
-        <li><b>‘내 덱에 담기’</b>를 누르면 카드가 완성돼요</li>
+        <li><b>포맷·영화</b>를 고르고</li>
+        <li><b>카드 뽑기</b>로 등급을 받고</li>
+        <li><b>‘내 덱에 담기’</b>로 저장해요</li>
       </ol>
       <p class="sr-only" id="cardLive" aria-live="polite"></p>
     </div>
 
     <aside class="builder" aria-label="관람 카드 만들기">
       <h3>내 관람 카드 만들기</h3>
-      <p class="small muted" style="margin:0;">카드가 실시간으로 바뀝니다. ‘내 덱에 담기’를 누르면 이 브라우저에 저장됩니다.</p>
+      <p class="small muted" style="margin:0;">포맷과 영화를 고르고 카드를 뽑아 보세요. ‘내 덱에 담기’를 누르면 등급과 함께 이 브라우저에 저장됩니다.</p>
 
       <div class="field-row two">
         <div class="field">
-          <label for="fMovie">영화</label>
+          <label for="fMovie">영화 <span class="label-count" id="movieCount">42편</span></label>
           <select id="fMovie">{movie_opts}</select>
         </div>
         <div class="field">
@@ -2144,7 +2227,7 @@ def build_cards_page():
           <select id="fTheater">{theater_opts}</select>
         </div>
         <div class="field">
-          <label for="fFormat">포맷</label>
+          <label for="fFormat">관람 포맷</label>
           <select id="fFormat">{format_opts}</select>
         </div>
       </div>
@@ -2159,6 +2242,19 @@ def build_cards_page():
         </div>
       </div>
 
+      <div class="draw-box" id="drawBox">
+        <div class="draw-head">
+          <div>
+            <span class="draw-kicker">CARD DRAW · 등급 뽑기</span>
+            <strong class="draw-result" id="drawResult" data-grade="none" aria-live="polite">아직 뽑지 않았어요</strong>
+          </div>
+          <button class="btn btn-primary btn-draw" type="button" id="btnDraw">카드 뽑기</button>
+        </div>
+        <ul class="grade-odds" id="gradeOdds" aria-label="등급별 확률 (합계 100%)">{odds_html}</ul>
+        <div class="odds-bar" aria-hidden="true">{odds_bar}</div>
+        <p class="tiny muted draw-note">무료 · 결제·로그인 없음. 표시된 확률로 실제 뽑히며, 등급은 카드·내 덱·공유 링크에 함께 저장됩니다. C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 포일 홀로그램 카드입니다.</p>
+      </div>
+
       <div class="form-actions">
         <button class="btn btn-primary" type="button" id="btnSave">내 덱에 담기</button>
         <a class="btn btn-ghost" href="{week_url(root)}">이번 주 영화 보기</a>
@@ -2171,7 +2267,7 @@ def build_cards_page():
           <button class="btn btn-ghost btn-small" type="button" id="btnShare" style="flex:none;">복사</button>
         </div>
         <div class="copy-status" id="copyStatus" role="status" aria-live="polite"></div>
-        <p class="tiny muted" style="margin:4px 0 0;">링크를 받은 사람은 같은 카드를 보게 되고, ‘내 덱에 담기’로 자기 카드처럼 받아 둘 수 있습니다. 서버에는 아무것도 저장되지 않습니다.</p>
+        <p class="tiny muted" style="margin:4px 0 0;">링크를 받은 사람은 같은 카드와 등급을 보게 되고, ‘내 덱에 담기’로 자기 카드처럼 받아 둘 수 있습니다. 서버에는 아무것도 저장되지 않습니다.</p>
       </div>
     </aside>
   </div>
@@ -2179,13 +2275,14 @@ def build_cards_page():
   <section class="deck-section" aria-labelledby="deckTitle">
     <div class="section-head" style="margin-bottom:6px;">
       <div><h2 class="display" id="deckTitle" style="font-size:clamp(26px,4vw,36px);">내 덱 — <span id="deckCount">0</span>장</h2>
-      <p class="small muted" style="margin-top:6px;">카드를 누르면 위로 불러오고, 오른쪽 위 ×로 삭제합니다. 최대 60장까지 저장됩니다.</p></div>
+      <p class="small muted" style="margin-top:6px;">카드를 누르면 위로 불러오고, 오른쪽 위 ×로 삭제합니다. 최대 60장까지 저장됩니다.</p>
+      <p class="tiny muted deck-note" id="deckNote" hidden></p></div>
     </div>
     <div class="deck-grid" id="deckGrid"></div>
   </section>
 
   <div class="notice-box" style="margin-top:24px;">
-    <strong>기록은 이 기기의 브라우저에만 저장됩니다.</strong> 서버로 보내지 않으며, 시크릿 모드나 브라우저 내용을 지우면 덱이 비워져요. 공유 링크에는 입력한 영화·날짜·극장·포맷·한 줄 기록·닉네임만 담깁니다. 한 번 보낸 링크와 상대방 브라우저에 저장된 사본은 되돌릴 수 없으니 개인정보나 민감한 내용은 적지 마세요. 이 카드는 실제 티켓이 아니며 예매를 대행하지 않습니다.
+    <strong>기록은 이 기기의 브라우저에만 저장됩니다.</strong> 서버로 보내지 않으며, 시크릿 모드나 브라우저 내용을 지우면 덱이 비워져요. 공유 링크에는 입력한 영화·날짜·극장·포맷·한 줄 기록·닉네임과 뽑은 등급만 담깁니다. 한 번 보낸 링크와 상대방 브라우저에 저장된 사본은 되돌릴 수 없으니 개인정보나 민감한 내용은 적지 마세요. 등급 뽑기는 결제·현금 거래가 없는 무료 재미 요소이고, 이 카드는 실제 티켓이 아니며 예매를 대행하지 않습니다.
   </div>
 </section>
 
@@ -2195,12 +2292,12 @@ def build_cards_page():
         "@context": "https://schema.org", "@type": "WebApplication",
         "name": "이번주극장 관람 카드 덱", "url": BASE + "cards/", "inLanguage": "ko",
         "applicationCategory": "EntertainmentApplication",
-        "description": "본 영화를 홀로그래픽 관람 카드로 만들고 내 덱에 담아 친구와 링크로 주고받는 무료 도구. 로그인·결제 없음.",
+        "description": "영화를 고르고 카드를 뽑아 C·R·SR·SSR 등급의 홀로그래픽 관람 카드를 만들고 내 덱에 담아 친구와 링크로 주고받는 무료 도구. 로그인·결제 없음, 등급 확률 공개.",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
     }
     return page_shell(
-        path="cards/", title="관람 카드 덱 — 홀로그래픽 관람 카드 · 친구와 주고받기",
-        desc="본 영화를 영화·날짜·극장·포맷·한 줄 기록으로 홀로그래픽 관람 카드에 담고, 내 덱에 모아 링크 하나로 친구와 주고받아 보세요. 로그인·결제 없음.",
+        path="cards/", title="관람 카드 덱 — 영화 등급 뽑기 · 홀로그래픽 관람 카드",
+        desc="영화를 고르고 카드를 뽑으면 C 55%·R 28%·SR 13%·SSR 4% 등급이 붙는 홀로그래픽 관람 카드. 포맷 필터로 지원 영화만 골라 담고, 내 덱에 모아 링크 하나로 친구와 주고받으세요. 로그인·결제 없음.",
         body=body, root=root, active="cards", jsonld=ld,
     )
 
