@@ -8,26 +8,40 @@ iframe{border:6px solid #333;border-radius:18px;background:#fff}
 </style></head><body>
 <pre id="out">measuring…</pre><div class="wrap" id="wrap"></div>
 <script>
-const PATHS = ["../index.html", "../movies/index.html", "../movies/avengers-doomsday-20250808/index.html", "../week/2026-w51/index.html", "../movies/crayon-shin-chan-the-movie-spooky-my-yokai-vacation-20268441/index.html", "../theaters/index.html", "../theaters/005064/index.html", "../calendar/index.html", "../cards/index.html", "../regions/chungnam/index.html", "../about/index.html"];
+const PATHS = ["../index.html", "../movies/index.html", "../movies/avengers-doomsday-20250808/index.html", "../week/2026-w51/index.html", "../movies/crayon-shin-chan-the-movie-spooky-my-yokai-vacation-20268441/index.html", "../theaters/index.html", "../theaters/005064/index.html", "../calendar/index.html", "../cards/index.html", "../regions/chungnam/index.html", "../about/index.html", "../specials/christmas-screenings/index.html"];
 const BATCH = parseInt(new URLSearchParams(location.search).get("b")||"0",10);
-const W = 390, H = 844, N = 3;
+const W = 390, H = 844, N = 4;
 const slice = PATHS.slice(BATCH*N, BATCH*N+N);
 const out = document.getElementById("out");
 const lines = [], errors = [];
-function measure(){
+window.addEventListener("message", function(ev){
+  const d = ev.data;
+  if (d && d.t) errors.push((d.t==="rej"?"REJECT ":"ERROR ") + d.p + " :: " + d.m + (d.s ? " @ " + d.s : ""));
+});
+
+function hook(path){
+  return '<base href="' + path + '"><script>window.addEventListener("error",function(e){parent.postMessage({t:"err",p:"' + path + '",m:String(e.message||""),s:String((e.target&&(e.target.src||e.target.href))||"")},"*")},true);window.addEventListener("unhandledrejection",function(e){parent.postMessage({t:"rej",p:"' + path + '",m:String(e.reason)},"*")});<\/script>';
+}
+
+async function run(){
+  const jobs = [];
   slice.forEach(function(p){
+    const url = new URL(p, location.href).href;
+    const id = "f-" + p.replace(/[^a-z0-9]/gi, "_");
     const f = document.createElement("iframe");
-    f.width = W; f.height = H; f.src = p;
-    f.id = "f-" + p.replace(/[^a-z0-9]/gi, "_");
+    f.width = W; f.height = H; f.id = id; f.loading = "eager";
     document.getElementById("wrap").appendChild(f);
+    jobs.push(fetch(url, {cache:"no-store"}).then(r => r.text()).then(function(html){
+      html = html.replace(/<head[^>]*>/i, function(m){ return m + hook(url); });
+      f.srcdoc = html;
+    }).catch(function(e){ lines.push(p + " | FETCH_FAIL " + e.message); }));
   });
+  await Promise.all(jobs);
   setTimeout(function(){
-    let done = 0;
     slice.forEach(function(p){
       const f = document.getElementById("f-" + p.replace(/[^a-z0-9]/gi, "_"));
       try{
-        const d = f.contentDocument, w = f.contentWindow;
-        const de = d.documentElement;
+        const d = f.contentDocument, de = d.documentElement;
         const sw = Math.max(de.scrollWidth, d.body ? d.body.scrollWidth : 0);
         const cw = de.clientWidth;
         const over = sw > cw + 1;
@@ -35,21 +49,18 @@ function measure(){
         if (over) {
           d.querySelectorAll("body *").forEach(function(el){
             const r = el.getBoundingClientRect();
-            if (r.right > cw + 1 && r.width > 0 && r.height > 0 && off.length < 4) {
-              off.push(el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : "") + " " + Math.round(r.right));
+            if (r.right > cw + 1 && r.width > 0 && r.height > 0 && off.length < 5) {
+              off.push(el.tagName.toLowerCase() + (typeof el.className === "string" && el.className ? "." + el.className.split(" ")[0] : "") + "(" + Math.round(r.right) + ")");
             }
           });
         }
-        lines.push(p + " | vw=" + cw + " sw=" + sw + " overflow=" + (over ? "YES " + (sw - cw) + "px " + off.join(" ; ") : "no"));
+        lines.push(p + " | vw=" + cw + " sw=" + sw + " overflow=" + (over ? "YES+" + (sw - cw) + "px " + off.join(" ; ") : "no"));
       }catch(e){ lines.push(p + " | MEASURE_FAIL " + e.message); }
-      done++;
-      if (done === slice.length) {
-        out.textContent = lines.join("\n") + "\nconsoleErrors=" + errors.length + "\n" + errors.join(" / ");
-        window.QA_MOBILE = {lines: lines, errors: errors, batch: BATCH};
-        document.title = "MW" + batch;
-      }
     });
-  }, 5000);
+    out.textContent = lines.join("\n") + "\n--- jsErrors=" + errors.length + "\n" + errors.join("\n");
+    window.QA_MOBILE = {lines: lines, errors: errors, batch: BATCH};
+    document.title = "MW" + BATCH;
+  }, 4500);
 }
-measure();
+run();
 </script></body></html>
