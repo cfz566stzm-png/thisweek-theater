@@ -57,6 +57,7 @@ async function run(){
         lines.push(p + " | vw=" + cw + " sw=" + sw + " overflow=" + (over ? "YES+" + (sw - cw) + "px " + off.join(" ; ") : "no"));
       }catch(e){ lines.push(p + " | MEASURE_FAIL " + e.message); }
     });
+    document.getElementById("wrap").innerHTML = "";
     out.textContent = lines.join("\n") + "\n--- jsErrors=" + errors.length + "\n" + errors.join("\n");
     window.QA_MOBILE = {lines: lines, errors: errors, batch: BATCH};
     document.title = "MW" + BATCH;
