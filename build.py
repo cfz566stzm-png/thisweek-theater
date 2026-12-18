@@ -20,7 +20,7 @@ TODAY = "2026-12-18"
 WEEK_SLUG = "2026-w51"
 WEEK_RANGE = "2026.12.14 – 12.20"
 LAST_MOD = "2026-12-18"
-ASSET_V = "20261218f"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
+ASSET_V = "20261218g"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
 REPO_URL = "https://github.com/cfz566stzm-png/thisweek-theater"
 
 REGIONS = [
@@ -59,7 +59,7 @@ with open(os.path.join(DATA, "card_motifs.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v8";
+const CACHE = "ibk-shell-v9";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -67,7 +67,6 @@ const CORE = [
   "./assets/site.js",
   "./assets/search.js",
   "./assets/motion.js",
-  "./assets/onboarding.js",
   "./assets/calendar.js",
   "./assets/logo.svg",
   "./assets/icons/icon-192.png",
@@ -460,45 +459,6 @@ def search_overlay_html(root):
 
 
 # ---------------------------------------------------------------------------
-# First-visit onboarding modal (Google 로그인 → 위젯 · 다이나믹 아일랜드) +
-# 비회원 잠금 안내 시트에서 함께 쓰는 아이콘
-# ---------------------------------------------------------------------------
-GOOGLE_G_SVG = (
-    '<svg class="ob-google-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
-    '<path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>'
-    '<path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>'
-    '<path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>'
-    '<path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>'
-    "</svg>"
-)
-
-LOCK_ICON_SVG = (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>'
-    '<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>'
-)
-
-
-def onboarding_modal_html(root):
-    return f"""
-<div class="ob-modal" id="onboardingModal" hidden data-home="{root}index.html">
-  <div class="ob-bg" data-ob-close></div>
-  <div class="ob-sheet" role="dialog" aria-modal="true" aria-labelledby="obTitle" aria-describedby="obSub">
-    <button class="ob-close" type="button" data-ob-close aria-label="닫기">✕</button>
-    <span class="ob-kicker">이번주극장 · 아이폰 위젯</span>
-    <h2 class="ob-title" id="obTitle">다이나믹 아일랜드 · 위젯, 로그인하고 바로 켜세요</h2>
-    <p class="ob-sub" id="obSub">Google 이메일로 로그인하면 예매 메일을 읽어 영화 남은 시간을 자동으로 띄울 수 있어요. 비회원으로 둘러보면 다이나믹 아일랜드 · 위젯은 잠겨요.</p>
-    <div class="ob-actions">
-      <button class="ob-google" type="button" id="obGoogle">{GOOGLE_G_SVG}<span>Google 이메일로 로그인</span></button>
-      <button class="ob-skip" type="button" id="obSkip">비회원으로 둘러보기</button>
-    </div>
-    <p class="ob-privacy">Google OAuth 서버는 아직 연결 전이에요. 지금은 이 브라우저에 회원 상태만 저장하고, 예매 메일 자동 읽기는 연결되면 켜져요.</p>
-  </div>
-</div>"""
-
-
-# ---------------------------------------------------------------------------
 # Shared layout
 # ---------------------------------------------------------------------------
 NAV = [
@@ -588,7 +548,7 @@ def footer_html(root):
     <div class="footer-note">
       <p><strong>데이터 출처</strong> — 영화 정보·박스오피스·개봉 일정: 영화진흥위원회 KOBIS · 극장 정보: KOFIC 영화상영관정보·행정안전부 공공데이터 (2026-12-18 기준).</p>
       <p>이번주극장은 특정 극장사와 무관한 독립 서비스입니다. 상영시간표·회차·좌석·예매는 각 극장 공식 페이지를 이용해 주세요. 영화명·극장명은 각 권리자의 상표입니다.</p>
-      <p>© 2026 {SITE} · <a href="{REPO_URL}/issues" rel="noopener" style="text-decoration:underline">의견·정정 제보 보내기</a></p>
+      <p>© 2026 {SITE} · 의견·정정 제보는 <a href="{REPO_URL}/issues" rel="noopener" style="text-decoration:underline">GitHub 이슈</a>로 받습니다.</p>
     </div>
   </div>
 </footer>"""
@@ -602,7 +562,7 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
         arr = jsonld if isinstance(jsonld, list) else [jsonld]
         for obj in arr:
             ld += f'<script type="application/ld+json">{json_ld(obj)}</script>\n'
-    cal_html = (calendar_modal_html(root) + calendar_widget_modal_html(root) + calendar_data_html(root)) if cal else ""
+    cal_html = (calendar_modal_html(root) + calendar_data_html(root)) if cal else ""
     cal_script = f'\n<script src="{root}assets/calendar.js?v={ASSET_V}" defer></script>' if cal else ""
     return f"""<!DOCTYPE html>
 <html lang="ko">
@@ -641,19 +601,17 @@ def page_shell(*, path, title, desc, body, root, active, jsonld=None, body_class
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 {header_html(root, active, hub=hub)}
 <main id="main">
-{dynamic_bar_html() if cal else ""}
 {body}
 </main>
 {footer_html(root)}
 {cal_html}
-{onboarding_modal_html(root)}
 {trailer_modal_html()}
 {search_overlay_html(root)}
+{install_bar_html()}
 <script src="{root}assets/app.js?v={ASSET_V}" defer></script>
 <script src="{root}assets/site.js?v={ASSET_V}" defer></script>
 <script src="{root}assets/search.js?v={ASSET_V}" defer></script>
-<script src="{root}assets/motion.js?v={ASSET_V}" defer></script>
-<script src="{root}assets/onboarding.js?v={ASSET_V}" defer></script>{cal_script}
+<script src="{root}assets/motion.js?v={ASSET_V}" defer></script>{cal_script}
 </body>
 </html>"""
 
@@ -691,42 +649,13 @@ def trailer_modal_html():
 
 
 def install_bar_html():
-    # 2026-12-18: 모바일 하단 PWA 설치 배너는 노출하지 않는다(상단 다이나믹 바만 메인으로).
-    return ""
-
-
-def dynamic_bar_html():
-    """화면 맨 위 «실시간 남은 영화 시간 바(웹 다이나믹 바)» — 캘린더가 있는 모든 화면에 들어간다.
-    회원 · 상영 중/예정 영화가 있을 때만 제목 + 일·시간·분·초 남은 시간을 보여 주고,
-    비회원 · 미로그인이면 잠금 안내와 Google 로그인 버튼만 보여 준다."""
-    return f"""
-<div class="dynbar-wrap wrap" id="dynBarWrap">
-  <section class="dynbar" id="dynBar" data-state="locked" data-expanded="0" aria-label="실시간 남은 영화 시간">
-    <button class="dynbar-head" id="dynBarHead" type="button" aria-expanded="false" aria-controls="dynBarDetail">
-      <span class="dynbar-dot" aria-hidden="true"></span>
-      <span class="dynbar-title" id="dynBarTitle"></span>
-      <span class="dynbar-count"><span id="dynBarTime">0일 00시간 00분 00초</span><span class="dynbar-unit"> 남음</span></span>
-      <span class="dynbar-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
-    </button>
-    <div class="dynbar-detail" id="dynBarDetail" aria-hidden="true">
-      <div class="dynbar-detail-in">
-        <div class="dynbar-detail-row">
-          <span class="dynbar-state" id="dynBarState"></span>
-          <span class="dynbar-times" id="dynBarTimes"></span>
-          <button class="dynbar-edit" type="button" id="dynBarEdit">일정 변경</button>
-        </div>
-      </div>
-    </div>
-    <div class="dynbar-empty" id="dynBarEmpty">
-      <span class="dynbar-empty-text">담긴 영화가 없어요. 예매한 영화 시간을 넣으면 여기에 남은 시간이 떠요.</span>
-      <button class="dynbar-sample" type="button" id="dynBarSample">예시 영화로 타이머 보기</button>
-    </div>
-    <div class="dynbar-locked" id="dynBarLocked">
-      <span class="dynbar-lock" aria-hidden="true">{LOCK_ICON_SVG}</span>
-      <span class="dynbar-locked-text">Google 이메일 로그인 후 이용할 수 있어요</span>
-      <button class="dynbar-login" type="button" id="dynBarLogin">{GOOGLE_G_SVG}<span>Google 이메일로 로그인</span></button>
-    </div>
-  </section>
+    return """
+<div class="install-bar" id="installBar" hidden>
+  <div class="ib-text"><b>이번주극장을 홈 화면에</b><span id="installBarText">앱처럼 전체 화면으로 열어요.</span></div>
+  <div class="ib-actions">
+    <button class="ib-btn" type="button" id="installBarGo" hidden>설치</button>
+    <button class="ib-close" type="button" id="installBarClose" aria-label="설치 안내 닫기">✕</button>
+  </div>
 </div>"""
 
 
@@ -823,10 +752,11 @@ def special_card(s, root):
 # ---------------------------------------------------------------------------
 CAL_FORMATS = ["2D", "IMAX", "4DX", "ScreenX", "Dolby Cinema", "리클라이너", "3D", "기타"]
 
+
 def runtime_minutes(m_or_code):
     m = m_or_code if isinstance(m_or_code, dict) else MOVIES.get(m_or_code, {})
     mt = re.search(r"(\d+)\s*분", (m.get("runtime") or ""))
-    return int(mt.group(1)) if mt else 120
+    return int(mt.group(1)) if mt else 150
 
 
 def cal_movie_options(selected=""):
@@ -954,57 +884,9 @@ def calendar_modal_html(root):
 <div class="cal-toast" id="calToast" role="status" aria-live="polite" hidden></div>"""
 
 
-def calendar_widget_modal_html(root):
-    return f"""
-<div class="cal-modal" id="calWidgetModal" hidden>
-  <div class="cal-modal-bg" data-cal-wclose></div>
-  <div class="cal-sheet cal-widget-sheet" role="dialog" aria-modal="true" aria-labelledby="calWidgetTitle">
-    <div class="cal-sheet-head">
-      <h2 id="calWidgetTitle">위젯 · 다이나믹 아일랜드</h2>
-      <button class="cal-icon-btn" type="button" data-cal-wclose aria-label="닫기">✕</button>
-    </div>
-    <p class="cal-w-intro tiny muted">아이폰 캘린더에 상영 시간을 넣으면 홈 화면·잠금화면 위젯과 다이나믹 아일랜드에서 «이번주극장» 영화의 남은 시간을 볼 수 있어요.</p>
-    <div class="auth-bar auth-bar-modal" data-auth-bar></div>
-    <p class="cal-w-email-badge" id="cwEmailBadge">Google 메일 읽기(OAuth) 백엔드 연결 준비 중이에요. 연결이 끝나면 예매 메일이 자동으로 다이나믹 아일랜드에 떠요.</p>
-
-    <section class="cal-w-method" aria-labelledby="calWMethodA">
-      <span class="cal-w-kicker">방법 1</span>
-      <h3 id="calWMethodA">아이폰 기본 캘린더에 넣고 다이나믹 아일랜드 · 위젯 켜기</h3>
-      <ol class="cal-w-steps">
-        <li><b>캘린더 앱에 추가 (.ics)</b><span>아래 버튼을 누르면 상영 시간이 담긴 캘린더 파일이 내려받아지고, 열면 아이폰 기본 캘린더에 추가할 수 있어요.</span></li>
-        <li><b>DuePal 또는 NextCal 받기</b><span>App Store에서 무료 앱 DuePal 또는 NextCal을 받고 캘린더 접근을 허용하세요.</span></li>
-        <li><b>캘린더 켜기</b><span>앱에서 «이번주극장» 일정을 고르고 라이브 액티비티를 켜면 시작 전부터 종료까지 남은 시간이 다이나믹 아일랜드와 위젯에 떠요.</span></li>
-      </ol>
-      <p class="cal-w-note" id="cwIcsNote"></p>
-      <button class="btn btn-primary" type="button" id="cwIcsBtn">캘린더 앱에 추가 (.ics)</button>
-    </section>
-
-    <p class="cal-w-notice">예매 메일 자동 연동 전에도 위 버튼으로 상영 시간을 캘린더에 넣으면 다이나믹 아일랜드와 위젯에 남은 시간이 바로 떠요.</p>
-  </div>
-</div>
-<div class="cal-modal" id="calLockModal" hidden>
-  <div class="cal-modal-bg" data-cal-lclose></div>
-  <div class="cal-sheet cal-lock-sheet" role="dialog" aria-modal="true" aria-labelledby="calLockTitle" aria-describedby="calLockMsg">
-    <div class="cal-sheet-head">
-      <h2 id="calLockTitle">다이나믹 아일랜드 · 위젯 잠금</h2>
-      <button class="cal-icon-btn" type="button" data-cal-lclose aria-label="닫기">✕</button>
-    </div>
-    <div class="cal-lock-body">
-      <span class="cal-lock-mark" aria-hidden="true">{LOCK_ICON_SVG}</span>
-      <p class="cal-lock-msg" id="calLockMsg">다이나믹 아일랜드 · 위젯은 Google 이메일 로그인 회원만 사용할 수 있어요</p>
-      <p class="cal-lock-sub" id="calLockSub">지금은 비회원이에요. Google 이메일로 로그인하면 다이나믹 아일랜드 · 위젯과 캘린더 내보내기 잠금이 바로 풀려요.</p>
-      <button class="ob-google cal-lock-google" type="button" id="calLockLogin">{GOOGLE_G_SVG}<span>Google 이메일로 로그인</span></button>
-      <p class="cal-lock-note">Google OAuth 서버는 아직 연결 전이에요. 지금은 이 브라우저에 회원 상태만 저장해요.</p>
-    </div>
-  </div>
-</div>
-"""
-
-
 def calendar_page_widget(root):
     return f"""
 <div class="cal-app" data-calendar>
-  <div class="auth-bar" data-auth-bar></div>
   <div class="cal-stats" id="calStats">
     <span><b id="calStatPlan">0</b> 볼 영화</span>
     <span><b id="calStatSeen">0</b> 본 영화</span>
@@ -1043,9 +925,8 @@ def calendar_page_widget(root):
   <section class="cal-upcoming" aria-labelledby="calUpTitle">
     <div class="section-head" style="margin-bottom:10px;">
       <div><h2 class="display" id="calUpTitle" style="font-size:clamp(22px,3vw,30px);">다가오는 볼 영화</h2>
-      <p class="tiny muted" style="margin-top:4px;">오늘 이후 담아 둔 일정을 시간순으로 보여드려요. 남은 시간은 1분마다 새로 고쳐져요.</p></div>
+      <p class="tiny muted" style="margin-top:4px;">오늘 이후 담아 둔 일정을 시간순으로 보여드려요.</p></div>
     </div>
-    <div class="cal-live" id="calLive" hidden></div>
     <div id="calUpcoming"></div>
   </section>
   <noscript><p class="notice-box">달력과 일정은 브라우저의 스크립트로 그려집니다. 스크립트를 켜면 내 일정을 볼 수 있어요.</p></noscript>
@@ -1215,7 +1096,6 @@ def build_hub():
     <div class="hub-tools">
       <button class="btn btn-primary" type="button" data-cal-open>＋ 영화 담기</button>
       <button class="btn btn-ghost" type="button" id="calExportAll">내 일정 전체 내보내기 (.ics)</button>
-      <button class="btn btn-ghost" type="button" data-cal-widget-open>위젯 · 다이나믹 아일랜드</button>
       <span class="tiny muted">일정은 이 브라우저에만 저장됩니다.</span>
     </div>
     {calendar_page_widget(root)}
@@ -1300,7 +1180,7 @@ def build_hub():
         <ul class="note-list">
           <li>공식 채널이 퍼가기를 허용한 예고편만 youtube-nocookie로 재생합니다.</li>
           <li>휴대폰은 홈 화면에 추가하면 앱처럼 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</li>
-          <li>의견·정정은 <a href="{REPO_URL}/issues" rel="noopener">의견·제보 보내기</a>로 받습니다.</li>
+          <li>의견·정정은 GitHub 이슈로 받습니다.</li>
         </ul>
       </div>
     </div>
@@ -1535,7 +1415,6 @@ def build_calendar_page():
     <button class="btn btn-primary" type="button" data-cal-open>＋ 영화 담기</button>
     <a class="btn btn-ghost" href="{movies_index_url(root)}">영화 42편 보기</a>
     <button class="btn btn-ghost" type="button" id="calExportAll">내 일정 전체 캘린더 앱으로 내보내기 (.ics)</button>
-    <button class="btn btn-ghost" type="button" data-cal-widget-open>위젯 · 다이나믹 아일랜드</button>
   </div>
 </section>
 
@@ -2297,7 +2176,7 @@ def build_about():
 <section class="section wrap" id="app">
   <div class="side-panel about-contact">
     <h3>휴대폰에서는 앱처럼</h3>
-    <p class="small muted" style="margin:0 0 8px;">이번주극장은 별도 앱 설치 없이 웹 앱으로 동작합니다. 아이폰은 사파리 공유 → <strong>홈 화면에 추가</strong>, 안드로이드는 브라우저 메뉴의 <strong>앱 설치</strong>를 누르면 주소창 없이 전체 화면으로 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</p>
+    <p class="small muted" style="margin:0 0 8px;">이번주극장은 별도 앱 설치 없이 웹 앱(PWA)으로 동작합니다. 아이폰은 사파리 공유 → <strong>홈 화면에 추가</strong>, 안드로이드는 브라우저 메뉴의 <strong>앱 설치</strong>를 누르면 주소창 없이 전체 화면으로 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</p>
     <p class="small muted" style="margin:0;">예매 버튼은 각 극장 <strong>공식 모바일 페이지</strong>로 연결합니다. 극장 앱이 설치돼 있고 그 주소에 앱 링크가 걸려 있으면 OS가 앱으로 열어 주고, 아니면 공식 웹이 그대로 열립니다(먹통이 되는 자동 실행은 쓰지 않습니다).</p>
   </div>
 </section>
@@ -2305,7 +2184,7 @@ def build_about():
 <section class="section wrap" id="contact">
   <div class="side-panel about-contact">
     <h3>의견·정정 제보</h3>
-    <p class="small muted" style="margin:0;">영화나 극장 정보가 실제와 다르면 <a class="link-arrow" href="{REPO_URL}/issues" rel="noopener">의견·제보 보내기</a>로 알려 주세요. 확인 후 반영하겠습니다.</p>
+    <p class="small muted" style="margin:0;">영화나 극장 정보가 실제와 다르면 <a class="link-arrow" href="{REPO_URL}/issues" rel="noopener">GitHub 이슈</a>로 알려 주세요. 확인 후 반영하겠습니다.</p>
   </div>
 </section>
 """
@@ -2637,7 +2516,7 @@ def main():
 
     # assets
     os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    for fn in ["style.css", "app.js", "calendar.js", "site.js", "search.js", "motion.js", "onboarding.js", "logo.svg"]:
+    for fn in ["style.css", "app.js", "calendar.js", "site.js", "search.js", "motion.js", "logo.svg"]:
         shutil.copyfile(os.path.join(ASSETS, fn), os.path.join(OUT, "assets", fn))
     os.makedirs(os.path.join(OUT, "assets", "icons"), exist_ok=True)
     for fn in os.listdir(os.path.join(ASSETS, "icons")):

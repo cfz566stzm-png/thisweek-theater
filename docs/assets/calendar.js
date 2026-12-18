@@ -100,10 +100,9 @@
     return m ? m.title : "영화";
   }
   function runtimeOf(e) {
-    var m = movieByCode[e.movie];
-    if (m && m.runtimeMin) return +m.runtimeMin;
     if (e.runtime) return +e.runtime;
-    return 120;
+    var m = movieByCode[e.movie];
+    return m && m.runtimeMin ? m.runtimeMin : 150;
   }
   function norm(e) {
     return {
@@ -138,7 +137,7 @@
         format: c.format || "2D",
         status: "seen",
         note: c.note || "",
-        runtime: (movieByCode[c.movie] || {}).runtimeMin || 120,
+        runtime: (movieByCode[c.movie] || {}).runtimeMin || 150,
         source: "card"
       };
     }).filter(function (e) { return parseDate(e.date); });
@@ -250,7 +249,6 @@
   function descOf(e) {
     var lines = [];
     if (e.format) lines.push("포맷: " + e.format);
-    lines.push("러닝타임: " + runtimeOf(e) + "분");
     lines.push("구분: " + (e.status === "plan" ? "볼 영화" : "본 영화"));
     if (e.note) lines.push("메모: " + e.note);
     lines.push("이번주극장 내 영화 캘린더에서 담은 일정");
@@ -293,8 +291,8 @@
     lines.push("END:VCALENDAR");
     return lines.join("\r\n") + "\r\n";
   }
-  function saveFile(filename, text, mime) {
-    var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  function saveICS(filename, text) {
+    var blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
     if (navigator.msSaveBlob) { navigator.msSaveBlob(blob, filename); return; }
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -308,27 +306,6 @@
       if (a.parentNode) a.parentNode.removeChild(a);
       URL.revokeObjectURL(url);
     }, 8000);
-  }
-  function saveICS(filename, text) { saveFile(filename, text, "text/calendar;charset=utf-8"); }
-
-  /* ------------------------------------------------------------------ */
-  /* Google 로그인 회원 전용 잠금                                        */
-  /* 비회원(ibk_auth_mode !== "member")에게는 위젯 · 다이나믹 아일랜드 모달과 */
-  /* .ics · 캘린더 내보내기를 열어 주지 않고 잠금 안내 시트만 띄운다.      */
-  /* ------------------------------------------------------------------ */
-  function isMember() {
-    if (window.IBKAuth && typeof window.IBKAuth.isMember === "function") return window.IBKAuth.isMember();
-    try { return localStorage.getItem("ibk_auth_mode") === "member"; } catch (e) { return false; }
-  }
-  function openAuthLock(source) {
-    if (window.IBKAuth && typeof window.IBKAuth.openLockSheet === "function") { window.IBKAuth.openLockSheet(source || ""); return; }
-    var lm = document.getElementById("calLockModal");
-    if (lm) { lm.hidden = false; document.body.classList.add("cal-lock"); }
-  }
-  function requireMember(source) {
-    if (isMember()) return true;
-    openAuthLock(source || "");
-    return false;
   }
   function gcalUrl(e) {
     var text = "[영화] " + titleOf(e);
@@ -435,8 +412,6 @@
       (e.status === "plan" ? "볼 영화" : (e.source === "card" ? "관람 카드" : "본 영화")) + "</span></div>";
     h += '<h3 class="cal-item-title">' + esc(titleOf(e)) + "</h3>";
     if (meta.length) h += '<p class="cal-item-meta">' + esc(meta.join(" · ")) + "</p>";
-    var cnt = countdownHTML(e);
-    if (cnt) h += '<p class="cal-item-live">' + cnt + "</p>";
     if (e.note) h += '<p class="cal-item-note">' + esc(e.note) + "</p>";
     h += '<div class="cal-item-actions">';
     h += '<button type="button" class="cal-mini-btn" data-cal-act="ics" data-id="' + esc(e.id) + '">캘린더 앱 (.ics)</button>';
@@ -505,7 +480,7 @@
         '<span class="cal-up-date"><b>' + d.d + "</b><span>" + d.m + "월</span></span>" +
         '<span class="cal-up-body"><span class="cal-up-title">' + esc(titleOf(e)) + "</span>" +
         '<span class="cal-up-meta">' + esc(meta.join(" · ")) + "</span></span>" +
-        '<span class="cal-up-side"><span class="cal-up-dday">' + dday(e.date) + "</span>" + countdownHTML(e) + "</span></button>";
+        '<span class="cal-up-dday">' + dday(e.date) + "</span></button>";
     }).join("") + "</div>";
   }
 
@@ -543,8 +518,6 @@
     renderDay();
     renderUpcoming();
     renderWeekStrip();
-    updateLiveStrip();
-    renderDynBar();
   }
 
   /* ------------------------------------------------------------------ */
@@ -741,7 +714,7 @@
       format: els.format ? els.format.value : "2D",
       status: modalStatus,
       note: (els.note ? els.note.value : "").trim().slice(0, 60),
-      runtime: movie && movieByCode[movie] && movieByCode[movie].runtimeMin ? movieByCode[movie].runtimeMin : 120
+      runtime: movie && movieByCode[movie] && movieByCode[movie].runtimeMin ? movieByCode[movie].runtimeMin : 150
     };
   }
 
@@ -795,16 +768,9 @@
       els.doneSub.textContent = titleOf(e) + " · " + meta.filter(Boolean).join(" · ");
     }
     var saved = norm(e);
-    if (els.doneGoogle) {
-      els.doneGoogle.href = gcalUrl(saved);
-      els.doneGoogle.onclick = function (ev) {
-        if (!requireMember("export")) { if (ev) ev.preventDefault(); return false; }
-        return true;
-      };
-    }
+    if (els.doneGoogle) els.doneGoogle.href = gcalUrl(saved);
     if (els.doneICS) {
       els.doneICS.onclick = function () {
-        if (!requireMember("export")) return;
         saveICS("thisweek-theater-" + saved.date + ".ics", icsCalendar([saved], "[영화] " + titleOf(saved)));
         toast("캘린더 파일을 만들었습니다. 내려받은 파일을 열면 캘린더에 추가됩니다.");
       };
@@ -851,212 +817,6 @@
     return true;
   }
 
-
-  /* ------------------------------------------------------------------ */
-  /* 실시간 남은 시간 카운트다운 (1분마다 갱신)                          */
-  /* ------------------------------------------------------------------ */
-  function entryStartMs(e) {
-    if (!e || !e.time) return NaN;
-    var o = parseDate(e.date); if (!o) return NaN;
-    var tm = /^(\d{1,2}):(\d{2})$/.exec(e.time); if (!tm) return NaN;
-    return new Date(o.y, o.m - 1, o.d, +tm[1], +tm[2], 0, 0).getTime();
-  }
-  function fmtDur(ms) {
-    var mins = Math.max(1, Math.ceil(ms / 60000));
-    if (mins >= 1440) {
-      var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60);
-      return d + "일 " + h + "시간";
-    }
-    if (mins >= 60) {
-      var hh = Math.floor(mins / 60), mm = mins % 60;
-      return hh + "시간 " + mm + "분";
-    }
-    return mins + "분";
-  }
-  function countState(e, nowMs) {
-    var s = entryStartMs(e);
-    if (isNaN(s)) return null;
-    var en = s + runtimeOf(e) * 60000;
-    if (nowMs < s) return { state: "before", text: "시작까지 " + fmtDur(s - nowMs), start: s, end: en, pct: 0 };
-    if (nowMs < en) {
-      var pct = Math.max(0, Math.min(100, Math.round(((nowMs - s) / (en - s)) * 100)));
-      return { state: "playing", text: "상영 중 · 종료까지 " + fmtDur(en - nowMs), start: s, end: en, pct: pct };
-    }
-    return { state: "done", text: "상영 종료", start: s, end: en, pct: 100 };
-  }
-  function countdownHTML(e) {
-    if (!e || e.status !== "plan" || !e.time) return "";
-    var c = countState(e, Date.now());
-    if (!c) return "";
-    return '<span class="cal-count cal-count-' + c.state + '" data-cal-count data-start="' + c.start +
-      '" data-end="' + c.end + '" data-pct="' + c.pct + '">' + esc(c.text) + "</span>";
-  }
-  function refreshCountdowns(nowMs) {
-    nowMs = nowMs || Date.now();
-    var nodes = document.querySelectorAll("[data-cal-count]");
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      var s = +n.getAttribute("data-start"), en = +n.getAttribute("data-end");
-      if (!(s > 0) || !(en > s)) continue;
-      var state, text;
-      if (nowMs < s) { state = "before"; text = "시작까지 " + fmtDur(s - nowMs); }
-      else if (nowMs < en) {
-        state = "playing";
-        text = "상영 중 · 종료까지 " + fmtDur(en - nowMs);
-        n.setAttribute("data-pct", String(Math.max(0, Math.min(100, Math.round(((nowMs - s) / (en - s)) * 100)))));
-      } else { state = "done"; text = "상영 종료"; }
-      if (n.textContent !== text) n.textContent = text;
-      var cls = "cal-count cal-count-" + state;
-      if (n.className !== cls) n.className = cls;
-    }
-    updateLiveStrip(nowMs);
-  }
-  function liveTarget(nowMs) {
-    var list = allEntries().filter(function (e) { return e.status === "plan" && e.time; });
-    var playing = null, next = null;
-    list.forEach(function (e) {
-      var c = countState(e, nowMs);
-      if (!c) return;
-      if (c.state === "playing") {
-        if (!playing || c.end < playing.c.end) playing = { e: e, c: c };
-      } else if (c.state === "before") {
-        if (!next || c.start < next.c.start) next = { e: e, c: c };
-      }
-    });
-    return playing || next;
-  }
-  function updateLiveStrip(nowMs) {
-    var box = document.getElementById("calLive");
-    if (!box) return;
-    nowMs = nowMs || Date.now();
-    var hit = liveTarget(nowMs);
-    if (!hit) { box.hidden = true; box.innerHTML = ""; return; }
-    var e = hit.e, c = hit.c;
-    var meta = [];
-    if (e.theaterName) meta.push(e.theaterName);
-    if (e.format) meta.push(e.format);
-    meta.push(e.time + " 시작");
-    var bar = c.state === "playing"
-      ? '<span class="cal-live-bar" aria-hidden="true"><span style="width:' + c.pct + '%"></span></span>'
-      : "";
-    box.innerHTML = '<div class="cal-live-card cal-live-' + c.state + '">' +
-      '<span class="cal-live-dot" aria-hidden="true"></span>' +
-      '<span class="cal-live-body">' +
-      '<span class="cal-live-kicker">' + (c.state === "playing" ? "지금 상영 중" : "다음 영화") + "</span>" +
-      '<b class="cal-live-title">' + esc(titleOf(e)) + "</b>" +
-      '<span class="cal-live-meta">' + esc(meta.join(" · ")) + "</span>" +
-      "</span>" +
-      '<span class="cal-live-right">' +
-      '<span class="cal-count cal-count-' + c.state + '" data-cal-count data-start="' + c.start +
-      '" data-end="' + c.end + '" data-pct="' + c.pct + '">' + esc(c.text) + "</span>" + bar +
-      "</span></div>";
-    box.hidden = false;
-  }
-  var lastCountMin = -1;
-  function tickCountdowns() {
-    var now = Date.now(), min = Math.floor(now / 60000);
-    if (min === lastCountMin) return;
-    lastCountMin = min;
-    refreshCountdowns(now);
-  }
-  setInterval(tickCountdowns, 15000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) tickCountdowns(); });
-
-  /* ------------------------------------------------------------------ */
-  /* 위젯 · 다이나믹 아일랜드 모달                                       */
-  /* ------------------------------------------------------------------ */
-  var wModal = document.getElementById("calWidgetModal");
-  var wLastFocus = null;
-
-  function sampleEntry() {
-    return {
-      id: "sample-avengers-20250808",
-      movie: "20250808",
-      title: "어벤져스: 둠스데이",
-      date: "2026-12-19",
-      time: "11:35",
-      region: "chungnam",
-      theaterCode: "005064",
-      theaterName: "CGV 천안터미널",
-      format: "ScreenX",
-      status: "plan",
-      note: "",
-      runtime: 149,
-      source: "calendar"
-    };
-  }
-  function planEntriesWithTime() {
-    return allEntries().filter(function (e) {
-      return e.status === "plan" && e.time && parseDate(e.date) && e.date >= TODAY;
-    }).sort(byDateTime);
-  }
-  function renderEmailBadge() {
-    var badge = document.getElementById("cwEmailBadge");
-    if (!badge) return;
-    if (isMember()) {
-      badge.textContent = "Google 메일 읽기(OAuth) 백엔드 연결 준비 중이에요. 연결이 끝나면 예매 메일이 자동으로 다이나믹 아일랜드에 떠요.";
-      badge.hidden = false;
-    } else {
-      badge.hidden = true;
-      badge.textContent = "";
-    }
-  }
-  function renderWidgetModal() {
-    if (!wModal) return;
-    var fromCal = planEntriesWithTime();
-    var icsNote = document.getElementById("cwIcsNote");
-    if (icsNote) {
-      if (fromCal.length) icsNote.textContent = "내 캘린더의 볼 영화 " + fromCal.length + "개(러닝타임 반영)가 캘린더 파일에 들어갑니다.";
-      else icsNote.textContent = "담긴 일정이 없으면 예시 일정(어벤져스: 둠스데이 · 149분)으로 캘린더 파일을 만들어요.";
-    }
-    renderEmailBadge();
-  }
-  function maybeAutoOpenWidget() {
-    if (!wModal) return;
-    var flag = "";
-    try { flag = sessionStorage.getItem("ibk_open_widget") || ""; } catch (e) { flag = ""; }
-    var query = "";
-    try { query = new URLSearchParams(location.search).get("open") || ""; } catch (e) { query = ""; }
-    if (flag || query === "widget") {
-      try { sessionStorage.removeItem("ibk_open_widget"); } catch (e) {}
-      setTimeout(function () { openWidgetModal(); }, 60);
-    }
-  }
-  function openWidgetModal() {
-    if (!wModal) return;
-    // 비회원 · 미로그인: 위젯 모달 본문을 절대 열지 않고 잠금 안내 시트만 띄운다.
-    if (!requireMember("widget")) return;
-    wLastFocus = document.activeElement;
-    renderWidgetModal();
-    wModal.hidden = false;
-    document.body.classList.add("cal-lock");
-    var sheet = wModal.querySelector(".cal-sheet");
-    if (sheet) sheet.scrollTop = 0;
-    var titleEl = document.getElementById("calWidgetTitle");
-    if (titleEl) {
-      titleEl.setAttribute("tabindex", "-1");
-      setTimeout(function () { titleEl.focus({ preventScroll: true }); }, 30);
-    }
-  }
-  function closeWidgetModal() {
-    if (!wModal || wModal.hidden) return;
-    wModal.hidden = true;
-    document.body.classList.remove("cal-lock");
-    if (wLastFocus && wLastFocus.focus) wLastFocus.focus();
-  }
-
-  /* 다른 스크립트(onboarding.js)가 쓰는 진입점 — 잠금 검사는 openWidgetModal 안에서 한다 */
-  window.ibkOpenWidgetModal = function () { openWidgetModal(); };
-  window.ibkToast = toast;
-
-  // 로그인 상태가 바뀌면(로그아웃 등) 열려 있던 위젯 모달을 즉시 닫고 배지를 다시 그린다.
-  document.addEventListener("ibk:auth", function (ev) {
-    var member = !!(ev && ev.detail && ev.detail.mode === "member");
-    if (!wModal) return;
-    if (!member && !wModal.hidden) closeWidgetModal();
-    if (!wModal.hidden) renderWidgetModal();
-  });
-
   /* ------------------------------------------------------------------ */
   /* events                                                              */
   /* ------------------------------------------------------------------ */
@@ -1083,9 +843,7 @@
   if (form) form.addEventListener("submit", onSubmit);
 
   document.addEventListener("keydown", function (ev) {
-    if (ev.key !== "Escape") return;
-    if (wModal && !wModal.hidden) { closeWidgetModal(); return; }
-    if (modal && !modal.hidden) closeModal();
+    if (ev.key === "Escape" && modal && !modal.hidden) closeModal();
   });
 
   if (modal) {
@@ -1124,11 +882,6 @@
     var node = ev.target;
     while (node && node !== document) {
       if (node.getAttribute) {
-        if (node.getAttribute("data-cal-widget-open") !== null) {
-          ev.preventDefault();
-          openWidgetModal();
-          return;
-        }
         if (node.getAttribute("data-cal-movie") !== null) {
           ev.preventDefault();
           openModal({ movie: node.getAttribute("data-cal-movie") || "" });
@@ -1172,7 +925,6 @@
           var act = node.getAttribute("data-cal-act");
           var id = node.getAttribute("data-id");
           if (act === "ics") {
-            if (!requireMember("export")) return;
             var e1 = findEntry(id);
             if (e1) {
               saveICS("thisweek-theater-" + e1.date + ".ics", icsCalendar([e1], "[영화] " + titleOf(e1)));
@@ -1225,44 +977,9 @@
     renderAll();
   });
 
-  if (wModal) {
-    wModal.addEventListener("click", function (ev) {
-      var t = ev.target;
-      if (t && t.getAttribute && t.getAttribute("data-cal-wclose") !== null) closeWidgetModal();
-    });
-    wModal.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") { closeWidgetModal(); return; }
-      if (ev.key === "Tab") {
-        var f = wModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-        var vis = [];
-        for (var i = 0; i < f.length; i++) {
-          if (f[i].offsetParent !== null || f[i] === document.activeElement) vis.push(f[i]);
-        }
-        if (!vis.length) return;
-        var first = vis[0], last = vis[vis.length - 1];
-        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
-        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
-      }
-    });
-  }
-
-  var cwIcsBtn = document.getElementById("cwIcsBtn");
-  if (cwIcsBtn) cwIcsBtn.addEventListener("click", function () {
-    if (!requireMember("export")) return;
-    var list = planEntriesWithTime();
-    var usedSample = false;
-    if (!list.length) { list = [sampleEntry()]; usedSample = true; }
-    var name = list.length === 1 ? "thisweek-theater-" + list[0].date + ".ics" : "thisweek-theater-calendar.ics";
-    saveICS(name, icsCalendar(list, "이번주극장 내 영화 일정"));
-    toast(usedSample
-      ? "기본 예시 일정으로 캘린더 파일을 만들었습니다. 열어서 아이폰 캘린더에 추가하세요."
-      : "내 일정 " + list.length + "개(러닝타임 반영)를 캘린더 파일로 만들었습니다.");
-  });
-
   var exportAll = document.getElementById("calExportAll");
   if (exportAll) {
     exportAll.addEventListener("click", function () {
-      if (!requireMember("export")) return;
       var list = allEntries().sort(byDateTime);
       if (!list.length) { toast("내보낼 일정이 아직 없습니다. 영화를 먼저 담아 보세요.", true); return; }
       saveICS("thisweek-theater-calendar.ics", icsCalendar(list, "이번주극장 내 영화 일정"));
@@ -1270,136 +987,5 @@
     });
   }
 
-  /* ------------------------------------------------------------------ */
-  /* 상단 «실시간 남은 영화 시간 바» (웹 다이나믹 바)                       */
-  /* 회원 · 상영 중이거나 가장 가까운 예정 영화의 남은 시간을 1초마다 갱신.   */
-  /* 표시: 영화 제목(짧게) + X일 XX시간 XX분 XX초 남음 — 부가 UI 없음.       */
-  /* ------------------------------------------------------------------ */
-  var dynBar = document.getElementById("dynBar");
-  var dynHead = document.getElementById("dynBarHead");
-  var dynTitle = document.getElementById("dynBarTitle");
-  var dynTime = document.getElementById("dynBarTime");
-  var dynDetail = document.getElementById("dynBarDetail");
-  var dynState = document.getElementById("dynBarState");
-  var dynTimes = document.getElementById("dynBarTimes");
-  var dynEdit = document.getElementById("dynBarEdit");
-  var dynSample = document.getElementById("dynBarSample");
-  var dynLogin = document.getElementById("dynBarLogin");
-  var dynExpanded = false;
-  var dynHit = null;
-  var dynTimer = null;
-
-  function fmtDHMS(ms) {
-    var total = Math.max(0, Math.floor(ms / 1000));
-    var d = Math.floor(total / 86400);
-    var h = Math.floor((total % 86400) / 3600);
-    var mi = Math.floor((total % 3600) / 60);
-    var sec = total % 60;
-    return d + "일 " + pad2(h) + "시간 " + pad2(mi) + "분 " + pad2(sec) + "초";
-  }
-  function dynClock(ms) {
-    var dt = new Date(ms);
-    var now = new Date();
-    var hm = pad2(dt.getHours()) + ":" + pad2(dt.getMinutes());
-    if (dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate()) return hm;
-    return (dt.getMonth() + 1) + "월 " + dt.getDate() + "일 " + hm;
-  }
-  function dynSetExpanded(open) {
-    if (!dynBar) return;
-    open = !!open && !!dynHit;
-    dynExpanded = open;
-    dynBar.setAttribute("data-expanded", open ? "1" : "0");
-    if (dynHead) dynHead.setAttribute("aria-expanded", open ? "true" : "false");
-    if (dynDetail) dynDetail.setAttribute("aria-hidden", open ? "false" : "true");
-  }
-  function renderDynBar(nowMs) {
-    if (!dynBar) return;
-    nowMs = nowMs || Date.now();
-    if (!isMember()) {
-      // 비회원 · 미로그인: 남은 시간을 절대 보여 주지 않고 잠금 안내만 띄운다.
-      dynHit = null;
-      dynSetExpanded(false);
-      if (dynBar.getAttribute("data-state") !== "locked") dynBar.setAttribute("data-state", "locked");
-      return;
-    }
-    var hit = liveTarget(nowMs);
-    dynHit = hit;
-    if (!hit) {
-      dynSetExpanded(false);
-      if (dynBar.getAttribute("data-state") !== "empty") dynBar.setAttribute("data-state", "empty");
-      return;
-    }
-    var e = hit.e, c = hit.c;
-    var remaining = c.state === "playing" ? (c.end - nowMs) : (c.start - nowMs);
-    var state = c.state === "playing" ? "playing" : "upcoming";
-    if (dynBar.getAttribute("data-state") !== state) dynBar.setAttribute("data-state", state);
-    var title = titleOf(e);
-    if (dynTitle) {
-      if (dynTitle.textContent !== title) dynTitle.textContent = title;
-      dynTitle.setAttribute("title", title);
-    }
-    var text = fmtDHMS(remaining);
-    if (dynTime && dynTime.textContent !== text) dynTime.textContent = text;
-    if (dynState) dynState.textContent = c.state === "playing" ? "지금 상영 중" : "상영 전";
-    if (dynTimes) dynTimes.textContent = "시작 " + dynClock(c.start) + " · 종료 " + dynClock(c.end);
-    dynBar.setAttribute("data-entry", e.id || "");
-  }
-  function tickDynBar() { renderDynBar(Date.now()); }
-  function addDynSample() {
-    var now = Date.now();
-    var startMs = now - 20 * 60000; // 20분 전 시작 → 지금 상영 중
-    var sd = new Date(startMs);
-    var code = movieByCode["20250808"] ? "20250808" : ((MOVIES[0] && MOVIES[0].code) || "");
-    var mv = movieByCode[code];
-    var entry = {
-      id: "sample-dynbar",
-      movie: code,
-      title: mv ? mv.title : "예시 영화",
-      date: sd.getFullYear() + "-" + pad2(sd.getMonth() + 1) + "-" + pad2(sd.getDate()),
-      time: pad2(sd.getHours()) + ":" + pad2(sd.getMinutes()),
-      region: "",
-      theaterCode: "",
-      theaterName: "",
-      format: "2D",
-      status: "plan",
-      note: "다이나믹 바 예시 일정",
-      runtime: mv && mv.runtimeMin ? +mv.runtimeMin : 149
-    };
-    var list = loadCal().filter(function (x) { return x.id !== entry.id; });
-    list.unshift(entry);
-    saveCal(list);
-    renderAll();
-    renderDynBar();
-    toast("예시 영화를 담았어요. 위쪽 다이나믹 바에서 남은 시간이 1초마다 줄어들어요.");
-  }
-
-  if (dynBar) {
-    if (dynHead) dynHead.addEventListener("click", function () {
-      if (!isMember() || !dynHit) return;
-      dynSetExpanded(!dynExpanded);
-    });
-    if (dynEdit) dynEdit.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      if (!dynHit) return;
-      var ent = findEntry(dynHit.e.id);
-      if (ent) { dynSetExpanded(false); openModal({ entry: ent }); }
-    });
-    if (dynSample) dynSample.addEventListener("click", function () {
-      if (!isMember()) { openAuthLock("export"); return; }
-      addDynSample();
-    });
-    if (dynLogin) dynLogin.addEventListener("click", function () {
-      if (window.IBKAuth && typeof window.IBKAuth.setMode === "function") window.IBKAuth.setMode("member");
-      toast("Google 이메일로 로그인했어요. 실시간 남은 영화 시간이 표시돼요.");
-      renderDynBar();
-    });
-    document.addEventListener("ibk:auth", function () { renderDynBar(); });
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) tickDynBar(); });
-    renderDynBar();
-    dynTimer = setInterval(tickDynBar, 1000);
-  }
-
   renderAll();
-  lastCountMin = Math.floor(Date.now() / 60000);
-  maybeAutoOpenWidget();
 })();
