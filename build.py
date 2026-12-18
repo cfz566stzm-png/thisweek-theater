@@ -20,7 +20,7 @@ TODAY = "2026-12-18"
 WEEK_SLUG = "2026-w51"
 WEEK_RANGE = "2026.12.14 – 12.20"
 LAST_MOD = "2026-12-18"
-ASSET_V = "20261218k"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
+ASSET_V = "20261218l"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
 REPO_URL = "https://github.com/cfz566stzm-png/thisweek-theater"
 
 REGIONS = [
@@ -86,7 +86,7 @@ with open(os.path.join(DATA, "card_motifs.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v13";
+const CACHE = "ibk-shell-v14";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -252,7 +252,8 @@ def format_filter_html(chips_id):
     return f'<div class="format-chips" id="{chips_id}" role="group" aria-label="상영 포맷 필터">{"".join(chips)}</div>'
 THIS_WEEK_RELEASES = [MOVIES[c] for c in ["20250808", "20262701", "20265201", "20268911", "20269386"]]
 UPCOMING = [m for m in MOVIES_ORDERED if m["tag"] == "개봉 예정"]
-CLASSICS = [MOVIES[c] for c in ["20050082", "20050314", "20167904", "20080071", "20030404", "20070670", "20133585", "20218904", "20156759"]]
+# 재개봉·기념상영 — 데이터(movies.json)의 태그가 붙은 영화 전부를 그대로 쓴다(주간 페이지·영화 필터·가이드 편수 일치).
+CLASSICS = [m for m in MOVIES_ORDERED if m.get("tag") == "재개봉·기념상영"]
 LATER_DEC_RELEASES = [
     ("12.23 (수)", "지우러 가는 길", "드라마 · 한국"),
     ("12.23 (수)", "미망교실", "미스터리 · 한국"),
@@ -326,6 +327,17 @@ def tag_pill(tag, small=False):
     elif tag == "개봉 예정":
         cls += " pill-dark"
     return f'<span class="{cls}">{e(tag)}</span>'
+
+
+def edition_pill(m):
+    """같은 제목의 다른 판본(예: 듄: 파트2 vs 듄: 파트 2 특별판)을 화면에서 구분하는 표기."""
+    ed = (m or {}).get("edition")
+    return f'<span class="pill pill-edition">{e(ed)}</span>' if ed else ""
+
+
+def edition_of_title(title):
+    code = TITLE_TO_CODE.get(_norm_title(title))
+    return (MOVIES[code].get("edition") if code else "") or ""
 
 
 def fmt_num(n):
@@ -887,7 +899,7 @@ def movie_card(m, root, show_syn=False, with_cal=True):
         # 2026-12-18j — ‘+2’ 같은 축약 없이 모든 상영 포맷을 그대로 (줄바꿈해서 온전히 보인다)
         fmt_line = '<div class="card-fmts">' + "".join(f'<span class="card-fmt">{e(f)}</span>' for f in fmts) + '</div>'
     card = f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr} title="{e(m["title"])}">
-  <div class="top">{tag_pill(m["tag"])}<span class="genre">{e(m["genre"] or "영화")}</span></div>
+  <div class="top">{tag_pill(m["tag"])}{edition_pill(m)}<span class="genre">{e(m["genre"] or "영화")}</span></div>
   <h3>{e(m["title"])}<span class="title-year">{e(m["year"])}</span></h3>
   <div class="en">{e(m["titleEn"])}</div>
   <div class="meta"><span>{e((m["releaseDate"] or "개봉일 미정").replace("-", "."))}</span><span>{e(runtime_display(m["runtime"]))}</span><span>{e(rating_display(m["rating"]))}</span></div>
@@ -906,7 +918,7 @@ def movie_card(m, root, show_syn=False, with_cal=True):
 def movie_card_mini(m, root):
     fmt_attr = f' data-formats="{e("|".join(m.get("formats") or []))}" data-code="{e(m["code"])}"'
     return f"""<a class="card movie-card card-interactive" href="{movie_url(root, m)}"{fmt_attr} title="{e(m["title"])}">
-  <div class="top">{tag_pill(m["tag"])}<span class="genre">{e(m["genre"] or "영화")}</span></div>
+  <div class="top">{tag_pill(m["tag"])}{edition_pill(m)}<span class="genre">{e(m["genre"] or "영화")}</span></div>
   <h3>{e(m["title"])}<span class="title-year">{e(m["year"])}</span></h3>
   <div class="meta"><span>{e((m["releaseDate"] or "—").replace("-", "."))}</span><span>{e(runtime_display(m["runtime"]))}</span></div>
   <div class="foot"><span>{e(director_display(m.get("director")))}</span><span class="link-arrow" aria-hidden="true">→</span></div>
@@ -930,8 +942,10 @@ def rank_list(rows, root, limit=10, show_share=False):
             sub += f'<span class="rk-delta{" is-up" if up else " is-down"}">{e(r["change"])}</span>'
         if not code:
             sub += '<span class="rk-nolink">상세 없음</span>'
+        ed = MOVIES[code].get("edition") if code else ""
+        ed_html = f' <span class="rk-ed">{e(ed)}</span>' if ed else ""
         inner = f"""<span class="rk">{r["rank"]:02d}</span>
-    <span class="rk-main"><span class="ti">{e(r["title"])}</span><span class="su">{sub}</span></span>
+    <span class="rk-main"><span class="ti">{e(r["title"])}{ed_html}</span><span class="su">{sub}</span></span>
     <span class="aud"><b>{fmt_num(r["audience"])}명</b><span>누적 {fmt_num(r["cumAudience"])}명{share}</span></span>"""
         if code:
             out.append(f'<li><a class="rank-row is-link{" top" if r["rank"]<=3 else ""}" href="{movie_url(root, code)}" aria-label="{e(r["title"])} 상세 보기">{inner}</a></li>')
@@ -1335,7 +1349,7 @@ def build_week():
 
     # week partial top 15
     partial_rows = "".join(
-        f'<li><div class="rank-row"><span class="rk">{i:02d}</span><span><span class="ti">{e(r["title"])}</span><br/><span class="su">개봉 {e(r["releaseDate"] or "—")}</span></span><span class="aud"><b>{fmt_num(r["audience"])}명</b><span>12.14–12.17 합계</span></span></div></li>'
+        f'<li><div class="rank-row"><span class="rk">{i:02d}</span><span><span class="ti">{e(r["title"])}{f' <span class="rk-ed">{e(edition_of_title(r["title"]))}</span>' if edition_of_title(r["title"]) else ""}</span><br/><span class="su">개봉 {e(r["releaseDate"] or "—")}</span></span><span class="aud"><b>{fmt_num(r["audience"])}명</b><span>12.14–12.17 합계</span></span></div></li>'
         for i, r in enumerate(BO["weekPartialTop"][:12], 1)
     )
 
@@ -1343,7 +1357,7 @@ def build_week():
 {crumbs(root, [("홈", root + "index.html"), ("51주차 상영표", None)])}
 <section class="hero wrap" style="padding-top:22px;">
   <h1 class="display">51주차<br/>상영표</h1>
-  <p class="lede" style="margin-top:16px;max-width:52ch;">12.14–12.20 개봉 5편, 재개봉·기념상영 9편, 12.17(목) 박스오피스, 다음 주 개봉 예고.</p>
+  <p class="lede" style="margin-top:16px;max-width:52ch;">12.14–12.20 개봉 5편, 재개봉·기념상영 {len(CLASSICS)}편, 12.17(목) 박스오피스, 다음 주 개봉 예고.</p>
   <div class="btn-row" style="margin-top:22px;">
     <a class="btn btn-primary" href="#daily">일별 박스오피스</a>
     <a class="btn btn-ghost" href="{calendar_url(root)}">내 캘린더</a>
@@ -1387,8 +1401,8 @@ def build_week():
 
 <section class="section wrap" id="rerelease">
   <div class="section-head">
-    <div><h2 class="display">이번 주 재개봉·기념상영 9편</h2>
-      <p>12.17 집계에 오른 재개봉·클래식 9편. 회차는 극장 공식 페이지에서 확인하세요.</p></div>
+    <div><h2 class="display">이번 주 재개봉·기념상영 {len(CLASSICS)}편</h2>
+      <p>12.17 일별·50주차 주간 집계에 오른 재개봉·기념상영 {len(CLASSICS)}편. 회차는 극장 공식 페이지에서 확인하세요.</p></div>
     <a class="link-arrow" href="{special_url(root, 'yearend-classics')}">재개봉 가이드 →</a></div>
   <div class="grid grid-3">{classics_cards}</div>
 </section>
@@ -1442,7 +1456,7 @@ def build_week():
     return page_shell(
         path="week/2026-w51/",
         title="51주차 상영표 (2026.12.14–12.20)",
-        desc="12월 셋째 주 개봉작 5편, 12.17 일별 박스오피스 TOP 30, 재개봉 클래식 9편, 주간 특별전과 다음 주 개봉 예고.",
+        desc="12월 셋째 주 개봉작 5편, 12.17 일별 박스오피스 TOP 30, 재개봉·기념상영 {len(CLASSICS)}편, 주간 특별전과 다음 주 개봉 예고.",
         body=body, root=root, active="week", jsonld=ld, cal=True,
     )
 
@@ -1464,7 +1478,7 @@ def build_calendar_page():
   </div>
 </section>
 
-<section class="wrap" style="padding-bottom:clamp(24px,4vw,44px);">
+<section class="wrap cal-page-wrap" style="padding-bottom:clamp(24px,4vw,44px);">
   {calendar_page_widget(root)}
 </section>
 
@@ -1642,6 +1656,7 @@ def build_movie_page(m):
     <div class="detail-head-main">
       <div class="kicker-row">
         {tag_pill(m["tag"])}
+        {edition_pill(m)}
         {''.join(f'<span class="pill">{e(g)}</span>' for g in genres[:3])}
       </div>
       <h1 class="display">{e(m["title"])}</h1>
@@ -2017,7 +2032,7 @@ def build_region_page(reg):
 # ---------------------------------------------------------------------------
 def special_movie_item(m, note, root):
     return f"""<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:8px;min-height:100%">
-  <div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:center">{tag_pill(m["tag"])}<span class="genre tiny muted">{e(m["genre"])}</span></div>
+  <div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:center">{tag_pill(m["tag"])}{edition_pill(m)}<span class="genre tiny muted">{e(m["genre"])}</span></div>
   <h3 style="font-size:18px;line-height:1.4"><a href="{movie_url(root, m)}">{e(m["title"])}</a></h3>
   <div class="meta small muted">{e(m["releaseDate"] or "—")} · {e(runtime_display(m["runtime"]))} · {e(rating_display(m["rating"]))} · {e(m["director"])}</div>
   <p class="small" style="margin:0;color:var(--ink-2);line-height:1.55">{e(note)}</p>
@@ -2413,6 +2428,7 @@ def cards_app_html(root):
           <input type="text" id="shareUrl" readonly aria-label="공유 링크"/>
           <button class="btn btn-ghost btn-small" type="button" id="btnShare" style="flex:none;">복사</button>
         </div>
+        <div class="share-params" id="shareParams" aria-live="polite"></div>
         <div class="copy-status" id="copyStatus" role="status" aria-live="polite"></div>
       </div>
     </aside>

@@ -1318,6 +1318,7 @@
             state.sel = d;
             renderMonth();
             renderDay();
+            renderMini();   /* 2026-12-18l — 미니 달력의 선택 표시도 함께 동기화 */
             var side = document.querySelector(".cal-side");
             if (side && window.matchMedia && window.matchMedia("(max-width: 900px)").matches && side.scrollIntoView) {
               side.scrollIntoView({ behavior: "smooth", block: "start" });

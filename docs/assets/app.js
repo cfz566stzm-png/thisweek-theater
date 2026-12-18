@@ -113,6 +113,7 @@
     flipBtn: document.getElementById("btnFlip"),
     shareBtn: document.getElementById("btnShare"),
     shareIn: document.getElementById("shareUrl"),
+    shareParams: document.getElementById("shareParams"),
     copyStatus: document.getElementById("copyStatus"),
     deckGrid: document.getElementById("deckGrid"),
     deckCount: document.getElementById("deckCount"),
@@ -1127,9 +1128,24 @@
     if (!el.shareIn) return;
     var url = buildShareUrl();
     if (el.shareIn.value !== url) el.shareIn.value = url;
+    el.shareIn.title = url;
+    var hasGrade = !!(state.grade && GRADE_BY_KEY[state.grade]);
+    /* 2026-12-18l — 등급을 뽑기 전에는 복사 버튼을 잠그고 안내를 붙인다 */
+    if (el.shareBtn) {
+      el.shareBtn.disabled = !hasGrade;
+      el.shareBtn.setAttribute("aria-disabled", hasGrade ? "false" : "true");
+      el.shareBtn.title = hasGrade ? "공유 링크 복사" : "먼저 카드를 뽑아 주세요";
+    }
+    if (el.shareParams) {
+      var fmtTxt = state.format || "2D";
+      var tierTxt = hasGrade ? state.grade : "미정";
+      el.shareParams.innerHTML =
+        '<span class="sp-item">format <b>' + esc(fmtTxt) + '</b></span>' +
+        '<span class="sp-item' + (hasGrade ? '' : ' is-off') + '">tier <b>' + esc(tierTxt) + '</b></span>' +
+        (hasGrade ? '' : '<span class="sp-hint">먼저 카드를 뽑아 주세요</span>');
+    }
   }
   if (el.shareIn) {
-    el.shareIn.value = buildShareUrl();
     el.shareIn.addEventListener("focus", function () { el.shareIn.select(); });
   }
   ["change", "input"].forEach(function (ev) {
@@ -1138,6 +1154,10 @@
     });
   });
   if (el.shareBtn) el.shareBtn.addEventListener("click", function () {
+    if (!(state.grade && GRADE_BY_KEY[state.grade])) {
+      if (el.copyStatus) el.copyStatus.textContent = "먼저 카드를 뽑아 주세요.";
+      return;
+    }
     refreshShare();
     var url = el.shareIn.value;
     function ok() { if (el.copyStatus) el.copyStatus.textContent = "공유 링크를 복사했습니다."; }
@@ -1194,7 +1214,7 @@
   setFlipped(false);
   resetTilt();
   renderDeck();
-  if (el.shareIn) el.shareIn.value = buildShareUrl();
+  refreshShare();
   if (hadParams && el.card && el.card.scrollIntoView) {
     // leave the page at the top: the banner already explains the received card
   }

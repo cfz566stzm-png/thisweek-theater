@@ -335,7 +335,8 @@
   "dailyAudience": null,
   "dailyCumAudience": null,
   "weeklyRank": 10,
-  "weeklyAudience": 19186
+  "weeklyAudience": 19186,
+  "edition": "2026.12 특별판 재개봉"
  },
  "20268264": {
   "code": "20268264",
@@ -832,7 +833,7 @@
   "screeningRaw": "필름 : 가치봄(20242837H) 2D : 디지털(20242837D) ,디지털 영문자막(20242837E) ,디지털 가치봄(20242837L)",
   "tag": "상영 중",
   "isRerelease": false,
-  "dailyRank": 32,
+  "dailyRank": 33,
   "dailyAudience": 98,
   "dailyCumAudience": 16937129,
   "weeklyRank": 72,
@@ -929,7 +930,8 @@
   "dailyAudience": null,
   "dailyCumAudience": null,
   "weeklyRank": 13,
-  "weeklyAudience": 12408
+  "weeklyAudience": 12408,
+  "edition": "2024년 개봉 오리지널"
  },
  "20265201": {
   "code": "20265201",
@@ -1034,7 +1036,7 @@
   "screeningRaw": "2D : 디지털(20266189D) ,디지털 가치봄(20266189L)",
   "tag": "상영 중",
   "isRerelease": false,
-  "dailyRank": 12,
+  "dailyRank": 13,
   "dailyAudience": 475,
   "dailyCumAudience": 94021,
   "weeklyRank": 27,
