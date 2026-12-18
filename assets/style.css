@@ -738,7 +738,7 @@ a.card:active, .card-interactive:active { transform: scale(0.985); }
 .card-hint { font-size: 13.5px; color: var(--muted); text-align: center; margin: 0; line-height: 1.55; }
 .stage-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 460px; }
 .stage-steps li { font-size: 13px; color: var(--muted); line-height: 1.45; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; text-wrap: pretty; }
-.stage-steps b { display: block; color: var(--ink-2); font-weight: 700; }
+.stage-steps b { color: var(--ink-2); font-weight: 700; }
 @media (max-width: 520px) { .stage-steps { grid-template-columns: 1fr; } }
 
 .builder { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 22px; box-shadow: var(--shadow-1); }
