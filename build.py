@@ -811,9 +811,10 @@ def rank_list(rows, root, limit=10, show_share=False):
         n = _norm_title(r["title"])
         code = TITLE_TO_CODE.get(n)
         share = f' · 매출 점유율 {e(r["share"])}' if show_share and r.get("share") else ""
-        sub = f'{e(r["releaseDate"] or "개봉일 미기재")}'
+        sub = f'<span class="su-d">{e(r["releaseDate"] or "개봉일 미기재")}</span>'
         if r.get("change") and r["change"] not in ("동일",):
-            sub += f' · {e(r["change"])}'
+            up = "상승" in r["change"]
+            sub += f'<span class="rk-delta{" is-up" if up else " is-down"}">{e(r["change"])}</span>'
         if not code:
             sub += '<span class="rk-nolink">상세 없음</span>'
         inner = f"""<span class="rk">{r["rank"]:02d}</span>
