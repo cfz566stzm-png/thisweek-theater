@@ -539,6 +539,11 @@
   }
   function factsFor(m) {
     var out = [];
+    if (m.tag === "개봉 예정") {
+      out.push("<span>개봉 예정</span>");
+      if (m.runtime) out.push("<span>" + esc(m.runtime) + "</span>");
+      return out.join("");
+    }
     if (m.dailyRank) {
       out.push('<span class="hot">★ 12.17 ' + esc(m.dailyRank) + "위</span>");
       if (m.dailyCumAudience != null) out.push("<span>누적 " + esc(fmtAud(m.dailyCumAudience)) + "</span>");

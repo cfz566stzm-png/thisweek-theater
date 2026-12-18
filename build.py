@@ -1058,7 +1058,7 @@ def hub_movie_tile(m, root):
     art = art_of(m["code"])
     g1, g2 = art["palette"][0], art["palette"][1]
     acc = art["accent"]
-    rank = f'<span class="hm-rank">★ {m["dailyRank"]}위</span>' if m.get("dailyRank") else ""
+    rank = f'<span class="hm-rank">★ {m["dailyRank"]}위</span>' if (m.get("dailyRank") and m.get("tag") != "개봉 예정") else ""
     text = " ".join([
         m["title"], m.get("titleEn") or "", m.get("genre") or "", m.get("director") or "",
         art["motif"], " ".join(art["keys"]), m["tag"],
