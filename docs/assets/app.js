@@ -586,7 +586,7 @@
 
     el.edition.textContent = editionFor(m);
     var serial = 1000 + (hashStr(m.code + state.date + state.theater) % 9000);
-    el.serial.textContent = "NO. " + serial + " / " + (state.date || "2026").slice(0, 4);
+    el.serial.textContent = "NO. " + serial + " · " + (state.date || "2026").slice(0, 4);
     el.title.textContent = m.title;
     el.title.classList.toggle("is-long", (m.title || "").length > 15);
     el.en.textContent = m.titleEn || "";

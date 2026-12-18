@@ -33,14 +33,38 @@
     }
   }
 
-  /* ---------- 헤더: 스크롤하면 살짝 그림자 ---------- */
+  /* ---------- 헤더: 스크롤하면 살짝 그림자 + 아래로 내리면 숨고 올리면 나타난다 ---------- */
   var hdr = document.getElementById("siteHeader");
+  var holdHeaderUntil = 0;   /* 탭·해시로 이동하는 동안은 숨기지 않는다 */
   if (hdr) {
-    var onScrollHeader = function () {
-      hdr.classList.toggle("is-scrolled", window.scrollY > 6);
+    var lastY = window.scrollY, acc = 0, ticking = false;
+    var showHeader = function () { hdr.classList.remove("is-hidden"); };
+    var hideHeader = function () { hdr.classList.add("is-hidden"); };
+    var applyHeader = function () {
+      ticking = false;
+      var y = window.scrollY;
+      hdr.classList.toggle("is-scrolled", y > 6);
+      var dy = y - lastY;
+      if (y <= 4) { acc = 0; showHeader(); lastY = y; return; }        /* 맨 위에서는 항상 보인다 */
+      if (Date.now() < holdHeaderUntil) { acc = 0; showHeader(); lastY = y; return; }
+      if ((dy > 0 && acc < 0) || (dy < 0 && acc > 0)) acc = 0;         /* 방향이 바뀌면 누적 초기화 */
+      acc += dy;
+      /* 아래로 26px 넘게 내리면 숨기고, 위로 8px만 올려도 다시 보인다 */
+      if (dy > 0 && acc > 26) hideHeader();
+      else if (dy < 0 && acc < -8) showHeader();
+      lastY = y;
     };
-    onScrollHeader();
-    window.addEventListener("scroll", onScrollHeader, { passive: true });
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(applyHeader);
+    }, { passive: true });
+    hdr.addEventListener("focusin", showHeader);
+    applyHeader();
+  }
+  function holdHeader(ms) {
+    holdHeaderUntil = Date.now() + (ms || 1000);
+    if (hdr) hdr.classList.remove("is-hidden");
   }
 
   /* ---------- 통합 뷰: 탭 인디케이터 + 스크롤 스파이 ---------- */
@@ -106,6 +130,7 @@
       var target = document.getElementById(key);
       if (!target) return;
       ev.preventDefault();
+      holdHeader(1200);
       target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       setActive(key);
       if (history.replaceState) { try { history.replaceState(null, "", "#" + key); } catch (e) {} }
@@ -115,6 +140,6 @@
   /* 처음 열 때 해시가 있으면 그 영역으로 */
   if (location.hash && location.hash.length > 1) {
     var t = document.getElementById(location.hash.slice(1));
-    if (t) window.setTimeout(function () { t.scrollIntoView({ behavior: "auto", block: "start" }); }, 60);
+    if (t) window.setTimeout(function () { holdHeader(1000); t.scrollIntoView({ behavior: "auto", block: "start" }); }, 60);
   }
 })();

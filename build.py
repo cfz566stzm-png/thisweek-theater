@@ -40,6 +40,10 @@ REGIONS = [
 # ---------------------------------------------------------------------------
 with open(os.path.join(DATA, "movies.json"), encoding="utf-8") as f:
     MOVIES = json.load(f)
+# 장르 표기에서 UI에 노출되는 구분자 '/'를 '·'로 바꾼다 (예: 멜로/로맨스 → 멜로·로맨스)
+for _m in MOVIES.values():
+    if _m.get("genre"):
+        _m["genre"] = _m["genre"].replace("/", "·")
 with open(os.path.join(DATA, "theaters.json"), encoding="utf-8") as f:
     THEATERS = json.load(f)
 with open(os.path.join(DATA, "boxoffice.json"), encoding="utf-8") as f:
@@ -615,8 +619,6 @@ def crumbs(root, items):
     """items: list of (label, href or None)"""
     out = []
     for i, (label, href) in enumerate(items):
-        if i:
-            out.append('<span aria-hidden="true">/</span>')
         if href:
             out.append(f'<a href="{href}">{e(label)}</a>')
         else:
@@ -1031,7 +1033,7 @@ def build_hub():
         ("calendar", "02", "내 캘린더", "볼 영화·본 영화를 한 달 달력에", "이 기기에만 저장"),
         ("movies", "03", "영화", f"{len(MOVIES)}편 · 검색·포맷·태그로 찾기", "KOBIS 기준"),
         ("theaters", "04", "극장", f"{len(THEATERS)}곳 · 스크린 {total_screens} · 좌석 {fmt_num(total_seats)}", "서울·경기·충남·대전·부산"),
-        ("cards", "05", "관람 카드", "영화별 홀로그래픽 카드 · 내 덱", "로그인·결제 없음"),
+        ("cards", "05", "관람 카드", "영화별 홀로그래픽 카드 · 내 덱", "영화 42편 · 등급 뽑기"),
         ("about", "06", "소개", "데이터 출처·저작권·앱 설치", "독립 서비스"),
     ]
     overview_html = "".join(
@@ -1170,7 +1172,6 @@ def build_hub():
           <li>영화·날짜·극장·포맷·한 줄 기록으로 카드를 만들고 <b>내 덱</b>에 저장합니다.</li>
           <li>카드는 영화의 장르·분위기·모티프를 도형과 색으로 그립니다. 포스터·스틸 이미지는 쓰지 않습니다.</li>
           <li>C는 매트, R은 메탈릭 보더, SR·SSR은 포일 홀로그램 카드입니다.</li>
-          <li>기록은 이 브라우저에만 저장되고 로그인·결제가 없습니다.</li>
         </ul>
       </div>
       <div class="side-panel">
@@ -1420,26 +1421,13 @@ def build_calendar_page():
   {calendar_page_widget(root)}
 </section>
 
-<section class="section wrap">
-  <div class="section-head"><div><h2 class="display">이렇게 쓰면 됩니다</h2>
-    <p>영화를 고르는 곳 어디에서든 ‘캘린더에 담기’를 누르면 이 달력에 바로 표시됩니다.</p></div></div>
-  <div class="grid grid-3">
-    <div class="card" style="padding:20px;"><h3>1. 영화 고르기</h3><p class="small muted" style="margin:8px 0 0;">홈·영화 목록·영화 상세 페이지의 ‘캘린더에 담기’를 누르세요. 영화는 자동으로 골라집니다.</p></div>
-    <div class="card" style="padding:20px;"><h3>2. 날짜·시간·극장 정하기</h3><p class="small muted" style="margin:8px 0 0;">지역을 고르면 그 지역 극장 목록이 이어집니다. 극장 이름은 직접 적어도 됩니다.</p></div>
-    <div class="card" style="padding:20px;"><h3>3. 캘린더 앱으로 보내기</h3><p class="small muted" style="margin:8px 0 0;">일정마다 또는 전체를 .ics로 내려받아 아이폰 기본 캘린더·맥 캘린더에 넣거나, 구글 캘린더로 바로 보냅니다.</p></div>
-  </div>
-  <div class="notice-box" style="margin-top:24px;">
-    <strong>일정은 이 기기의 브라우저에만 저장됩니다.</strong> 로그인 없이 쓰는 도구라 서버로 보내지 않아요. 브라우저 기록을 지우거나 시크릿 모드로 열면 일정이 비워집니다. 관람 카드 덱에 담은 본 영화도 이 달력에 함께 표시됩니다.
-  </div>
-  <p class="tiny muted" style="margin-top:14px;">이번주극장은 예매·결제를 대행하지 않습니다. 회차·좌석·발권은 각 극장 공식 페이지에서 해 주세요.</p>
-</section>
 """
     ld = [
         {
             "@context": "https://schema.org", "@type": "WebApplication",
             "name": "이번주극장 내 영화 캘린더", "url": BASE + "calendar/", "inLanguage": "ko",
             "applicationCategory": "EntertainmentApplication",
-            "description": "볼 영화와 본 영화를 날짜·시간·지역·극장·포맷으로 달력에 담고, 아이폰·구글 캘린더로 내보내는 무료 도구. 로그인·결제 없음.",
+            "description": "볼 영화와 본 영화를 날짜·시간·지역·극장·포맷으로 달력에 담고, 아이폰·구글 캘린더로 내보내는 무료 도구.",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
         }
     ]
@@ -1830,7 +1818,7 @@ def build_theater_page(t):
     nb_html = "".join(theater_card(x, root) for x in nb)
 
     lic_rows = [
-        ("영업 상태", lic.get("status", "—")),
+        ("영업 상태", (lic.get("status") or "—").replace("/", "·")),
         ("인허가일", lic.get("permitDate") or "—"),
         ("도로명주소(인허가)", lic.get("road") or "—"),
         ("데이터 최종수정", lic.get("updated") or "—"),
@@ -1857,7 +1845,7 @@ def build_theater_page(t):
     <span class="pill pill-accent">{e(reg["label"])}</span>
     <span class="pill">{e(t["district"])}</span>
     <span class="pill">{e(t["chain"])}</span>
-    <span class="pill pill-green">{e(lic.get("status") or "영업 중")}</span>
+    <span class="pill pill-green">{e((lic.get("status") or "영업 중").replace("/", "·"))}</span>
   </div>
   <h1 class="display">{e(t["name"])}</h1>
   <div class="en-title">{e(t["address"])}</div>
@@ -2136,7 +2124,7 @@ def build_about():
       <ul class="note-list">
         <li>영화·날짜·극장·포맷·한 줄 기록으로 <strong>나만의 관람 카드</strong>를 만들 수 있습니다.</li>
         <li>카드는 영화의 장르·분위기·모티프(사막·재즈·눈보라·스타디움 등)를 도형과 색으로 그려 영화마다 다르게 만들어집니다.</li>
-        <li>영화를 고르고 <strong>카드 뽑기</strong>를 누르면 C·R·SR·SSR 등급이 정해집니다(무료, 결제 없음).</li>
+        <li>영화를 고르고 <strong>카드 뽑기</strong>를 누르면 C·R·SR·SSR 등급이 정해집니다(무료).</li>
         <li>C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 카드를 기울이면 빛이 따라오는 포일 홀로그램 카드입니다.</li>
         <li>링크 하나로 뽑은 등급까지 그대로 친구와 카드를 주고받습니다.</li>
         <li>기록은 내 브라우저에만 저장되고, 로그인이나 결제가 필요 없습니다.</li>
@@ -2364,7 +2352,7 @@ def cards_app_html(root):
             <div class="field"><div class="k">등급</div><div class="v" id="bGrade">아직 뽑지 않았어요</div></div>
             <div class="tip">이 카드는 기록용이며 실제 티켓이 아닙니다. 포스터·스틸 이미지 없이 영화의 분위기만 도형과 색으로 그렸습니다.</div>
           </div>
-          <div class="v-foot"><span>기록은 이 브라우저에만 저장</span><span>다시 누르면 앞면 ↻</span></div>
+          <div class="v-foot" style="justify-content:flex-end"><span>다시 누르면 앞면 ↻</span></div>
         </div>
       </article>
       <div class="card-controls">
@@ -2425,7 +2413,7 @@ def cards_app_html(root):
           <button class="btn btn-primary btn-draw" type="button" id="btnDraw">카드 뽑기</button>
         </div>
         <ul class="grade-guide" id="gradeGuide" aria-label="등급별 카드 재질">{guide_html}</ul>
-        <p class="tiny muted draw-note">무료 · 결제·로그인 없음. 등급은 카드·내 덱·공유 링크에 함께 저장됩니다. C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 카드를 기울이면 빛이 따라오는 포일 홀로그램 카드입니다.</p>
+        <p class="tiny muted draw-note">등급은 카드·내 덱·공유 링크에 함께 저장됩니다. C는 홀로그램 없는 매트 카드, R은 메탈릭 보더, SR·SSR은 카드를 기울이면 빛이 따라오는 포일 홀로그램 카드입니다.</p>
       </div>
 
       <div class="form-actions">
@@ -2476,12 +2464,6 @@ def build_cards_page():
   <span class="eyebrow">관람 카드</span>
   <h1 class="display" style="margin-top:16px;font-size:clamp(40px,7vw,72px)">관람 카드 덱</h1>
   <p class="lede" style="margin-top:16px;max-width:60ch;">영화를 고르고 카드를 뽑으면 <b>C · R · SR · SSR</b> 등급이 붙어요. 영화마다 다른 장면·색·키워드로 카드가 만들어지고, 등급이 높을수록 포일 홀로그램이 화려해져요. 링크 하나로 친구와 주고받을 수 있습니다.</p>
-  <div class="chips" style="margin-top:18px;">
-    <span class="chip chip-accent">로그인 없음</span>
-    <span class="chip chip-accent">결제 없음</span>
-    <span class="chip">영화별 디자인</span>
-    <span class="chip">기록은 이 브라우저에만</span>
-  </div>
 </section>
 {cards_app_html(root)}
 """
@@ -2489,12 +2471,12 @@ def build_cards_page():
         "@context": "https://schema.org", "@type": "WebApplication",
         "name": "이번주극장 관람 카드 덱", "url": BASE + "cards/", "inLanguage": "ko",
         "applicationCategory": "EntertainmentApplication",
-        "description": "영화를 고르고 카드를 뽑아 C·R·SR·SSR 등급의 홀로그래픽 관람 카드를 만들고 내 덱에 담아 친구와 링크로 주고받는 무료 도구. 영화마다 다른 장면·색·키워드로 카드가 만들어집니다. 로그인·결제 없음.",
+        "description": "영화를 고르고 카드를 뽑아 C·R·SR·SSR 등급의 홀로그래픽 관람 카드를 만들고 내 덱에 담아 친구와 링크로 주고받는 무료 도구. 영화마다 다른 장면·색·키워드로 카드가 만들어집니다.",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
     }
     return page_shell(
         path="cards/", title="관람 카드 덱 — 영화별로 다른 홀로그래픽 관람 카드",
-        desc="영화를 고르고 카드를 뽑으면 C·R·SR·SSR 등급이 붙는 홀로그래픽 관람 카드. 사막·재즈·눈보라·스타디움처럼 영화마다 다른 장면·색·키워드로 만들어지고, 포맷 필터로 지원 영화만 골라 내 덱에 모아 링크 하나로 친구와 주고받으세요. 로그인·결제 없음.",
+        desc="영화를 고르고 카드를 뽑으면 C·R·SR·SSR 등급이 붙는 홀로그래픽 관람 카드. 사막·재즈·눈보라·스타디움처럼 영화마다 다른 장면·색·키워드로 만들어지고, 포맷 필터로 지원 영화만 골라 내 덱에 모아 링크 하나로 친구와 주고받으세요.",
         body=body, root=root, active="cards", jsonld=ld,
     )
 

@@ -1639,3 +1639,17 @@ body.cal-lock { overflow: hidden; }
   .sr-thumb { width: 38px; height: 38px; }
   .so-keys { display: none; }
 }
+
+/* ---------- 헤더 숨김/나타남 (아래로 내리면 사라지고, 올리면 다시) ---------- */
+.site-header { transition: transform .32s var(--ease-out), box-shadow .22s var(--ease-out); will-change: transform; }
+.site-header.is-hidden { transform: translateY(-104%); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header { transition: box-shadow .2s ease; }
+  .site-header.is-hidden { transform: none; }
+}
+
+/* 빵부스러기: 구분자(/) 없이 글자만 — 간격과 현재 항목 굵기로 구분 */
+.crumbs { gap: 10px; }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--ink); }
+.crumbs span[aria-current="page"] { color: var(--ink-2); font-weight: 600; }
