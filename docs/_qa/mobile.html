@@ -29,7 +29,7 @@ async function run(){
     const url = new URL(p, location.href).href;
     const id = "f-" + p.replace(/[^a-z0-9]/gi, "_");
     const f = document.createElement("iframe");
-    f.width = W; f.height = H; f.id = id; f.loading = "eager";
+    f.width = W; f.height = H; f.id = id; f.loading = "eager"; f.setAttribute("aria-hidden","true"); f.tabIndex = -1; f.title = "qa"; f.setAttribute("role","presentation");
     document.getElementById("wrap").appendChild(f);
     jobs.push(fetch(url, {cache:"no-store"}).then(r => r.text()).then(function(html){
       html = html.replace(/<head[^>]*>/i, function(m){ return m + hook(url); });
