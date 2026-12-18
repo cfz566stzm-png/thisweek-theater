@@ -20,7 +20,7 @@ TODAY = "2026-12-18"
 WEEK_SLUG = "2026-w51"
 WEEK_RANGE = "2026.12.14 – 12.20"
 LAST_MOD = "2026-12-18"
-ASSET_V = "20261218e"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
+ASSET_V = "20261218f"   # 자산 URL 버전 — 서비스 워커·브라우저 캐시를 확실히 갱신한다
 REPO_URL = "https://github.com/cfz566stzm-png/thisweek-theater"
 
 REGIONS = [
@@ -59,7 +59,7 @@ with open(os.path.join(DATA, "card_motifs.json"), encoding="utf-8") as f:
 MANIFEST_NAME = "이번주극장"
 
 SW_JS = r"""/* 이번주극장 service worker — 앱처럼 오프라인에서도 열립니다 */
-const CACHE = "ibk-shell-v7";
+const CACHE = "ibk-shell-v8";
 const CORE = [
   "./index.html",
   "./assets/style.css",
@@ -67,6 +67,7 @@ const CORE = [
   "./assets/site.js",
   "./assets/search.js",
   "./assets/motion.js",
+  "./assets/onboarding.js",
   "./assets/calendar.js",
   "./assets/logo.svg",
   "./assets/icons/icon-192.png",
@@ -459,8 +460,26 @@ def search_overlay_html(root):
 
 
 # ---------------------------------------------------------------------------
-# First-visit onboarding modal (email → widget · dynamic island setup)
+# First-visit onboarding modal (Google 로그인 → 위젯 · 다이나믹 아일랜드) +
+# 비회원 잠금 안내 시트에서 함께 쓰는 아이콘
 # ---------------------------------------------------------------------------
+GOOGLE_G_SVG = (
+    '<svg class="ob-google-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+    '<path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>'
+    '<path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>'
+    '<path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>'
+    '<path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>'
+    "</svg>"
+)
+
+LOCK_ICON_SVG = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>'
+    '<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>'
+)
+
+
 def onboarding_modal_html(root):
     return f"""
 <div class="ob-modal" id="onboardingModal" hidden data-home="{root}index.html">
@@ -468,16 +487,13 @@ def onboarding_modal_html(root):
   <div class="ob-sheet" role="dialog" aria-modal="true" aria-labelledby="obTitle" aria-describedby="obSub">
     <button class="ob-close" type="button" data-ob-close aria-label="닫기">✕</button>
     <span class="ob-kicker">이번주극장 · 아이폰 위젯</span>
-    <h2 class="ob-title" id="obTitle">예매한 영화 남은 시간, 메일로 자동 연동할까요?</h2>
-    <p class="ob-sub" id="obSub">CGV · 롯데시네마 · 메가박스 예매 완료 메일이 오는 이메일을 적으면 위젯 · 다이나믹 아일랜드 자동 연동 설정으로 바로 이어져요.</p>
-    <form class="ob-form" id="obForm" novalidate>
-      <label class="ob-label" for="obEmail">예매 확인 메일을 받는 이메일</label>
-      <input class="ob-input" id="obEmail" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="example@gmail.com" aria-describedby="obError"/>
-      <p class="ob-error" id="obError" role="alert" hidden></p>
-      <button class="btn btn-primary ob-primary" type="submit" id="obStart">메일로 자동 연동 시작</button>
-    </form>
-    <button class="ob-skip" type="button" id="obSkip">그냥 둘러볼게요</button>
-    <p class="ob-privacy">이메일은 이 브라우저에만 저장돼요. 서버로 보내지 않아요.</p>
+    <h2 class="ob-title" id="obTitle">다이나믹 아일랜드 · 위젯, 로그인하고 바로 켜세요</h2>
+    <p class="ob-sub" id="obSub">Google 이메일로 로그인하면 예매 메일을 읽어 영화 남은 시간을 자동으로 띄울 수 있어요. 비회원으로 둘러보면 다이나믹 아일랜드 · 위젯은 잠겨요.</p>
+    <div class="ob-actions">
+      <button class="ob-google" type="button" id="obGoogle">{GOOGLE_G_SVG}<span>Google 이메일로 로그인</span></button>
+      <button class="ob-skip" type="button" id="obSkip">비회원으로 둘러보기</button>
+    </div>
+    <p class="ob-privacy">Google OAuth 서버는 아직 연결 전이에요. 지금은 이 브라우저에 회원 상태만 저장하고, 예매 메일 자동 읽기는 연결되면 켜져요.</p>
   </div>
 </div>"""
 
@@ -919,7 +935,8 @@ def calendar_widget_modal_html(root):
       <button class="cal-icon-btn" type="button" data-cal-wclose aria-label="닫기">✕</button>
     </div>
     <p class="cal-w-intro tiny muted">아이폰 캘린더에 상영 시간을 넣으면 홈 화면·잠금화면 위젯과 다이나믹 아일랜드에서 «이번주극장» 영화의 남은 시간을 볼 수 있어요.</p>
-    <p class="cal-w-email-badge" id="cwEmailBadge" hidden></p>
+    <div class="auth-bar auth-bar-modal" data-auth-bar></div>
+    <p class="cal-w-email-badge" id="cwEmailBadge">Google 메일 읽기(OAuth) 백엔드 연결 준비 중이에요. 연결이 끝나면 예매 메일이 자동으로 다이나믹 아일랜드에 떠요.</p>
 
     <section class="cal-w-method" aria-labelledby="calWMethodA">
       <span class="cal-w-kicker">방법 1</span>
@@ -933,7 +950,23 @@ def calendar_widget_modal_html(root):
       <button class="btn btn-primary" type="button" id="cwIcsBtn">캘린더 앱에 추가 (.ics)</button>
     </section>
 
-    <p class="cal-w-notice">예매 메일을 자동으로 읽어 위젯에 띄우는 기능은 현재 준비 중이에요. 지금은 위 버튼으로 상영 시간을 캘린더에 넣으면 다이나믹 아일랜드와 위젯에 남은 시간이 바로 떠요.</p>
+    <p class="cal-w-notice">예매 메일 자동 연동 전에도 위 버튼으로 상영 시간을 캘린더에 넣으면 다이나믹 아일랜드와 위젯에 남은 시간이 바로 떠요.</p>
+  </div>
+</div>
+<div class="cal-modal" id="calLockModal" hidden>
+  <div class="cal-modal-bg" data-cal-lclose></div>
+  <div class="cal-sheet cal-lock-sheet" role="dialog" aria-modal="true" aria-labelledby="calLockTitle" aria-describedby="calLockMsg">
+    <div class="cal-sheet-head">
+      <h2 id="calLockTitle">다이나믹 아일랜드 · 위젯 잠금</h2>
+      <button class="cal-icon-btn" type="button" data-cal-lclose aria-label="닫기">✕</button>
+    </div>
+    <div class="cal-lock-body">
+      <span class="cal-lock-mark" aria-hidden="true">{LOCK_ICON_SVG}</span>
+      <p class="cal-lock-msg" id="calLockMsg">다이나믹 아일랜드 · 위젯은 Google 이메일 로그인 회원만 사용할 수 있어요</p>
+      <p class="cal-lock-sub" id="calLockSub">지금은 비회원이에요. Google 이메일로 로그인하면 다이나믹 아일랜드 · 위젯과 캘린더 내보내기 잠금이 바로 풀려요.</p>
+      <button class="ob-google cal-lock-google" type="button" id="calLockLogin">{GOOGLE_G_SVG}<span>Google 이메일로 로그인</span></button>
+      <p class="cal-lock-note">Google OAuth 서버는 아직 연결 전이에요. 지금은 이 브라우저에 회원 상태만 저장해요.</p>
+    </div>
   </div>
 </div>
 """
@@ -942,6 +975,7 @@ def calendar_widget_modal_html(root):
 def calendar_page_widget(root):
     return f"""
 <div class="cal-app" data-calendar>
+  <div class="auth-bar" data-auth-bar></div>
   <div class="cal-stats" id="calStats">
     <span><b id="calStatPlan">0</b> 볼 영화</span>
     <span><b id="calStatSeen">0</b> 본 영화</span>

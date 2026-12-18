@@ -310,6 +310,26 @@
     }, 8000);
   }
   function saveICS(filename, text) { saveFile(filename, text, "text/calendar;charset=utf-8"); }
+
+  /* ------------------------------------------------------------------ */
+  /* Google 로그인 회원 전용 잠금                                        */
+  /* 비회원(ibk_auth_mode !== "member")에게는 위젯 · 다이나믹 아일랜드 모달과 */
+  /* .ics · 캘린더 내보내기를 열어 주지 않고 잠금 안내 시트만 띄운다.      */
+  /* ------------------------------------------------------------------ */
+  function isMember() {
+    if (window.IBKAuth && typeof window.IBKAuth.isMember === "function") return window.IBKAuth.isMember();
+    try { return localStorage.getItem("ibk_auth_mode") === "member"; } catch (e) { return false; }
+  }
+  function openAuthLock() {
+    if (window.IBKAuth && typeof window.IBKAuth.openLockSheet === "function") { window.IBKAuth.openLockSheet(); return; }
+    var lm = document.getElementById("calLockModal");
+    if (lm) { lm.hidden = false; document.body.classList.add("cal-lock"); }
+  }
+  function requireMember() {
+    if (isMember()) return true;
+    openAuthLock();
+    return false;
+  }
   function gcalUrl(e) {
     var text = "[영화] " + titleOf(e);
     var dates;
@@ -774,9 +794,16 @@
       els.doneSub.textContent = titleOf(e) + " · " + meta.filter(Boolean).join(" · ");
     }
     var saved = norm(e);
-    if (els.doneGoogle) els.doneGoogle.href = gcalUrl(saved);
+    if (els.doneGoogle) {
+      els.doneGoogle.href = gcalUrl(saved);
+      els.doneGoogle.onclick = function (ev) {
+        if (!requireMember()) { if (ev) ev.preventDefault(); return false; }
+        return true;
+      };
+    }
     if (els.doneICS) {
       els.doneICS.onclick = function () {
+        if (!requireMember()) return;
         saveICS("thisweek-theater-" + saved.date + ".ics", icsCalendar([saved], "[영화] " + titleOf(saved)));
         toast("캘린더 파일을 만들었습니다. 내려받은 파일을 열면 캘린더에 추가됩니다.");
       };
@@ -965,11 +992,8 @@
   function renderEmailBadge() {
     var badge = document.getElementById("cwEmailBadge");
     if (!badge) return;
-    var email = "";
-    try { email = localStorage.getItem("ibk_user_email") || ""; } catch (e) { email = ""; }
-    email = email.trim();
-    if (email) {
-      badge.textContent = "입력한 메일(" + email + ") 기준: 메일 자동 연동 기능은 준비 중이에요. 지금은 아래 버튼으로 아이폰 캘린더에 바로 추가할 수 있어요.";
+    if (isMember()) {
+      badge.textContent = "Google 메일 읽기(OAuth) 백엔드 연결 준비 중이에요. 연결이 끝나면 예매 메일이 자동으로 다이나믹 아일랜드에 떠요.";
       badge.hidden = false;
     } else {
       badge.hidden = true;
@@ -999,6 +1023,8 @@
   }
   function openWidgetModal() {
     if (!wModal) return;
+    // 비회원 · 미로그인: 위젯 모달 본문을 절대 열지 않고 잠금 안내 시트만 띄운다.
+    if (!requireMember()) return;
     wLastFocus = document.activeElement;
     renderWidgetModal();
     wModal.hidden = false;
@@ -1017,6 +1043,18 @@
     document.body.classList.remove("cal-lock");
     if (wLastFocus && wLastFocus.focus) wLastFocus.focus();
   }
+
+  /* 다른 스크립트(onboarding.js)가 쓰는 진입점 — 잠금 검사는 openWidgetModal 안에서 한다 */
+  window.ibkOpenWidgetModal = function () { openWidgetModal(); };
+  window.ibkToast = toast;
+
+  // 로그인 상태가 바뀌면(로그아웃 등) 열려 있던 위젯 모달을 즉시 닫고 배지를 다시 그린다.
+  document.addEventListener("ibk:auth", function (ev) {
+    var member = !!(ev && ev.detail && ev.detail.mode === "member");
+    if (!wModal) return;
+    if (!member && !wModal.hidden) closeWidgetModal();
+    if (!wModal.hidden) renderWidgetModal();
+  });
 
   /* ------------------------------------------------------------------ */
   /* events                                                              */
@@ -1133,6 +1171,7 @@
           var act = node.getAttribute("data-cal-act");
           var id = node.getAttribute("data-id");
           if (act === "ics") {
+            if (!requireMember()) return;
             var e1 = findEntry(id);
             if (e1) {
               saveICS("thisweek-theater-" + e1.date + ".ics", icsCalendar([e1], "[영화] " + titleOf(e1)));
@@ -1208,6 +1247,7 @@
 
   var cwIcsBtn = document.getElementById("cwIcsBtn");
   if (cwIcsBtn) cwIcsBtn.addEventListener("click", function () {
+    if (!requireMember()) return;
     var list = planEntriesWithTime();
     var usedSample = false;
     if (!list.length) { list = [sampleEntry()]; usedSample = true; }
@@ -1221,6 +1261,7 @@
   var exportAll = document.getElementById("calExportAll");
   if (exportAll) {
     exportAll.addEventListener("click", function () {
+      if (!requireMember()) return;
       var list = allEntries().sort(byDateTime);
       if (!list.length) { toast("내보낼 일정이 아직 없습니다. 영화를 먼저 담아 보세요.", true); return; }
       saveICS("thisweek-theater-calendar.ics", icsCalendar(list, "이번주극장 내 영화 일정"));

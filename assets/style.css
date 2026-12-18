@@ -1788,3 +1788,68 @@ body.ob-lock { overflow: hidden; }
   .ob-sheet { max-width: none; width: 100%; border-radius: 24px 24px 0 0; padding: 24px 18px calc(20px + env(safe-area-inset-bottom)); animation: ob-rise 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .ob-title { font-size: 21px; }
 }
+
+/* ------------------------------------------------------------------ */
+/* 이번주극장 — Google 로그인 게이트 · 비회원 잠금 (2026-12-18)          */
+/* ------------------------------------------------------------------ */
+.ob-actions { display: flex; flex-direction: column; gap: 2px; }
+.ob-google {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 52px; padding: 0 18px; border-radius: 14px;
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--line-strong);
+  font-size: 16px; font-weight: 800; letter-spacing: -0.02em;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.ob-google:hover { background: var(--paper-2); border-color: var(--faint); }
+.ob-google:active { transform: scale(0.985); }
+.ob-google:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ob-google-ico { width: 20px; height: 20px; flex: none; display: block; }
+
+.cal-widget-sheet .auth-bar { margin-bottom: 12px; }
+.auth-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding: 10px 12px; margin: 0 0 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  font-size: 12.5px; color: var(--ink-2);
+}
+.auth-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px;
+  border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+}
+.auth-chip-member { background: var(--accent-soft); color: var(--accent-2); }
+.auth-chip-guest { background: var(--paper-3); color: var(--ink-2); }
+.auth-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); display: inline-block; }
+.auth-lock-ico { width: 13px; height: 13px; flex: none; display: block; }
+.auth-hint { flex: 1 1 150px; min-width: 0; font-size: 12px; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+.auth-switch {
+  height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.auth-switch:hover { background: var(--paper-2); border-color: var(--faint); }
+.auth-switch:active { transform: scale(0.97); }
+
+.btn.is-locked { gap: 7px; }
+.btn.is-locked .auth-lock-ico { width: 14px; height: 14px; }
+
+.cal-lock-sheet { width: min(100%, 440px); }
+.cal-lock-body { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 6px 2px 4px; }
+.cal-lock-mark {
+  width: 54px; height: 54px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--paper-3); color: var(--ink-2);
+}
+.cal-lock-mark svg { width: 24px; height: 24px; }
+.cal-lock-msg { margin: 4px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.42; color: var(--ink); word-break: keep-all; }
+.cal-lock-sub { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.cal-lock-google { margin-top: 8px; }
+.cal-lock-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); word-break: keep-all; }
+
+@media (max-width: 600px) {
+  .ob-google { min-height: 50px; font-size: 15.5px; }
+  .auth-bar { padding: 9px 10px; }
+  .auth-hint { flex-basis: 100%; order: 3; }
+  .auth-switch { margin-left: auto; }
+  .cal-lock-msg { font-size: 17px; }
+}
