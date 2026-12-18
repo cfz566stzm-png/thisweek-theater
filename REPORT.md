@@ -174,3 +174,42 @@
 ### 12.4 라이브 반영
 
 - `git push origin main`(`04ce002`), GitHub Pages 재빌드 후 `https://cfz566stzm-png.github.io/thisweek-theater/` **200**, 라이브 HTML에 `fill-tile`·새 메타 표기 반영 확인(라이브 Chrome에서 홈·영화 상세 렌더 확인).
+
+## 13. 공식 예고편 + 홈 화면 앱(PWA) (2026-12-18 요청: uid 599·600)
+
+### 13.1 예고편 — 무엇을 넣었나
+
+- **42편 전부 공식 예고편 1편씩 연결**(인페이지/모달 즉시 재생 42편, 링크 폴백 0편).
+- 후보 수집: YouTube 검색(한국어 제목+예고편 / 영문 제목+official trailer) → **공식 채널 화이트리스트**만 통과 → 영화 제목 일치 + 예고편 종류(메인>1차>2·3차>파이널>티저) 점수화 → 사람 검토로 확정.
+- 공식 채널 판정 기준: 배급사·수입사·제작사·멀티플렉스·권리자(아티스트/제작사) 본인 채널. 예: MarvelKorea, Disney Korea, Warner Bros. Korea, 소니픽쳐스코리아, 유니버설 픽쳐스, 쇼박스 SHOWBOX, 롯데엔터테인먼트, CJ ENM Movie, 플러스엠 엔터테인먼트, 판씨네마, 미디어캐슬, 바이포엠스튜디오, 엣나인필름, 마인드마크, 삼백상회 300&Co., 키노라이츠, 와이드릴리즈, 위너리즘, 안다미로 필름, 에무 아트스페이스, 퍼레이드픽쳐스, challanfilm, 영화가 좋아MnMFilm, Tooniverse-투니버스, MEGABOX·CGV·LOTTE CINEMA, 임영웅, 핑크퐁, Lionsgate, Sony Pictures Classics, Magnolia, Sola Media.
+- 제외: KinoCheck·Rotten Tomatoes·IGN·MovieGasm·영화예고편·기사 채널 등 재업로드/미디어 채널, MV·리뷰·인터뷰·비하인드·쇼츠, 다른 작품(예: '왓츠 러브'를 러브 액츄얼리로, 'Batman: Knightfall'을 작전명 나이트폴로 잘못 잡은 후보) 전부 탈락.
+- 검증: 42/42 `youtube.com/oembed`로 영상 존재·제목·채널명 재확인. 영상별 실제 재생 가능 여부는 YouTube IFrame API로 42편(중복 1편 포함 41개 ID)을 5배치로 재생 로드해 **오류 코드 0건**(101/150 = 소유자 퍼가기 차단 신호 없음) 확인 — `docs/_qa/embed.html`(검증 후 삭제).
+- 재생 방식: `youtube-nocookie.com/embed/{id}` iframe, **누를 때만 로드**(초기 로드 0), 옆에 공식 채널명·원본 영상 제목·YouTube 원본 링크 표기. 포스터·썸네일 이미지는 저장·표시하지 않음(기존 원칙 유지).
+- 위치: ① 영화 상세 히어로 — 플레이어(좌) + 영화 정보(우) 2단, ② 영화 카드(홈·주간·영화 목록·지역·특별전·비슷한 작품) 하단 `▶ 예고편` 버튼 → 모달 재생. Esc/배경/✕ 닫기, 닫으면 iframe 제거.
+- 데이터: `data/trailers.json` (code → videoId·영상 제목·채널·채널 URL). 빌드시 `TRAILERS`로 읽어 42편 페이지·카드에 자동 주입.
+
+### 13.2 저작권·약관 검증 (요지)
+
+| 쟁점 | 결론 | 근거 |
+|---|---|---|
+| 링크·임베드가 전송권 직접 침해인가 | **아니다** | 대법원 2010. 3. 11. 선고 2009다80637, 2017. 9. 7. 선고 2017다222757 — 링크는 저작물의 위치·경로 표시에 불과, ‘전송’(저작권법 §2⑩) 아님 |
+| 침해물에 붙인 임베드는 | **방조 성립 가능** | 대법원 2021. 9. 9. 선고 2017도19025 전원합의체 — 불법 유통물임을 알면서 영리·계속적으로 링크 제공 시 공중송신권 침해 방조 |
+| 권리자 공식 채널 영상을 퍼가기 허용 상태로 임베드 | **침해 아님** | 원 업로드가 권리자 자신의 적법한 이용제공 → 방조의 정범 행위가 없음. YouTube 약관 “임베드 가능한 YouTube 플레이어로 영상을 보여줄 수 있다” (Permissions and Restrictions) |
+| 퍼가기 금지 영상 우회 | **금지(미구현)** | YouTube 약관 §Permissions and Restrictions 2 — 권리 제한 기능의 우회 금지. 퍼가기 차단 영상은 후보에서 제외 |
+| 개인정보(쿠키) | 강화 모드 사용 | YouTube 고객센터 ‘동영상 및 재생목록 퍼가기’ — youtube-nocookie.com 권장 |
+| 연령 제한 영상 | 재생 불가 → 링크 폴백 | 같은 고객센터 문서: 연령 제한 영상은 대부분 서드파티에서 재생 불가 |
+
+- 사이트 `소개 → 공식 예고편과 저작권`에 같은 취지를 공개 문구로 게시(권리자 요청 시 즉시 제거 안내 포함).
+
+### 13.3 모바일 앱 연동 — 가능한 것과 불가능한 것
+
+- **(A) 극장 앱 자동 실행: 불가/미구현.** iOS Universal Links·Android App Links는 해당 도메인 소유자가 `apple-app-site-association`/`assetlinks.json`으로 앱을 등록해야만 동작하고, 자동 리다이렉트·커스텀 스킴 자동 호출은 브라우저가 차단하거나 미설치 시 먹통이 된다. 확인 시도 결과: `www.cgv.co.kr/.well-known/apple-app-site-association` → CGV 오류 페이지, `www.lottecinema.co.kr/...` → Incapsula 차단, `www.megabox.co.kr/...` → 빈 응답. **공개적으로 확인 불가**(확인 불가 = 미확인이지, 없다는 뜻은 아님). 극장사가 회차·좌석 딥링크를 열지 않는 점은 12-16 조사와 동일.
+- **(B) 구현한 것 — 한 번 누르면 OS가 알아서:** 모바일에서 예매 링크의 `href`를 공식 모바일 진입 주소로 바꾼다(확인: `m.cgv.co.kr` → `https://cgv.co.kr/`로 302, 모바일 우선 SPA. 롯데시네마·메가박스는 별도 m 도메인 없이 www 반응형이 정상 응답 → 기존 주소 유지). 앱이 설치돼 있고 그 주소에 앱 링크가 걸려 있으면 OS가 앱으로 열고, 아니면 공식 웹이 그대로 열린다. 강제 팝업·미확인 스킴 호출 없음.
+- **(C) 사이트 자체를 앱처럼(PWA): 구현·검증.** `manifest.webmanifest`(standalone, 테마 컬러, 192/512·maskable 아이콘, 바로가기 3개), `apple-mobile-web-app-*` 메타, `sw.js`(앱 셸 캐시 + 내비게이션 네트워크 우선), iOS ‘홈 화면에 추가’ 안내 바(2.6초 후 표시, 30일 무시 저장), Android `beforeinstallprompt` 설치 버튼.
+- 정리: **웹에서 네이티브 앱을 강제로 여는 것은 정책상 불가**하지만, “한 번 누르면 앱이 있으면 앱으로, 없으면 웹으로” + “사이트 자체를 앱처럼 설치”까지는 실제로 구현·검증했다.
+
+### 13.4 검증 (Playwright Chromium, 로컬 빌드 + 라이브)
+
+- 데스크톱 1280×900 / 아이폰 390×844 각 12개 라우트: 콘솔 에러 0, pageerror 0, 가로 오버플로 0px.
+- 상세 인라인 재생(iframe src·포스터 숨김), 카드 모달(열기·메타 표기·body 스크롤 잠금·Esc 후 iframe 제거), 모바일 예매 href 전환(CGV→cgv.co.kr), iOS 설치 안내 문구·닫기 저장, 서비스 워커 `active` + 오프라인 재로드 성공(본문 4,774자 렌더), 매니페스트 파싱·아이콘 3종 확인.
+- 스크린샷: `screenshots/desktop-movie-detail.png`, `desktop-trailer-modal.png`, `desktop-movie-trailer-inline.png`, `mobile-movie-detail.png`, `mobile-movie-trailer.png`, `mobile-home-installbar.png`, `mobile-card-actions.png`, `desktop-card-actions.png`.

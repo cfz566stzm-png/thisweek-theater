@@ -1411,22 +1411,24 @@ def build_movie_page(m):
     <button class="btn btn-primary" type="button" data-cal-movie="{e(code)}">＋ 캘린더에 담기</button>
     <a class="btn btn-ghost" href="{cards_url(root, '?movie=' + code)}">관람 카드 만들기</a>
   </div>
-  <div class="trailer-hero">
-  {trailer_player_html(m, root)}
-  </div>
-  <div class="detail-cols" style="margin-top:30px;">
-    <div class="col-card">
-      {syn_html}
-      <h3 style="margin-top:24px;font-size:18px;">상영 포맷</h3>
-      <div class="chips" style="margin-top:10px;">{fmt_html}</div>
-      <p class="tiny muted" style="margin-top:8px;">영화진흥위원회에 등록된 상영 포맷입니다. 실제 상영 포맷과 회차는 극장 공식 예매 페이지에서 확인하세요.</p>
-      <div class="notice-box" style="margin-top:20px;">
-        <strong>공식 예매처가 아닙니다.</strong> 이번주극장은 예매·결제를 대행하지 않으며 회차·잔여 좌석·요금 정보를 제공하지 않습니다. 아래 공식 예매 페이지에서 확인하세요. 포스터·스틸 이미지와 좌석 정보는 사용하지 않습니다.
-      </div>
+  <div class="trailer-row">
+    <div class="trailer-main">
+      {trailer_player_html(m, root)}
     </div>
-    <div class="col-card">
+    <aside class="col-card trailer-side">
       <h3 style="font-size:18px;">영화 정보</h3>
       <dl class="meta-grid" style="margin-top:10px;">{meta_html}</dl>
+      <h3 style="margin-top:20px;font-size:16px;">상영 포맷</h3>
+      <div class="chips" style="margin-top:8px;">{fmt_html}</div>
+      <p class="tiny muted" style="margin-top:8px;">영화진흥위원회에 등록된 상영 포맷입니다. 실제 상영 포맷과 회차는 극장 공식 예매 페이지에서 확인하세요.</p>
+    </aside>
+  </div>
+  <div class="detail-cols" style="margin-top:22px;">
+    <div class="col-card" style="grid-column:1 / -1;">
+      {syn_html}
+      <div class="notice-box" style="margin-top:20px;">
+        <strong>공식 예매처가 아닙니다.</strong> 이번주극장은 예매·결제를 대행하지 않으며 회차·잔여 좌석·요금 정보를 제공하지 않습니다. 아래 공식 예매 페이지에서 확인하세요. 포스터·스틸 이미지는 저장하지 않고, 예고편은 배급사 공식 채널의 YouTube 플레이어로만 재생합니다.
+      </div>
     </div>
   </div>
   <div class="record-band">
@@ -1944,6 +1946,41 @@ def build_about():
   <div class="notice-box about-notice">
     <strong>이번주극장은 특정 극장사와 무관한 독립 서비스입니다.</strong><br/>
     예매·결제를 대행하지 않으며, 상영시간표·회차·잔여 좌석·요금은 각 극장 공식 페이지에서 확인해 주세요. 영화 포스터·스틸 이미지와 극장 로고는 사용하지 않습니다.
+  </div>
+</section>
+
+<section class="section wrap" id="trailer">
+  <div class="section-head"><div><h2 class="display">공식 예고편과 저작권</h2></div></div>
+  <div class="grid grid-2">
+    <div class="side-panel">
+      <h3>어떤 영상만 넣었나요</h3>
+      <ul class="note-list">
+        <li>배급사·수입사·제작사·멀티플렉스의 <strong>공식 채널</strong>이 직접 올린 예고편만 골랐습니다.</li>
+        <li>영상별로 실제 영상·제목·채널을 확인하고, <strong>외부 퍼가기(임베드)가 허용된 영상</strong>인지 확인했습니다.</li>
+        <li>무단 재업로드·비공식 채널 영상, 퍼가기가 막힌 영상은 <strong>쓰지 않습니다</strong>(우회하지 않습니다).</li>
+        <li>확인되지 않은 영화는 억지로 채우지 않고, YouTube 공식 검색 링크로 안내합니다.</li>
+      </ul>
+    </div>
+    <div class="side-panel">
+      <h3>어떻게 재생하나요</h3>
+      <ul class="note-list">
+        <li>영상은 <strong>YouTube 공식 퍼가기 플레이어</strong>로만 재생합니다. 파일을 내려받아 저장하거나 다시 올리지 않습니다.</li>
+        <li>개인정보 보호 강화 모드(<span class="mono">youtube-nocookie.com</span>)를 쓰고, 누를 때만 플레이어를 불러옵니다.</li>
+        <li>영상 옆에 <strong>공식 채널 이름과 원본 영상 제목</strong>을 함께 표시합니다.</li>
+        <li>영상의 권리는 각 권리자에게 있습니다. 권리자가 공개·퍼가기 설정을 바꾸면 그에 따르며, 요청이 있으면 해당 영상을 즉시 빼겠습니다.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notice-box" style="margin-top:16px;">
+    <strong>근거</strong> — 링크·임베드는 저작권법상 ‘전송’이 아니어서 전송권 직접 침해가 아니라는 것이 대법원의 확립된 판례입니다(대법원 2010. 3. 11. 선고 2009다80637, 2017. 9. 7. 선고 2017다222757). 반면 <strong>불법 유통물</strong>에 연결하는 임베드는 방조가 될 수 있습니다(대법원 2021. 9. 9. 선고 2017도19025 전원합의체). 그래서 권리자의 공식 채널이 공개하고 퍼가기를 허용한 영상만 사용합니다. YouTube 약관도 “임베드 가능한 YouTube 플레이어로 영상을 보여줄 수 있다”고 정하고 있습니다.
+  </div>
+</section>
+
+<section class="section wrap" id="app">
+  <div class="side-panel about-contact">
+    <h3>휴대폰에서는 앱처럼</h3>
+    <p class="small muted" style="margin:0 0 8px;">이번주극장은 별도 앱 설치 없이 웹 앱(PWA)으로 동작합니다. 아이폰은 사파리 공유 → <strong>홈 화면에 추가</strong>, 안드로이드는 브라우저 메뉴의 <strong>앱 설치</strong>를 누르면 주소창 없이 전체 화면으로 열리고, 한 번 연 페이지는 오프라인에서도 열립니다.</p>
+    <p class="small muted" style="margin:0;">예매 버튼은 각 극장 <strong>공식 모바일 페이지</strong>로 연결합니다. 극장 앱이 설치돼 있고 그 주소에 앱 링크가 걸려 있으면 OS가 앱으로 열어 주고, 아니면 공식 웹이 그대로 열립니다(먹통이 되는 자동 실행은 쓰지 않습니다).</p>
   </div>
 </section>
 

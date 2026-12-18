@@ -985,7 +985,8 @@ body.cal-lock { overflow: hidden; }
    예고편 (트레일러 플레이어 · 모달) + 홈 화면 추가 안내
    ========================================================================== */
 .movie-item .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.movie-item .card-actions .cal-add-btn { flex: 1 1 auto; justify-content: center; }
+.movie-item .card-actions .cal-add-btn,
+.movie-item .card-actions .trailer-btn { flex: 1 1 0; justify-content: center; min-width: 0; }
 .trailer-btn {
   align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 40px; padding: 0 14px; border-radius: 12px;
@@ -999,7 +1000,13 @@ body.cal-lock { overflow: hidden; }
 .trailer-btn span { font-size: 11px; color: var(--accent-2); }
 
 /* 상세 페이지 인라인 플레이어 */
-.trailer-hero { margin-top: 26px; }
+.trailer-row { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(270px, 1fr); gap: 18px; margin-top: 26px; align-items: start; }
+.trailer-main { min-width: 0; }
+.trailer-side { height: 100%; }
+.trailer-row .trailer-player { border-radius: 18px; }
+@media (max-width: 900px) {
+  .trailer-row { grid-template-columns: 1fr; gap: 14px; }
+}
 .trailer-player {
   position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
   border-radius: 18px; border: 1px solid var(--line);

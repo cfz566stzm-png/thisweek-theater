@@ -153,7 +153,10 @@
     if (!bar || dismissed() || standalone()) return;
     if (barText) barText.textContent = text;
     if (barGo) barGo.hidden = !withButton;
-    bar.hidden = false;
+    // 첫 화면(예고편 플레이어 등)을 가리지 않도록 잠깐 뒤에 올라온다
+    setTimeout(function () {
+      if (!dismissed()) bar.hidden = false;
+    }, 2600);
   }
 
   window.addEventListener("beforeinstallprompt", function (ev) {
@@ -192,7 +195,8 @@
   /* ---------- 5. 오프라인 캐시(서비스 워커) ---------- */
   try {
     var manifestLink = document.querySelector('link[rel="manifest"]');
-    if ("serviceWorker" in navigator && location.protocol === "https:" && manifestLink) {
+    var secure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if ("serviceWorker" in navigator && secure && manifestLink) {
       var href = manifestLink.getAttribute("href") || "manifest.webmanifest";
       var swUrl = href.replace(/manifest\.webmanifest.*$/, "sw.js");
       window.addEventListener("load", function () {
