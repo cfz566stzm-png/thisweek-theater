@@ -1814,7 +1814,7 @@ def special_movie_item(m, note, root):
   <div class="meta small muted">{e(m["releaseDate"] or "—")} · {e(runtime_display(m["runtime"]))} · {e(rating_display(m["rating"]))} · {e(m["director"])}</div>
   <p class="small" style="margin:0;color:var(--ink-2);line-height:1.55">{e(note)}</p>
   <div style="margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
-    <a class="link-arrow" href="{movie_url(root, m)}">영화 페이지 →</a>
+    {trailer_play_button(m, "btn-small") if trailer_of(m) else f'<a class="link-arrow" href="{movie_url(root, m)}">영화 페이지 →</a>'}
     <a class="btn btn-ghost btn-small" href="{cards_url(root, '?movie=' + m['code'])}">카드 만들기</a>
   </div>
 </div>"""
